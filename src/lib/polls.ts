@@ -281,20 +281,27 @@ export async function vote(question: string, target: string) {
 
 export type Pick = { question: string; picks: number; at: number };
 
-/** What you've been picked for (never who picked you). */
+/** Most votes first; among equal counts, the newest first. */
+const byVotes = (a: Pick, b: Pick) => b.picks - a.picks || b.at - a.at;
+
+/** What you've been picked for (never who picked you), most votes first. */
 export async function myPicks(): Promise<Pick[]> {
   const s = _get();
   if (s.mode !== "live") {
-    return QUESTIONS.slice(3, 9).map((q, i) => ({
-      question: q,
-      picks: 1 + ((i * 7) % 4),
-      at: Date.now() - i * 5_400_000,
-    }));
+    return QUESTIONS.slice(3, 9)
+      .map((q, i) => ({
+        question: q,
+        picks: 1 + ((i * 7) % 4),
+        at: Date.now() - i * 5_400_000,
+      }))
+      .sort(byVotes);
   }
   const { data } = await supabase.rpc("my_poll_picks");
-  return ((data ?? []) as { question: string; picks: number; last_at: string }[]).map((r) => ({
-    question: r.question,
-    picks: r.picks,
-    at: Date.parse(r.last_at),
-  }));
+  return ((data ?? []) as { question: string; picks: number; last_at: string }[])
+    .map((r) => ({
+      question: r.question,
+      picks: r.picks,
+      at: Date.parse(r.last_at),
+    }))
+    .sort(byVotes);
 }

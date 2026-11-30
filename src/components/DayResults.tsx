@@ -47,13 +47,17 @@ function person(id: string) {
 }
 
 /** Word Up points for one day: fewest guesses first; didn't solve it = 2 for playing. */
-export function wordDay(results: Record<string, WordResult> | undefined) {
+export function wordDay(
+  results: Record<string, WordResult> | undefined,
+  /** Live: the server's points for that day (against everyone who played). */
+  pts?: Record<string, number>,
+) {
   const out: Record<string, { points: number; rank: number; guesses: number; grid: string }> = {};
   const list = Object.entries(results ?? {}).sort((a, b) => a[1].guesses - b[1].guesses);
   for (const { r, rank } of withRanks(list, ([, w]) => w.guesses))
     out[r[0]] = {
       rank,
-      points: r[1].guesses > 6 ? 2 : RANK_PTS(rank),
+      points: pts?.[r[0]] ?? (r[1].guesses > 6 ? 2 : RANK_PTS(rank)),
       guesses: r[1].guesses,
       grid: r[1].grid,
     };
@@ -342,7 +346,7 @@ function dayBoards(d: ReturnType<typeof useDaily>, day: string) {
     tries: r.tries.filter((t) => t >= 0).length,
     points: r.points,
   }));
-  const word: Row[] = Object.entries(wordDay(d.words[day]))
+  const word: Row[] = Object.entries(wordDay(d.words[day], d.points?.[day]?.word))
     .sort((a, b) => a[1].rank - b[1].rank)
     .map(([pid, w]) => ({
       id: pid,

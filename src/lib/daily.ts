@@ -117,6 +117,11 @@ type DailyState = {
   board: Record<string, Record<string, number[]>>;
   words: Record<string, Record<string, WordResult>>;
   tunes: Record<string, Record<string, TuneResult>>;
+  /**
+   * Live: each day's points, worked out on the server against everyone who
+   * played (the same wherever someone appears). day -> game -> id -> points.
+   */
+  points?: Record<string, Partial<Record<"daily" | "word" | "tune", Record<string, number>>>>;
   loaded: boolean;
 };
 
@@ -220,13 +225,14 @@ let reloadTimer: ReturnType<typeof setTimeout> | null = null;
 async function loadLive(me: string) {
   // Back to the start of the season (or last week, whichever is earlier).
   const since = [lastWeek(), seasonOf().start].sort()[0];
-  const [scores, words, tunes] = await Promise.all([
+  const [scores, words, tunes, pts] = await Promise.all([
     supabase.from("daily_scores").select("user_id,day,tries").gte("day", since),
     supabase.from("word_results").select("user_id,day,guesses,grid").gte("day", since),
     supabase
       .from("tune_results" as never)
       .select("user_id,day,ms,stage")
       .gte("day" as never, since as never),
+    supabase.rpc("my_points" as never, { p_from: since, p_to: today() } as never),
   ]);
   const who = (id: string) => (id === me ? "me" : id);
   const board: DailyState["board"] = {};
@@ -248,8 +254,16 @@ async function loadLive(me: string) {
     stage: number | null;
   }[])
     (t[r.day] ??= {})[who(r.user_id)] = { ms: r.ms, stage: r.stage };
+  const points: DailyState["points"] = {};
+  for (const r of (pts.data ?? []) as {
+    user_id: string;
+    day: string;
+    kind: "daily" | "word" | "tune";
+    points: number;
+  }[])
+    ((points[r.day] ??= {})[r.kind] ??= {})[who(r.user_id)] = r.points;
   if (liveFor !== me) return;
-  store = { board, words: w, tunes: t, loaded: true };
+  store = { board, words: w, tunes: t, points: pts.error ? undefined : points, loaded: true };
   listeners.forEach((l) => l());
 }
 
@@ -369,7 +383,7 @@ export function tuneRanking(d: DailyState, day: string) {
       id,
       skips: skips(r) as number | null,
       rank,
-      points: POINTS[rank - 1] ?? PLAYED_POINTS,
+      points: d.points?.[day]?.tune?.[id] ?? POINTS[rank - 1] ?? PLAYED_POINTS,
     };
   });
   const last = named.length + 1;
@@ -396,7 +410,12 @@ export function dayRanking(d: DailyState, day: string): DayRow[] {
   let rank = 0;
   return rows.map((r, i) => {
     if (i === 0 || r.best !== rows[i - 1].best) rank = i + 1;
-    return { ...r, rank, points: POINTS[rank - 1] ?? PLAYED_POINTS };
+    // Live: the server's points (against everyone who played). Demo: by place.
+    return {
+      ...r,
+      rank,
+      points: d.points?.[day]?.daily?.[r.id] ?? POINTS[rank - 1] ?? PLAYED_POINTS,
+    };
   });
 }
 

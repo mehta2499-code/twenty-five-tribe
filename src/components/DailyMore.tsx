@@ -9,6 +9,7 @@ import { GameArt, type ArtKind } from "@/components/GameArt";
 import { SoundToggle } from "@/components/SoundToggle";
 import { buzz } from "@/components/SocialUI";
 import { sfx, useGameMusic } from "@/lib/sfx";
+import { useBeginTry } from "@/lib/beginTry";
 
 type RoundProps = { onFinish: (score: number) => void; onClose: () => void };
 const LIME = "#B8F25C";
@@ -77,6 +78,7 @@ function Intro({
   how: string;
   onStart: () => void;
 }) {
+  const begin = useBeginTry();
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-center">
       <span className="pop">
@@ -95,6 +97,7 @@ function Intro({
         onClick={() => {
           buzz(20);
           sfx.tick(0);
+          begin();
           onStart();
         }}
         className="mt-9 w-full rounded-2xl font-black"

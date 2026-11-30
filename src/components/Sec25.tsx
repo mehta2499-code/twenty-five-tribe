@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { GameArt } from "@/components/GameArt";
 import { buzz } from "@/components/SocialUI";
 import { sfx } from "@/lib/sfx";
+import { useBeginTry } from "@/lib/beginTry";
 
 const LIME = "#B8F25C";
 const PURPLE = "#8C6CF0";
@@ -24,6 +25,7 @@ export function Sec25Round({
   onFinish: (score: number) => void;
   onClose: () => void;
 }) {
+  const begin = useBeginTry();
   const [phase, setPhase] = useState<"ready" | "counting" | "result">("ready");
   const [held, setHeld] = useState(0);
   const t0 = useRef(0);
@@ -142,6 +144,7 @@ export function Sec25Round({
                 </p>
                 <button
                   onClick={() => {
+                    begin();
                     stopped.current = false;
                     t0.current = performance.now();
                     setPhase("counting");

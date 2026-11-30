@@ -37,6 +37,7 @@ import {
   pitchShow,
 } from "@/components/DailyMore";
 import { Sec25Round, secOff } from "@/components/Sec25";
+import { BeginTry, useBeginTry } from "@/lib/beginTry";
 import { Confetti, FriendPicker, Toast, buzz } from "@/components/SocialUI";
 import { GameArt } from "@/components/GameArt";
 import { friendById, social } from "@/lib/social";
@@ -65,10 +66,13 @@ export const GAMES: Record<
     unit: string;
     /** How a score reads, when it isn't just the number (25 Sec: "0.347s off"). */
     show?: (score: number) => string;
+    /** Has its own Start (or "tap to start"): the try counts from there, not from Play. */
+    ownStart?: true;
     Round: (p: RoundProps) => React.ReactElement;
   }
 > = {
   "tap-rush": {
+    ownStart: true,
     name: "Tap Rush",
     emoji: "🎯",
     Icon: Target,
@@ -99,6 +103,7 @@ export const GAMES: Record<
     Round: ColourClash,
   },
   "pair-up": {
+    ownStart: true,
     name: "Pair Up",
     emoji: "🃏",
     Icon: Brain,
@@ -129,6 +134,7 @@ export const GAMES: Record<
     Round: Pattern,
   },
   reflex: {
+    ownStart: true,
     name: "Reflex",
     emoji: "⚡",
     Icon: Timer,
@@ -139,6 +145,7 @@ export const GAMES: Record<
     Round: Reflex,
   },
   sec25: {
+    ownStart: true,
     name: "25 Sec",
     emoji: "⏱️",
     Icon: Hourglass,
@@ -150,6 +157,7 @@ export const GAMES: Record<
     Round: Sec25Round,
   },
   "tile-dash": {
+    ownStart: true,
     name: "Tile Dash",
     emoji: "🎹",
     Icon: Piano,
@@ -160,6 +168,7 @@ export const GAMES: Record<
     Round: TileDash,
   },
   "stack-up": {
+    ownStart: true,
     name: "Stack Up",
     emoji: "🧱",
     Icon: Layers,
@@ -170,6 +179,7 @@ export const GAMES: Record<
     Round: StackUp,
   },
   "arrow-swipe": {
+    ownStart: true,
     name: "Arrow Swipe",
     emoji: "⬆️",
     Icon: ArrowBigUp,
@@ -180,6 +190,7 @@ export const GAMES: Record<
     Round: ArrowSwipe,
   },
   "one-to-25": {
+    ownStart: true,
     name: "1 to 25",
     emoji: "🔢",
     Icon: Hash,
@@ -191,6 +202,7 @@ export const GAMES: Record<
     Round: OneTo25,
   },
   rickshaw: {
+    ownStart: true,
     name: "Rickshaw Run",
     emoji: "🛺",
     Icon: Car,
@@ -201,6 +213,7 @@ export const GAMES: Record<
     Round: RickshawRun,
   },
   "chai-catch": {
+    ownStart: true,
     name: "Chai Catch",
     emoji: "☕",
     Icon: Coffee,
@@ -211,6 +224,7 @@ export const GAMES: Record<
     Round: ChaiCatch,
   },
   "hot-cold": {
+    ownStart: true,
     name: "Hot or Cold",
     emoji: "🔥",
     Icon: Thermometer,
@@ -221,6 +235,7 @@ export const GAMES: Record<
     Round: HotOrCold,
   },
   pitch: {
+    ownStart: true,
     name: "Perfect Pitch",
     emoji: "🎵",
     Icon: AudioWaveform,
@@ -337,6 +352,7 @@ function TimeUp() {
 
 // ---------- Tap Rush ----------
 function TapRush({ onFinish, onClose }: RoundProps) {
+  const begin = useBeginTry();
   const [started, setStarted] = useState(false);
   const [over, setOver] = useState(false);
   const [score, setScore] = useState(0);
@@ -346,7 +362,10 @@ function TapRush({ onFinish, onClose }: RoundProps) {
 
   const hit = () => {
     if (over) return;
-    if (!started) setStarted(true);
+    if (!started) {
+      setStarted(true);
+      begin();
+    }
     sfx.pop(score);
     setScore((n) => n + 1);
     setPos({ x: 10 + Math.random() * 80, y: 10 + Math.random() * 80 });
@@ -572,6 +591,7 @@ function deal() {
 }
 
 function PairUp({ onFinish, onClose }: RoundProps) {
+  const begin = useBeginTry();
   const [cards] = useState(deal);
   const [open, setOpen] = useState<number[]>([]);
   const [found, setFound] = useState<string[]>([]);
@@ -592,7 +612,10 @@ function PairUp({ onFinish, onClose }: RoundProps) {
 
   const flip = (i: number) => {
     if (over || open.includes(i) || found.includes(cards[i].face) || open.length === 2) return;
-    if (!started) setStarted(true);
+    if (!started) {
+      setStarted(true);
+      begin();
+    }
     buzz(6);
     const next = [...open, i];
     setOpen(next);
@@ -842,6 +865,7 @@ const REFLEX_ROUNDS = 5;
 const reflexPoints = (ms: number) => Math.max(0, Math.min(100, Math.round(100 - (ms - 180) / 4)));
 
 function Reflex({ onFinish, onClose }: RoundProps) {
+  const begin = useBeginTry();
   const [round, setRound] = useState(1);
   const [phase, setPhase] = useState<"ready" | "wait" | "go" | "early" | "hit">("ready");
   const [last, setLast] = useState<number | null>(null);
@@ -869,7 +893,10 @@ function Reflex({ onFinish, onClose }: RoundProps) {
   };
   const tap = () => {
     if (over) return;
-    if (phase === "ready") return arm();
+    if (phase === "ready") {
+      begin();
+      return arm();
+    }
     if (phase === "wait") {
       if (timer.current) clearTimeout(timer.current);
       buzz(60);
@@ -963,7 +990,26 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
     }
   });
 
+  // This round's try: null until it starts (practice never starts one).
+  const tryRef = useRef<Promise<{ day: string; tryNo: number } | null> | null>(null);
+  const startReal = () => {
+    if (tryRef.current) return tryRef.current;
+    tryRef.current = startTry().then(
+      (s) => {
+        setSession(s);
+        return s;
+      },
+      (e: Error) => {
+        setToast(e.message);
+        return null;
+      },
+    );
+    return tryRef.current;
+  };
+
   const begin = async (practice: boolean) => {
+    tryRef.current = null;
+    setSession(null);
     if (practice) {
       // One practice round per day.
       if (practiced) return;
@@ -973,28 +1019,28 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
       } catch {
         // ignore
       }
-      setSession(null);
-    } else {
+      tryRef.current = Promise.resolve(null);
+    } else if (!g.ownStart) {
+      // Starts the moment it opens, so the try counts from Play.
       setBusy(true);
-      try {
-        setSession(await startTry());
-      } catch (e) {
-        setToast((e as Error).message);
-        setBusy(false);
-        return;
-      }
+      const s = await startReal();
       setBusy(false);
+      if (!s) return;
     }
+    // Games with their own Start count the try when that's tapped (onBegin):
+    // closing before then uses nothing.
     setRound((r) => r + 1);
     setView("play");
   };
+  const onBegin = () => void startReal();
 
   const finish = async (score: number) => {
     setLast(score);
     setView("result");
-    if (!session) return;
+    const s = await tryRef.current;
+    if (!s) return;
     try {
-      await finishTry(session.day, score);
+      await finishTry(s.day, score);
     } catch (e) {
       setToast((e as Error).message);
     }
@@ -1007,7 +1053,11 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
 
   if (view === "play") {
     const R = g.Round;
-    return <R key={round} onFinish={finish} onClose={onClose} />;
+    return (
+      <BeginTry.Provider value={onBegin}>
+        <R key={round} onFinish={finish} onClose={onClose} />
+      </BeginTry.Provider>
+    );
   }
 
   const Dots = () => (

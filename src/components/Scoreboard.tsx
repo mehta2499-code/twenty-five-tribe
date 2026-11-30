@@ -157,7 +157,8 @@ function useSeasonRows() {
   const add = (id: string, n: number) => (totals[id] = (totals[id] ?? 0) + n);
   for (let k = season.start; k <= day; k = addDays(k, 1)) {
     for (const r of dayRanking(d, k)) add(r.id, r.points);
-    for (const [id, w] of Object.entries(wordDay(d.words[k]))) add(id, w.points);
+    for (const [id, w] of Object.entries(wordDay(d.words[k], d.points?.[k]?.word)))
+      add(id, w.points);
     for (const r of tuneRanking(d, k)) add(r.id, r.points);
   }
   const sorted = Object.entries(totals)
@@ -278,6 +279,10 @@ export function SeasonCard() {
                 <Leaderboard rows={rows} />
               </div>
             )}
+            <p className="meta mt-4 text-center" style={{ fontSize: 12.5, lineHeight: 1.45 }}>
+              Each daily game earns 2 to 10 points, by how you did against everyone on 25 who played
+              it that day. So points are the same whoever's table you look at.
+            </p>
             {streak > 0 && (
               <p className="text-center mt-6 font-extrabold" style={{ fontSize: 14 }}>
                 <Ico i={Flame} size={15} /> Day {streak} of playing in a row
