@@ -10,6 +10,8 @@ import { uuid } from "@/lib/uuid";
 
 export type EventName =
   | "app_open"
+  | "game_call_posted"
+  | "game_call_joined"
   | "pwa_installed"
   | "signup_completed"
   | "seat_added"

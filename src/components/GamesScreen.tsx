@@ -613,19 +613,22 @@ export function GamesScreen({ mode }: { mode: "home" | "more" }) {
         id="games"
         steps={[
           {
-            at: 'section[aria-label="All games"]',
-            title: "Play with your 25",
-            body: "Chess, Hold'em, Ludo, Trivia, Name That Tune and more, live with your friends. Just for fun.",
-          },
-          {
             at: 'section[aria-label="Season"]',
             title: "The season",
             body: "Every daily game earns points. Top of your 25 after 25 days wins the season title.",
+          },
+          {
+            at: 'section[aria-label="All games"]',
+            title: "Play with your 25",
+            body: "Chess, Hold'em, Ludo, Trivia, Name That Tune and more, live with your friends. Just for fun.",
           },
         ]}
       />
       <PageBand ring title="Games" />
       {live && <YourGames meId={s.me!.id} />}
+
+      {/* The season race first: where you stand today. */}
+      <SeasonCard />
 
       {/* Everything you play with your 25 (live, just for fun). */}
       <section className="px-5 mt-7" aria-label="All games" id="play-with-your-25">
@@ -694,9 +697,31 @@ export function GamesScreen({ mode }: { mode: "home" | "more" }) {
             }}
           />
         </div>
+        {live && (
+          <button
+            onClick={() => navigate({ to: "/app/scenes/new", search: { game: "ludo" } as never })}
+            className="mt-3 w-full card p-3.5 flex items-center gap-3 text-left"
+          >
+            <span
+              className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+              style={{ background: "var(--fill)" }}
+              aria-hidden="true"
+            >
+              📣
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block font-bold">Looking for players?</span>
+              <span className="block meta" style={{ fontSize: 13 }}>
+                Post it in Scenes. Whoever's free taps "I'm in".
+              </span>
+            </span>
+            <span aria-hidden="true" className="text-cool">
+              ›
+            </span>
+          </button>
+        )}
       </section>
 
-      <SeasonCard />
       <p className="text-center meta mt-6 pb-4" style={{ fontSize: 12.5 }}>
         Only your mutual 25 see your scores.
       </p>

@@ -5,11 +5,14 @@
  */
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { AtSign, BarChart3, ImagePlus, Plus, X } from "lucide-react";
+import { AtSign, BarChart3, Gamepad2, ImagePlus, Minus, Plus, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { AudienceNote, clientOnly } from "@/components/SocialUI";
 import { MAX_CHARS, TagPicker, withTag } from "@/components/SceneParts";
-import { fileToImage, meView, social } from "@/lib/social";
+import { fileToImage, meView, social, type CallKind } from "@/lib/social";
+import { CALL_GAMES } from "@/lib/gameCalls";
+import { GameArt, type ArtKind } from "@/components/GameArt";
+import { track } from "@/lib/track";
 
 const MAX_VIDEO_MB = 50;
 
@@ -32,6 +35,11 @@ function NewScene() {
   // A poll: 2-4 options, single or multiple choice (text scenes only).
   const [poll, setPoll] = useState<{ options: string[]; multi: boolean } | null>(null);
   const pollReady = !poll || poll.options.filter((o) => o.trim()).length >= 2;
+  // A game call: "Who's up for Ludo?", friends tap to join. (?game=ludo opens with one.)
+  const [call, setCall] = useState<{ kind: CallKind; spots: number } | null>(() => {
+    const k = new URLSearchParams(window.location.search).get("game") as CallKind | null;
+    return k && k in CALL_GAMES ? { kind: k, spots: CALL_GAMES[k].max } : null;
+  });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,8 +60,11 @@ function NewScene() {
 
   const left = MAX_CHARS - text.length;
   const canPost =
-    (poll ? text.trim().length > 0 && pollReady : text.trim().length > 0 || !!image || !!video) &&
-    left >= 0;
+    (call
+      ? true
+      : poll
+        ? text.trim().length > 0 && pollReady
+        : text.trim().length > 0 || !!image || !!video) && left >= 0;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: "var(--page)" }}>
@@ -74,16 +85,18 @@ function NewScene() {
           <button
             disabled={!canPost}
             onClick={() => {
+              if (call) track("game_call_posted", { game: call.kind, spots: call.spots });
               social.addPost(
-                poll ? "" : (image ?? ""),
-                text,
-                poll ? undefined : video?.file,
-                poll
+                poll || call ? "" : (image ?? ""),
+                call && !text.trim() ? CALL_GAMES[call.kind].line : text,
+                poll || call ? undefined : video?.file,
+                poll && !call
                   ? {
                       options: poll.options.map((o) => o.trim()).filter(Boolean),
                       multi: poll.multi,
                     }
                   : undefined,
+                call ?? undefined,
               );
               try {
                 sessionStorage.setItem("tf.scene.posted", "1");
@@ -117,11 +130,13 @@ function NewScene() {
                 value={text}
                 onChange={(e) => setText(e.target.value.slice(0, MAX_CHARS + 20))}
                 placeholder={
-                  poll
-                    ? "Ask a question"
-                    : image || video
-                      ? "Add a caption (optional)"
-                      : "What's happening?"
+                  call
+                    ? CALL_GAMES[call.kind].line
+                    : poll
+                      ? "Ask a question"
+                      : image || video
+                        ? "Add a caption (optional)"
+                        : "What's happening?"
                 }
                 rows={2}
                 className="w-full resize-none bg-transparent outline-none text-cream pt-2"
@@ -204,6 +219,81 @@ function NewScene() {
                   </button>
                 </div>
               )}
+              {call && (
+                <div
+                  className="mt-1 mb-2 rounded-2xl p-3"
+                  style={{ border: "1px solid var(--line)" }}
+                >
+                  <p className="font-bold text-cream" style={{ fontSize: 14 }}>
+                    Play what?
+                  </p>
+                  <div className="mt-2 grid grid-cols-5 gap-1.5" role="radiogroup">
+                    {(Object.keys(CALL_GAMES) as CallKind[]).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        role="radio"
+                        aria-checked={call.kind === k}
+                        onClick={() => setCall({ kind: k, spots: CALL_GAMES[k].max })}
+                        className="rounded-xl py-1.5 flex flex-col items-center gap-1"
+                        style={{
+                          background: call.kind === k ? "rgba(193,239,98,0.16)" : "var(--fill)",
+                          outline: call.kind === k ? "2px solid var(--lime)" : "none",
+                        }}
+                      >
+                        <GameArt kind={CALL_GAMES[k].art as ArtKind} size={34} />
+                        <span className="text-[10.5px] font-bold text-cream leading-tight text-center">
+                          {CALL_GAMES[k].name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  {CALL_GAMES[call.kind].max > 1 && (
+                    <div
+                      className="mt-3 flex items-center justify-between"
+                      style={{ fontSize: 14 }}
+                    >
+                      <span className="text-cream font-semibold">Spots for friends</span>
+                      <span className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label="Fewer spots"
+                          disabled={call.spots <= 1}
+                          onClick={() => setCall({ ...call, spots: call.spots - 1 })}
+                          className="w-8 h-8 rounded-full flex items-center justify-center disabled:opacity-30"
+                          style={{ background: "var(--fill)" }}
+                        >
+                          <Minus size={15} />
+                        </button>
+                        <span className="w-5 text-center font-extrabold tabular-nums text-cream">
+                          {call.spots}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="More spots"
+                          disabled={call.spots >= CALL_GAMES[call.kind].max}
+                          onClick={() => setCall({ ...call, spots: call.spots + 1 })}
+                          className="w-8 h-8 rounded-full flex items-center justify-center disabled:opacity-30"
+                          style={{ background: "var(--fill)" }}
+                        >
+                          <Plus size={15} />
+                        </button>
+                      </span>
+                    </div>
+                  )}
+                  <p className="meta mt-2" style={{ fontSize: 12.5 }}>
+                    Your 25 tap "I'm in". You start the game when you're ready.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setCall(null)}
+                    className="meta self-start px-1 mt-1"
+                    style={{ fontSize: 13 }}
+                  >
+                    Remove game
+                  </button>
+                </div>
+              )}
               {(image || video) && (
                 <div
                   className="relative mt-1 rounded-2xl overflow-hidden"
@@ -282,7 +372,7 @@ function NewScene() {
               type="button"
               onClick={() => fileRef.current?.click()}
               aria-label="Add a photo or video"
-              disabled={!!poll}
+              disabled={!!poll || !!call}
               className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--fill)]"
               style={{ color: "var(--lime)" }}
             >
@@ -293,6 +383,7 @@ function NewScene() {
               onClick={() => {
                 setImage(null);
                 setVideo(null);
+                setCall(null);
                 setPoll((p) => (p ? null : { options: ["", ""], multi: false }));
               }}
               aria-label={poll ? "Remove poll" : "Add a poll"}
@@ -304,6 +395,24 @@ function NewScene() {
               }}
             >
               <BarChart3 size={21} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setImage(null);
+                setVideo(null);
+                setPoll(null);
+                setCall((c) => (c ? null : { kind: "ludo", spots: 3 }));
+              }}
+              aria-label={call ? "Remove game" : "Find people to play a game"}
+              aria-pressed={!!call}
+              className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--fill)]"
+              style={{
+                color: "var(--lime)",
+                background: call ? "rgba(193,239,98,0.14)" : undefined,
+              }}
+            >
+              <Gamepad2 size={21} />
             </button>
             <button
               type="button"

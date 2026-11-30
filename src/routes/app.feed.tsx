@@ -3,6 +3,7 @@
  * video (caption optional), no likes. Text posts get replies, photo and video
  * posts get comments. Tag people with @username, or everyone with @all.
  */
+import { GameCallCard } from "@/components/GameCallCard";
 import { ZoomablePhoto } from "@/components/PhotoZoom";
 import { Tour } from "@/components/Tour";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -98,6 +99,9 @@ function SceneRow({
           )}
         </button>
         {post.poll && <PollView postId={post.id} poll={post.poll} />}
+        {post.call && (
+          <GameCallCard postId={post.id} call={post.call} mine={post.by === "me"} at={post.at} />
+        )}
         {!post.text && (
           <div
             className="mt-2.5 rounded-2xl overflow-hidden select-none"

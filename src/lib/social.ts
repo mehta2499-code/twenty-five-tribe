@@ -98,10 +98,23 @@ export type Post = {
   edited?: boolean;
   /** A poll on a text scene. */
   poll?: Poll;
+  /** "Who's up for Ludo?": a game people join from Scenes. */
+  call?: GameCall;
   caption: string;
   at: number;
   likes: string[]; // friendIds + "me"
   comments: Comment[];
+};
+
+export type CallKind = "trivia" | "ludo" | "connect4" | "chess" | "penfight";
+export type GameCall = {
+  kind: CallKind;
+  /** How many people can join (besides the poster). */
+  spots: number;
+  /** Who joined ("me" or ids), first in first. */
+  joined: string[];
+  /** Set once the poster starts it. */
+  gameId?: string;
 };
 
 export type Reel = {
@@ -809,8 +822,10 @@ const demo = {
     caption: string,
     video?: Blob,
     poll?: { options: string[]; multi: boolean },
+    call?: { kind: CallKind; spots: number },
   ) {
     const post: Post = {
+      call: call ? { ...call, joined: [] } : undefined,
       id: uid(),
       by: "me",
       text: !image && !video,

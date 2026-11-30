@@ -137,26 +137,41 @@ function hash(s: string) {
   return Math.abs(h);
 }
 
-let timeCache: { day: string; at: number } | null = null;
-
-/** When today's Drop happens (ms since epoch). */
-export async function dropTime(): Promise<number> {
+/**
+ * The Drop that's up right now. A Drop stays up until the next one happens:
+ * until today's surprise time, that's still yesterday's (you can see it, like
+ * it, and even post late to it).
+ */
+let round: { day: string; at: number; checked: number } | null = null;
+export async function dropRound(): Promise<{ day: string; at: number }> {
+  // The round only changes when a new Drop happens: check again each minute.
+  if (round && Date.now() - round.checked < 60_000) return round;
   const day = today();
-  if (timeCache?.day === day) return timeCache.at;
-  let at: number;
+  let r: { day: string; at: number };
   if (_get().mode === "live") {
-    const { data } = await supabase.rpc("drop_time");
-    at = Date.parse(data as string);
+    const { data, error } = await supabase.rpc("drop_round" as never);
+    const row = ((data ?? []) as unknown as { day: string; at: string }[])[0];
+    if (error || !row) {
+      // Before the server knows drop_round: today's, like before.
+      const { data: t } = await supabase.rpc("drop_time");
+      r = { day, at: Date.parse(t as string) };
+    } else r = { day: row.day, at: Date.parse(row.at) };
   } else {
     // Demo: a time earlier today, so there's always something to try.
     const midnightIst = Date.parse(`${day}T00:00:00+05:30`);
     const nowMin = Math.floor((Date.now() - midnightIst) / 60_000);
     const mins = Math.max(0, Math.min(nowMin - 3, 600 + (hash(day) % 720)));
-    at = midnightIst + mins * 60_000;
+    r = { day, at: midnightIst + mins * 60_000 };
   }
-  timeCache = { day, at };
-  return at;
+  round = { ...r, checked: Date.now() };
+  return r;
 }
+
+/** When the Drop that's up happened (ms since epoch). */
+export async function dropTime(): Promise<number> {
+  return (await dropRound()).at;
+}
+const dropDay = async () => (await dropRound()).day;
 
 export function phaseOf(at: number, now = Date.now()) {
   if (now < at) return "before" as const;
@@ -180,7 +195,7 @@ export async function loadDrops(): Promise<{
   teasers: DropTeaser[];
 }> {
   const s = _get();
-  const day = today();
+  const day = await dropDay();
   if (s.mode !== "live") {
     let mine: DropPost | null = null;
     try {
@@ -311,7 +326,7 @@ export async function addSecondDrop(image: string, caption: string, video?: File
   const s = _get();
   if (s.mode !== "live") {
     const saved = JSON.parse(localStorage.getItem(DEMO_KEY) ?? "null");
-    if (!saved || saved.day !== today()) throw new Error("Post your first Drop first.");
+    if (!saved || saved.day !== (await dropDay())) throw new Error("Post your first Drop first.");
     if (saved.image2) throw new Error("Two Drops a day is the max.");
     localStorage.setItem(
       DEMO_KEY,
@@ -324,7 +339,7 @@ export async function addSecondDrop(image: string, caption: string, video?: File
     .from("drops")
     .update({ image_path_2: path, caption_2: caption.slice(0, 120), blur_2: blur ?? null } as never)
     .eq("user_id", s.me!.id)
-    .eq("day", today());
+    .eq("day", await dropDay());
   if (error)
     throw new Error(/max/i.test(error.message) ? "Two Drops a day is the max." : error.message);
 }
@@ -335,7 +350,7 @@ export async function postDrop(image: string, caption: string, at: number, video
     const late = Math.max(0, Math.floor((Date.now() - at) / 60_000) - WINDOW_MIN);
     localStorage.setItem(
       DEMO_KEY,
-      JSON.stringify({ id: "me", image, caption, late, at: Date.now(), day: today() }),
+      JSON.stringify({ id: "me", image, caption, late, at: Date.now(), day: await dropDay() }),
     );
     return;
   }
@@ -349,7 +364,7 @@ export async function postDrop(image: string, caption: string, at: number, video
   if (error) {
     throw new Error(
       /duplicate/i.test(error.message)
-        ? "You've already dropped today."
+        ? "You've already posted this Drop."
         : /row-level/i.test(error.message)
           ? "Today's Drop hasn't happened yet. Hold tight."
           : error.message,
@@ -360,7 +375,7 @@ export async function postDrop(image: string, caption: string, at: number, video
 export async function toggleDropLike(owner: string, liked: boolean) {
   const me = _get().me;
   if (!me) return;
-  const day = today();
+  const day = await dropDay();
   if (liked)
     await supabase
       .from("drop_likes")
@@ -376,7 +391,7 @@ export async function commentOnDrop(owner: string, body: string) {
   if (!me) return;
   const { error } = await supabase
     .from("drop_comments")
-    .insert({ owner, day: today(), author: me.id, body: body.trim().slice(0, 300) });
+    .insert({ owner, day: await dropDay(), author: me.id, body: body.trim().slice(0, 300) });
   if (error) throw new Error(error.message);
 }
 

@@ -18,6 +18,8 @@ import {
   type ChatMessage,
   type Comment,
   type Poll,
+  type CallKind,
+  type GameCall,
   tapPoll,
   type FriendRequest,
   type GameId,
@@ -111,6 +113,8 @@ type PostRow = {
   poll_multi?: boolean;
 };
 type VoteRow = { post_id: string; user_id: string; option: number };
+type CallRow = { post_id: string; kind: CallKind; spots: number; game_id: string | null };
+type JoinRow = { post_id: string; user_id: string; created_at: string };
 type LikeRow = { post_id: string; user_id: string };
 type CommentRow = {
   id: string;
@@ -442,6 +446,37 @@ async function loadAll() {
 
     // Posts and reels
     const postIds = postRows.map((p) => p.id);
+    const [calls, joins] = postIds.length
+      ? await Promise.all([
+          run(
+            supabase
+              .from("post_game_calls" as never)
+              .select("post_id,kind,spots,game_id")
+              .in("post_id", postIds)
+              .returns<CallRow[]>(),
+          ).catch(() => [] as CallRow[]),
+          run(
+            supabase
+              .from("post_game_joins" as never)
+              .select("post_id,user_id,created_at")
+              .in("post_id", postIds)
+              .order("created_at")
+              .returns<JoinRow[]>(),
+          ).catch(() => [] as JoinRow[]),
+        ])
+      : [[], []];
+    const callFor = (id: string): GameCall | undefined => {
+      const c = (calls as CallRow[]).find((x) => x.post_id === id);
+      if (!c) return undefined;
+      return {
+        kind: c.kind,
+        spots: c.spots,
+        joined: (joins as JoinRow[])
+          .filter((j) => j.post_id === id)
+          .map((j) => (j.user_id === me ? "me" : j.user_id)),
+        gameId: c.game_id ?? undefined,
+      };
+    };
     const [likes, comments, votes] = postIds.length
       ? await Promise.all([
           run(
@@ -557,7 +592,7 @@ async function loadAll() {
       // Reels are gone: videos are just posts now.
       posts.push(
         p.media_type === "text"
-          ? { ...base, image: "", text: true, poll: pollFor(p) }
+          ? { ...base, image: "", text: true, poll: pollFor(p), call: callFor(p.id) }
           : p.media_type === "video"
             ? { ...base, image: "", video: url, mediaPath: p.media_path ?? undefined }
             : { ...base, image: url, mediaPath: p.media_path ?? undefined },
@@ -764,6 +799,12 @@ function subscribe() {
     )
     .on("postgres_changes", { event: "*", schema: "public", table: "post_poll_votes" }, () =>
       scheduleReload(800),
+    )
+    .on("postgres_changes", { event: "*", schema: "public", table: "post_game_joins" }, () =>
+      scheduleReload(600),
+    )
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "post_game_calls" }, () =>
+      scheduleReload(600),
     )
     .subscribe();
 
@@ -1474,6 +1515,7 @@ registerLive({
     caption: string,
     video?: Blob,
     poll?: { options: string[]; multi: boolean },
+    call?: { kind: CallKind; spots: number },
   ) {
     if (!myId) return;
     const textOnly = !image && !video;
@@ -1492,6 +1534,7 @@ registerLive({
             textOnly && poll
               ? { ...poll, counts: poll.options.map(() => 0), mine: [], voters: 0 }
               : undefined,
+          call: textOnly && call ? { ...call, joined: [] } : undefined,
           image: video ? "" : image,
           video: preview,
           caption: caption.trim(),
@@ -1525,6 +1568,12 @@ registerLive({
             })
             .select(),
         );
+        if (textOnly && call)
+          await run(
+            supabase
+              .from("post_game_calls" as never)
+              .insert({ post_id: id, kind: call.kind, spots: call.spots } as never),
+          );
       } catch (e) {
         fail(`Post didn't upload. ${friendly(e)}`);
         patch((s) => ({ ...s, posts: s.posts.filter((p) => p.id !== id) }));

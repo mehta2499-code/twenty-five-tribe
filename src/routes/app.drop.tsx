@@ -107,6 +107,18 @@ function DropScreen() {
   useEffect(() => {
     void dropTime().then(setAt);
     reload();
+    // A Drop stays up until the next one: when that happens, switch over.
+    const t = setInterval(
+      () =>
+        void dropTime().then((a) =>
+          setAt((old) => {
+            if (old !== null && old !== a) reload();
+            return a;
+          }),
+        ),
+      60_000,
+    );
+    return () => clearInterval(t);
   }, []);
 
   if (at === null || !data) return <p className="meta text-center pt-24">Loading…</p>;
@@ -114,6 +126,8 @@ function DropScreen() {
   const left = Math.max(0, at + WINDOW_MIN * 60_000 - now);
   const mm = Math.floor(left / 60_000);
   const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, "0");
+  // Still yesterday's Drop (today's hasn't happened yet)?
+  const yesterday = at < Date.parse(`${today()}T00:00:00+05:30`);
 
   return (
     <div className="pb-8">
@@ -211,6 +225,7 @@ function DropScreen() {
               <>
                 <p className="display" style={{ fontSize: 24 }}>
                   The Drop was at {clock(at)}
+                  {yesterday ? " yesterday" : ""}
                 </p>
                 <p className="font-bold text-[13px] mt-1">
                   You can still post. Everyone will see it's late ⏰
@@ -382,6 +397,11 @@ function DropScreen() {
 
       {data.mine && (
         <section className="px-5">
+          {yesterday && (
+            <p className="meta mb-3 px-1">
+              Yesterday's Drop. It stays up until today's lands, at a surprise time.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-3">
             <DropCard post={data.mine} onOpen={() => setOpen(data.mine!.id)} />
             {data.others.map((p) => (
@@ -403,7 +423,8 @@ function DropScreen() {
       )}
       {open && data && (
         <DropViewer
-          post={[data.mine, ...data.others].find((x) => x?.id === open)!}
+          posts={[...(data.mine ? [data.mine] : []), ...data.others]}
+          start={open}
           onClose={() => setOpen(null)}
           onChanged={reload}
         />
@@ -586,12 +607,60 @@ function DropCard({ post, onOpen }: { post: DropPost; onOpen: () => void }) {
   );
 }
 
+/**
+ * Open one Drop, then swipe through everyone's like a deck of cards: left for
+ * the next, right to go back. Double tap to like.
+ */
 function DropViewer({
+  posts,
+  start,
+  onClose,
+  onChanged,
+}: {
+  posts: DropPost[];
+  start: string;
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  const [i, setI] = useState(() =>
+    Math.max(
+      0,
+      posts.findIndex((p) => p.id === start),
+    ),
+  );
+  const post = posts[Math.min(i, posts.length - 1)];
+  if (!post) return null;
+  return (
+    <DropView
+      key={post.id}
+      post={post}
+      pos={i}
+      count={posts.length}
+      onMove={(dir) => {
+        const n = i + dir;
+        if (n >= posts.length) onClose();
+        else if (n >= 0) setI(n);
+      }}
+      onClose={onClose}
+      onChanged={onChanged}
+    />
+  );
+}
+
+const SWIPE_PX = 90;
+
+function DropView({
   post,
+  pos,
+  count,
+  onMove,
   onClose,
   onChanged,
 }: {
   post: DropPost;
+  pos: number;
+  count: number;
+  onMove: (dir: 1 | -1) => void;
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -615,6 +684,66 @@ function DropViewer({
     setLikes((l) => (liked ? l.filter((x) => x !== "me") : [...l, "me"]));
     void toggleDropLike(owner, liked).then(onChanged);
   };
+  // The card follows your finger; let go far enough and it flies off.
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [heart, setHeart] = useState(0);
+  const drag = useRef<{ x: number; y: number; h: boolean | null } | null>(null);
+  const lastTap = useRef(0);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (tapTimer.current && clearTimeout(tapTimer.current)), []);
+  const doubleTap = () => {
+    setHeart((n) => n + 1);
+    if (!liked) like();
+    else buzz(10);
+  };
+  const onDown = (e: React.PointerEvent) => {
+    drag.current = { x: e.clientX, y: e.clientY, h: null };
+    setDragging(true);
+  };
+  const onDrag = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const mx = e.clientX - d.x;
+    const my = e.clientY - d.y;
+    if (d.h === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) {
+      d.h = Math.abs(mx) > Math.abs(my);
+      if (d.h) (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    }
+    if (d.h) setDx(mx);
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    setDragging(false);
+    if (!d) return;
+    const mx = e.clientX - d.x;
+    if (d.h) {
+      const dir = mx < 0 ? 1 : -1; // left: next, right: back
+      if (Math.abs(mx) > SWIPE_PX && !(dir === -1 && pos === 0)) {
+        buzz(8);
+        setDx(Math.sign(mx) * window.innerWidth * 1.3);
+        setTimeout(() => onMove(dir), 200);
+      } else setDx(0);
+      return;
+    }
+    if (Math.abs(e.clientY - d.y) > 10) return;
+    // A tap: twice quickly is a like; once switches between their two Drops.
+    const now = Date.now();
+    if (now - lastTap.current < 300) {
+      lastTap.current = 0;
+      if (tapTimer.current) clearTimeout(tapTimer.current);
+      doubleTap();
+      return;
+    }
+    lastTap.current = now;
+    if (pages.length > 1) {
+      const r = (e.currentTarget as Element).getBoundingClientRect();
+      const right = e.clientX - r.left > r.width / 2;
+      tapTimer.current = setTimeout(() => setPage(right ? 1 : 0), 300);
+    }
+  };
+
   const send = async () => {
     const t = text.trim();
     if (!t || !owner) return;
@@ -649,6 +778,11 @@ function DropViewer({
               {(post.streak ?? 0) > 0 && <> · 🔥 Day {post.streak}</>}
             </span>
           </span>
+          {count > 1 && (
+            <span className="text-xs font-bold tabular-nums text-white/70">
+              {pos + 1} / {count}
+            </span>
+          )}
           <button
             onClick={onClose}
             aria-label="Close"
@@ -657,20 +791,44 @@ function DropViewer({
             <X size={22} />
           </button>
         </header>
-        <div className="relative flex-1 min-h-0" onDoubleClick={() => !liked && like()}>
-          {cur.image && <DropMedia key={page} src={cur.image} fit="contain" tapForSound />}
-          {pages.length > 1 && (
-            <>
-              <button
-                aria-label="First Drop"
-                onClick={() => setPage(0)}
-                className="absolute inset-y-0 left-0 w-1/3"
-              />
-              <button
-                aria-label="Second Drop"
-                onClick={() => setPage(1)}
-                className="absolute inset-y-0 right-0 w-1/3"
-              />
+        <div
+          className="relative flex-1 min-h-0 animate-soft-in"
+          style={{ touchAction: "pan-y" }}
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={onDown}
+          onPointerMove={onDrag}
+          onPointerUp={onUp}
+          onPointerCancel={() => {
+            drag.current = null;
+            setDragging(false);
+            setDx(0);
+          }}
+        >
+          <div
+            className="absolute inset-0 overflow-hidden rounded-[22px]"
+            style={{
+              transform: `translateX(${dx}px) rotate(${dx / 22}deg)`,
+              transition: dragging ? "none" : "transform 220ms ease-out",
+            }}
+          >
+            {cur.image && <DropMedia key={page} src={cur.image} fit="contain" tapForSound />}
+            {/* Which way you're swiping, like a stamp on the card. */}
+            {Math.abs(dx) > 30 && (
+              <span
+                className="absolute top-6 rounded-xl px-3 py-1 font-black text-[18px]"
+                style={{
+                  [dx < 0 ? "right" : "left"]: 18,
+                  color: "#fff",
+                  border: "3px solid #fff",
+                  opacity: Math.min(1, Math.abs(dx) / SWIPE_PX),
+                  transform: `rotate(${dx < 0 ? 12 : -12}deg)`,
+                  background: "rgba(0,0,0,0.25)",
+                }}
+              >
+                {dx < 0 ? (pos + 1 < count ? "NEXT" : "DONE") : pos > 0 ? "BACK" : ""}
+              </span>
+            )}
+            {pages.length > 1 && (
               <div className="absolute top-2 inset-x-0 flex justify-center gap-1.5">
                 {pages.map((_, i) => (
                   <span
@@ -683,7 +841,16 @@ function DropViewer({
                   />
                 ))}
               </div>
-            </>
+            )}
+          </div>
+          {heart > 0 && (
+            <span
+              key={heart}
+              aria-hidden="true"
+              className="heart-burst absolute inset-0 m-auto flex items-center justify-center pointer-events-none"
+            >
+              <Heart size={110} fill="var(--pink)" style={{ color: "var(--pink)" }} />
+            </span>
           )}
         </div>
         <div className="px-4 pt-3 text-white">
@@ -824,6 +991,8 @@ function DropMedia({
       {tapForSound && (
         <button
           onClick={() => setMuted((m) => !m)}
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
           aria-label={muted ? "Turn sound on" : "Turn sound off"}
           className="absolute bottom-3 right-3 z-10 rounded-full px-3 py-1.5 text-[12.5px] font-bold"
           style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
