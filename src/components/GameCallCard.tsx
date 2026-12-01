@@ -8,8 +8,9 @@ import { Avatar } from "@/components/Avatar";
 import { GameArt, type ArtKind } from "@/components/GameArt";
 import { personOf } from "@/components/FeedUI";
 import { Toast, buzz } from "@/components/SocialUI";
-import { CALL_GAMES, joinCall, leaveCall, startCall } from "@/lib/gameCalls";
-import { friendById, type GameCall, type Person } from "@/lib/social";
+import { CALL_GAMES, joinCall, leaveCall, roastLine, startCall } from "@/lib/gameCalls";
+import { TRIVIA_PACKS } from "@/lib/data";
+import { _get, friendById, type GameCall, type Person } from "@/lib/social";
 
 const CALL_HOURS = 12;
 
@@ -74,6 +75,60 @@ export function GameCallCard({
   else action = { label: "I'm in", onClick: () => run(() => joinCall(postId)), primary: true };
 
   const spotsLeft = Math.max(0, call.spots - n);
+  const topic = call.pack ? TRIVIA_PACKS.find((p) => p.id === call.pack)?.name : undefined;
+  const title = topic ? `${g.name} · ${topic}` : g.name;
+
+  // It's over: the post is now a roast of whoever lost.
+  if (call.result) {
+    const meId = _get().me?.id;
+    const who = (id: string) => personOf(id === meId ? "me" : id);
+    const first = (id: string) => (id === meId ? "You" : who(id).name.split(" ")[0]);
+    const w = who(call.result.winner);
+    const losers = call.result.losers;
+    return (
+      <div
+        className="mt-2.5 rounded-2xl p-4 text-center"
+        style={{
+          border: "var(--bd)",
+          background: "linear-gradient(160deg, rgba(247,201,72,0.22), rgba(241,91,145,0.18))",
+          boxShadow: "var(--pop-sm)",
+        }}
+      >
+        <p className="label-caps" style={{ fontSize: 11 }}>
+          {title} · game over
+        </p>
+        <div className="mt-3 flex items-end justify-center gap-4">
+          <span className="flex flex-col items-center gap-1">
+            <span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }}>
+              👑
+            </span>
+            <Avatar src={w.avatar} initials={w.initials} color={w.color} size={56} />
+            <span className="font-extrabold text-cream text-[13px]">
+              {first(call.result.winner)}
+            </span>
+          </span>
+          {losers.slice(0, 4).map((id) => {
+            const p = who(id);
+            return (
+              <span key={id} className="flex flex-col items-center gap-1 opacity-80">
+                <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>
+                  💀
+                </span>
+                <span style={{ filter: "grayscale(0.6)" }}>
+                  <Avatar src={p.avatar} initials={p.initials} color={p.color} size={40} />
+                </span>
+                <span className="font-bold text-cool text-[12px]">{first(id)}</span>
+              </span>
+            );
+          })}
+        </div>
+        <p className="mt-3 font-extrabold text-cream" style={{ fontSize: 17, lineHeight: 1.3 }}>
+          {roastLine(postId, g.name, first(call.result.winner), losers.map(first))}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div
       className="mt-2.5 rounded-2xl p-3 flex items-center gap-3"
@@ -84,7 +139,7 @@ export function GameCallCard({
       </span>
       <div className="flex-1 min-w-0">
         <p className="font-extrabold text-cream" style={{ fontSize: 16 }}>
-          {g.name}
+          {title}
         </p>
         <p className="meta" style={{ fontSize: 13 }}>
           {call.gameId

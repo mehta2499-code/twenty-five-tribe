@@ -107,14 +107,19 @@ export type Post = {
 };
 
 export type CallKind = "trivia" | "ludo" | "connect4" | "chess" | "penfight";
+export type CallResult = { winner: string; losers: string[] };
 export type GameCall = {
   kind: CallKind;
   /** How many people can join (besides the poster). */
   spots: number;
+  /** Trivia: the topic (pack id) the poster picked. */
+  pack?: string;
   /** Who joined ("me" or ids), first in first. */
   joined: string[];
   /** Set once the poster starts it. */
   gameId?: string;
+  /** Once it's over: who won and who lost (the post becomes a roast). */
+  result?: CallResult;
 };
 
 export type Reel = {
@@ -822,7 +827,7 @@ const demo = {
     caption: string,
     video?: Blob,
     poll?: { options: string[]; multi: boolean },
-    call?: { kind: CallKind; spots: number },
+    call?: { kind: CallKind; spots: number; pack?: string },
   ) {
     const post: Post = {
       call: call ? { ...call, joined: [] } : undefined,

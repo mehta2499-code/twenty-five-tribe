@@ -235,86 +235,29 @@ function DropScreen() {
           </div>
 
           <div className="mt-4">
-            {image ? (
-              <div
-                className="relative rounded-3xl overflow-hidden"
-                style={{ aspectRatio: "3 / 4", border: "var(--bd)" }}
-              >
-                <ShotPreview image={image} video={video} label="Your drop" />
-                <button
-                  onClick={() => {
-                    setImage(null);
-                    setVideo(null);
-                    setCam(1);
-                  }}
-                  className="absolute top-3 left-3 btn-quiet min-h-[36px] px-3 text-sm"
-                  style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
-                >
-                  Retake
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setCam(1)}
-                className="w-full rounded-3xl flex flex-col items-center justify-center gap-3"
+            <button
+              onClick={() => setCam(1)}
+              className="w-full rounded-3xl flex flex-col items-center justify-center gap-3"
+              style={{
+                aspectRatio: "3 / 4",
+                background: "var(--fill)",
+                border: "2px dashed var(--line-2, rgba(255,255,255,0.3))",
+              }}
+            >
+              <span
+                className="w-20 h-20 rounded-full flex items-center justify-center"
                 style={{
-                  aspectRatio: "3 / 4",
-                  background: "var(--fill)",
-                  border: "2px dashed var(--line-2, rgba(255,255,255,0.3))",
+                  background: "var(--lime)",
+                  color: "var(--on-accent)",
+                  border: "var(--bd)",
                 }}
               >
-                <span
-                  className="w-20 h-20 rounded-full flex items-center justify-center"
-                  style={{
-                    background: "var(--lime)",
-                    color: "var(--on-accent)",
-                    border: "var(--bd)",
-                  }}
-                >
-                  <Camera size={34} />
-                </span>
-                <span className="font-bold text-cream">Take your Drop</span>
-                <span className="meta">Tap for a photo · hold for a 10-second video</span>
-              </button>
-            )}
+                <Camera size={34} />
+              </span>
+              <span className="font-bold text-cream">Take your Drop</span>
+              <span className="meta">Tap for a photo · hold for a 10-second video</span>
+            </button>
           </div>
-          {image && (
-            <>
-              <input
-                value={caption}
-                onChange={(e) => setCaption(e.target.value.slice(0, 120))}
-                placeholder="What's happening? (optional)"
-                className="input mt-3 w-full"
-              />
-              <button
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    await postDrop(image, caption, at, video ?? undefined);
-                    setParty((n) => n + 1);
-                    buzz(40);
-                    reload();
-                    void refreshDropBadge();
-                  } catch (e) {
-                    setToast((e as Error).message);
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className="btn-primary w-full mt-3"
-                style={{ minHeight: 54, fontSize: 17 }}
-              >
-                {busy ? (
-                  "Dropping…"
-                ) : (
-                  <>
-                    <Camera size={18} aria-hidden="true" /> Drop it
-                  </>
-                )}
-              </button>
-            </>
-          )}
         </section>
       )}
 
@@ -428,6 +371,95 @@ function DropScreen() {
           onClose={() => setOpen(null)}
           onChanged={reload}
         />
+      )}
+      {/* Your Drop, just taken: check it and drop it (or retake), right here on top. */}
+      {image && !data.mine && (
+        <div
+          className="fixed inset-0 z-[85] flex flex-col animate-soft-in"
+          style={{ background: "var(--page)" }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Your Drop"
+        >
+          <div className="mx-auto w-full max-w-md flex flex-col h-full overflow-y-auto px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="flex items-center justify-between mb-3">
+              <button
+                onClick={() => {
+                  setImage(null);
+                  setVideo(null);
+                }}
+                className="font-semibold text-cream py-2"
+              >
+                Cancel
+              </button>
+              <p className="font-extrabold text-cream">
+                {phase === "now" ? `Your Drop · ${mm}:${ss} left` : "Your Drop"}
+              </p>
+              <span className="w-12" />
+            </div>
+            <div
+              className="relative rounded-3xl overflow-hidden shrink-0"
+              style={{
+                aspectRatio: "3 / 4",
+                border: "var(--bd)",
+                maxHeight: "58dvh",
+                margin: "0 auto",
+                width: "100%",
+                maxWidth: "calc(58dvh * 0.75)",
+              }}
+            >
+              <ShotPreview image={image} video={video} label="Your drop" />
+              <button
+                onClick={() => {
+                  setImage(null);
+                  setVideo(null);
+                  setCam(1);
+                }}
+                className="absolute top-3 left-3 btn-quiet min-h-[36px] px-3 text-sm"
+                style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
+              >
+                Retake
+              </button>
+            </div>
+            <input
+              value={caption}
+              onChange={(e) => setCaption(e.target.value.slice(0, 120))}
+              placeholder="What's happening? (optional)"
+              className="input mt-3 w-full"
+            />
+            <button
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await postDrop(image, caption, at, video ?? undefined);
+                  setImage(null);
+                  setVideo(null);
+                  setCaption("");
+                  window.scrollTo({ top: 0 });
+                  setParty((n) => n + 1);
+                  buzz(40);
+                  reload();
+                  void refreshDropBadge();
+                } catch (e) {
+                  setToast((e as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="btn-primary w-full mt-3"
+              style={{ minHeight: 54, fontSize: 17 }}
+            >
+              {busy ? (
+                "Dropping…"
+              ) : (
+                <>
+                  <Camera size={18} aria-hidden="true" /> Drop it
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       )}
       {cam && (
         <DropCamera

@@ -4,6 +4,7 @@
  * in a list with laurel badges. Also the end-of-game screen for multiplayer
  * games (2 players: just the winner).
  */
+import { reportCallResult } from "@/lib/gameCalls";
 import { Avatar } from "@/components/Avatar";
 import { PersonLink } from "@/components/PersonLink";
 import { useEffect, useState } from "react";
@@ -301,6 +302,17 @@ export function GameOverBoard({
   const winners = rows.filter((r) => r.rank === 1);
   const shown = rows.length === 2 ? winners : rows;
   const iWon = winners.some((r) => r.me);
+  // A game started from Scenes: its post turns into a roast of who lost.
+  useEffect(() => {
+    if (!roast || winners.length !== 1) return;
+    const w = winners[0];
+    const out = roastable(rows, played).filter((r) => r.id !== w.id && r.rank > 1);
+    reportCallResult(
+      w.me ? "me" : w.id,
+      out.map((r) => (r.me ? "me" : r.id)),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (iWon) sfx.win();
   }, [iWon]);

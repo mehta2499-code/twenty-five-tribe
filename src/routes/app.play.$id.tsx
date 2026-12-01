@@ -1,4 +1,5 @@
 import { GameOverBoard } from "@/components/Leaderboard";
+import { setPlayingGame } from "@/lib/gameCalls";
 import { gameLabel, useDoing } from "@/lib/status";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -125,6 +126,11 @@ function PlayScreen() {
 type Live<S> = ReturnType<typeof useGame<S>>;
 
 function OnlineGame({ id, meId, onClose }: { id: string; meId: string; onClose: () => void }) {
+  // So a game over can update the Scenes post this game came from.
+  useEffect(() => {
+    setPlayingGame(id);
+    return () => setPlayingGame(null);
+  }, [id]);
   const live = useGame<
     | KState
     | TriviaState

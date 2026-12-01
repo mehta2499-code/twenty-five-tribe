@@ -13,12 +13,21 @@ import { fileToImage, meView, social, type CallKind } from "@/lib/social";
 import { CALL_GAMES } from "@/lib/gameCalls";
 import { GameArt, type ArtKind } from "@/components/GameArt";
 import { track } from "@/lib/track";
+import { TRIVIA_PACKS, type TriviaPack } from "@/lib/data";
+import { thisWeekIds } from "@/lib/triviaWeeks";
+import { PackIcon } from "@/components/PackIcon";
 
 const MAX_VIDEO_MB = 50;
 
 export const Route = createFileRoute("/app/scenes/new")({
   component: clientOnly(NewScene),
 });
+
+/** The default words for a game call ("Trivia duel on Bollywood 90s, anyone? 🧠"). */
+function callLine(call: { kind: CallKind; pack?: string }) {
+  const topic = call.pack ? TRIVIA_PACKS.find((p) => p.id === call.pack)?.name : undefined;
+  return topic ? `Trivia duel on ${topic}, anyone? 🧠` : CALL_GAMES[call.kind].line;
+}
 
 function NewScene() {
   const navigate = useNavigate();
@@ -36,9 +45,11 @@ function NewScene() {
   const [poll, setPoll] = useState<{ options: string[]; multi: boolean } | null>(null);
   const pollReady = !poll || poll.options.filter((o) => o.trim()).length >= 2;
   // A game call: "Who's up for Ludo?", friends tap to join. (?game=ludo opens with one.)
-  const [call, setCall] = useState<{ kind: CallKind; spots: number } | null>(() => {
+  const [call, setCall] = useState<{ kind: CallKind; spots: number; pack?: string } | null>(() => {
     const k = new URLSearchParams(window.location.search).get("game") as CallKind | null;
-    return k && k in CALL_GAMES ? { kind: k, spots: CALL_GAMES[k].max } : null;
+    return k && k in CALL_GAMES
+      ? { kind: k, spots: CALL_GAMES[k].max, pack: k === "trivia" ? thisWeekIds()[0] : undefined }
+      : null;
   });
   const [error, setError] = useState<string | null>(null);
 
@@ -88,7 +99,7 @@ function NewScene() {
               if (call) track("game_call_posted", { game: call.kind, spots: call.spots });
               social.addPost(
                 poll || call ? "" : (image ?? ""),
-                call && !text.trim() ? CALL_GAMES[call.kind].line : text,
+                call && !text.trim() ? callLine(call) : text,
                 poll || call ? undefined : video?.file,
                 poll && !call
                   ? {
@@ -131,7 +142,7 @@ function NewScene() {
                 onChange={(e) => setText(e.target.value.slice(0, MAX_CHARS + 20))}
                 placeholder={
                   call
-                    ? CALL_GAMES[call.kind].line
+                    ? callLine(call)
                     : poll
                       ? "Ask a question"
                       : image || video
@@ -234,7 +245,13 @@ function NewScene() {
                         type="button"
                         role="radio"
                         aria-checked={call.kind === k}
-                        onClick={() => setCall({ kind: k, spots: CALL_GAMES[k].max })}
+                        onClick={() =>
+                          setCall({
+                            kind: k,
+                            spots: CALL_GAMES[k].max,
+                            pack: k === "trivia" ? thisWeekIds()[0] : undefined,
+                          })
+                        }
                         className="rounded-xl py-1.5 flex flex-col items-center gap-1"
                         style={{
                           background: call.kind === k ? "rgba(193,239,98,0.16)" : "var(--fill)",
@@ -248,6 +265,45 @@ function NewScene() {
                       </button>
                     ))}
                   </div>
+                  {call.kind === "trivia" && (
+                    <div className="mt-3">
+                      <p className="font-bold text-cream" style={{ fontSize: 14 }}>
+                        Topic
+                      </p>
+                      <div
+                        className="mt-2 grid gap-1.5"
+                        role="radiogroup"
+                        aria-label="Trivia topic"
+                      >
+                        {thisWeekIds()
+                          .map((id) => TRIVIA_PACKS.find((p) => p.id === id))
+                          .filter((p): p is TriviaPack => !!p)
+                          .map((p) => (
+                            <button
+                              key={p.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={call.pack === p.id}
+                              onClick={() => setCall({ ...call, pack: p.id })}
+                              className="rounded-xl px-2.5 py-2 flex items-center gap-2.5 text-left"
+                              style={{
+                                background:
+                                  call.pack === p.id ? "rgba(193,239,98,0.16)" : "var(--fill)",
+                                outline: call.pack === p.id ? "2px solid var(--lime)" : "none",
+                              }}
+                            >
+                              <PackIcon id={p.id} size={30} />
+                              <span className="flex-1 min-w-0">
+                                <span className="block font-bold text-cream text-[14px] truncate">
+                                  {p.name}
+                                </span>
+                                <span className="block meta text-[12px] truncate">{p.tagline}</span>
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
                   {CALL_GAMES[call.kind].max > 1 && (
                     <div
                       className="mt-3 flex items-center justify-between"

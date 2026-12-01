@@ -80,6 +80,7 @@ export async function startCall(postId: string, call: GameCall, people: Person[]
     case "trivia": {
       const ids = thisWeekIds();
       const pack =
+        TRIVIA_PACKS.find((p) => p.id === call.pack) ??
         TRIVIA_PACKS.find((p) => p.id === ids[Math.floor(Math.random() * ids.length)]) ??
         TRIVIA_PACKS[0];
       id = await startTriviaChallenge(pack.id, one);
@@ -94,4 +95,47 @@ export async function startCall(postId: string, call: GameCall, people: Person[]
   if (error) throw new Error(error.message);
   setCall(postId, (c) => ({ ...c, gameId: id }));
   return id;
+}
+
+// ---- The result: a game started from Scenes ends, its post becomes a roast ----
+
+/** The online game on screen right now (set by the play page). */
+let playing: string | null = null;
+export const setPlayingGame = (id: string | null) => void (playing = id);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const reported = new Set<string>();
+
+/** Game over with a clear winner: tell its Scenes post (if it came from one). */
+export function reportCallResult(winner: string, losers: string[]) {
+  const game = playing;
+  if (!game || reported.has(game) || !live()) return;
+  const me = _get().me!.id;
+  const real = (id: string) => (id === "me" ? me : id);
+  const w = real(winner);
+  const l = [...new Set(losers.map(real))].filter((x) => UUID.test(x) && x !== w);
+  if (!UUID.test(w) || !l.length) return;
+  reported.add(game);
+  void supabase.rpc(
+    "report_game_call_result" as never,
+    { p_game: game, p_winner: w, p_losers: l } as never,
+  );
+}
+
+const ROAST_LINES = [
+  "{w} just cooked {l} in {g} 🔥",
+  "{l} vs {w} in {g}? Not even close 💀",
+  "{w} 1, {l} 0. {g} isn't for everyone 😭",
+  "Someone check on {l}. {w} showed no mercy in {g} ☠️",
+  "{w} ran {g}. {l}, maybe stick to the daily game 🫠",
+];
+
+/** The roast line for a finished call (the same for everyone who sees it). */
+export function roastLine(postId: string, game: string, winner: string, losers: string[]) {
+  const l =
+    losers.length <= 1
+      ? (losers[0] ?? "everyone")
+      : `${losers.slice(0, -1).join(", ")} and ${losers[losers.length - 1]}`;
+  const k = [...postId].reduce((a, c) => a + c.charCodeAt(0), 0) % ROAST_LINES.length;
+  return ROAST_LINES[k].replace("{w}", winner).replace("{l}", l).replace("{g}", game);
 }
