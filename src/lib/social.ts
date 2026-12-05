@@ -828,6 +828,7 @@ const demo = {
     video?: Blob,
     poll?: { options: string[]; multi: boolean },
     call?: { kind: CallKind; spots: number; pack?: string },
+    _roast?: { game?: string },
   ) {
     const post: Post = {
       call: call ? { ...call, joined: [] } : undefined,

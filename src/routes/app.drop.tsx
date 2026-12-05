@@ -372,6 +372,30 @@ function DropScreen() {
           onChanged={reload}
         />
       )}
+      {/* The camera: bottom right, where Scenes has its +. For your Drop, or your
+          second one. */}
+      {((!data.mine && phase !== "before") || (data.mine && !data.mine.image2 && !image2)) &&
+        !image && (
+          <button
+            onClick={() => {
+              buzz(15);
+              setCam(data.mine ? 2 : 1);
+            }}
+            aria-label={data.mine ? "Take a second Drop" : "Take your Drop"}
+            className={`fixed z-30 w-16 h-16 rounded-full flex items-center justify-center ${
+              !data.mine ? "pulse-lime" : "lg"
+            }`}
+            style={{
+              bottom: "calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)) + 80px)",
+              right: "max(16px, calc(50vw - 224px + 16px))",
+              background: !data.mine ? "var(--lime)" : undefined,
+              color: !data.mine ? "var(--on-accent)" : "#fff",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
+            }}
+          >
+            <Camera size={28} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        )}
       {/* Your Drop, just taken: check it and drop it (or retake), right here on top. */}
       {image && !data.mine && (
         <div

@@ -1,6 +1,6 @@
 import { SuitIcon } from "@/components/SuitIcon";
 import { SoundToggle } from "@/components/SoundToggle";
-import { useGameMusic } from "@/lib/sfx";
+import { sfx, useGameMusic } from "@/lib/sfx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpCircle, ListOrdered, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
@@ -20,6 +20,8 @@ import {
   maxCards,
   newGame,
   nextRound,
+  LAST_TRICK_MS,
+  ROUND_PAUSE_MS,
   rankLabel,
   rankOf,
   suitOf,
@@ -259,7 +261,19 @@ export function KachufulBoard({
   const [helpOpen, setHelpOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showLast, setShowLast] = useState(false);
+  // Round over: keep the last trick on the table a moment, then the scores.
+  const endKey =
+    state.phase === "roundEnd" || state.phase === "over" ? `${state.round}:${state.phase}` : "";
+  const [summaryFor, setSummaryFor] = useState("");
+  useEffect(() => {
+    if (!endKey) return;
+    const left = (state.roundEndAt ?? Date.now()) + LAST_TRICK_MS - Date.now();
+    const t = setTimeout(() => setSummaryFor(endKey), Math.max(0, Math.min(LAST_TRICK_MS, left)));
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endKey]);
   const turnClock = useTurnLeft(state);
+  useTableSounds(state, mySeat);
   const lastKey = state.lastTrick
     ? state.lastTrick.cards.map((c) => c.card).join() + state.round
     : "";
@@ -636,7 +650,7 @@ export function KachufulBoard({
               </div>
             </div>
 
-            {state.phase === "roundEnd" && (
+            {endKey && summaryFor === endKey && (
               <RoundSummary
                 state={state}
                 mySeat={mySeat}
@@ -881,6 +895,83 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
   );
 }
 
+/**
+ * The sounds of a card table: the deck shuffled at each deal, every card
+ * snapped down, the trick swept to its winner, a chime on your turn, and
+ * how your round went.
+ */
+function useTableSounds(state: KState, mySeat: number) {
+  const prev = useRef<KState | null>(null);
+  useEffect(() => {
+    const p = prev.current;
+    prev.current = state;
+    if (!p) return;
+    const myTurnNow =
+      state.turn === mySeat && (state.phase === "bidding" || state.phase === "playing");
+    const myTurnBefore = p.turn === mySeat && (p.phase === "bidding" || p.phase === "playing");
+    if (state.round !== p.round && state.phase === "bidding") {
+      sfx.shuffle();
+      return;
+    }
+    const bidsNow = state.bids.filter((b) => b !== null).length;
+    const bidsBefore = p.bids.filter((b) => b !== null).length;
+    if (bidsNow > bidsBefore) sfx.tick(bidsNow);
+    const lastNow = state.lastTrick?.cards.map((c) => c.card).join() ?? "";
+    const lastBefore = p.lastTrick?.cards.map((c) => c.card).join() ?? "";
+    if (state.trick.length > p.trick.length || (lastNow && lastNow !== lastBefore)) sfx.flip();
+    if (lastNow && lastNow !== lastBefore) setTimeout(() => sfx.sweep(), 700);
+    if ((state.phase === "roundEnd" || state.phase === "over") && p.phase === "playing") {
+      const made = (state.scores[state.scores.length - 1] ?? [])[mySeat] > 0;
+      setTimeout(() => (made ? sfx.good() : sfx.bad()), 1300);
+    } else if (myTurnNow && !myTurnBefore) setTimeout(() => sfx.turn(), 250);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+}
+
+/** "Deal round 3", then who we're still waiting for, and a countdown. */
+function NextRoundButton({
+  state,
+  mySeat,
+  onNext,
+}: {
+  state: KState;
+  mySeat: number;
+  onNext: () => void;
+}) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  const meId = state.seats[mySeat]?.id;
+  const iAmReady = !!meId && (state.ready ?? []).includes(meId);
+  const waiting = state.seats.filter(
+    (p) => !p.bot && p.id !== meId && !(state.ready ?? []).includes(p.id),
+  );
+  const people = state.seats.filter((p) => !p.bot).length;
+  const left = state.roundEndAt
+    ? Math.max(0, Math.ceil((state.roundEndAt + LAST_TRICK_MS + ROUND_PAUSE_MS - now) / 1000))
+    : null;
+  return (
+    <div className="w-full">
+      <button
+        onClick={onNext}
+        disabled={iAmReady}
+        className="w-full rounded-full py-3.5 btn-bronze disabled:opacity-60"
+      >
+        {iAmReady
+          ? `Waiting for ${waiting.map((p) => p.name.split(" ")[0]).join(", ") || "the table"}…`
+          : `Deal round ${state.round + 2}`}
+      </button>
+      {people > 1 && left !== null && (
+        <p className="meta text-center mt-2 tabular-nums" style={{ fontSize: 12.5 }}>
+          Next round starts in {left}s
+        </p>
+      )}
+    </div>
+  );
+}
+
 function RoundSummary({
   state,
   mySeat,
@@ -993,9 +1084,7 @@ function RoundSummary({
               )}
             </>
           ) : (
-            <button onClick={onNext} className="w-full rounded-full py-3.5 btn-bronze">
-              Deal round {state.round + 2}
-            </button>
+            <NextRoundButton state={state} mySeat={mySeat} onNext={onNext} />
           )}
         </div>
       </div>

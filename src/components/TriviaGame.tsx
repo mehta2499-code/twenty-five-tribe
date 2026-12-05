@@ -77,6 +77,7 @@ export function TriviaGame({
       if (idx + 1 >= questions.length) setDone(true);
       else {
         setIdx((n) => n + 1);
+        sfx.whoosh();
         setPicked(null);
         setRevealed(false);
         setTime(SECONDS);

@@ -40,6 +40,9 @@ import {
   applyMove,
   kachufulDriver,
   nextRound,
+  readyForNext,
+  LAST_TRICK_MS,
+  ROUND_PAUSE_MS,
   quitSeat,
   type KState,
   type Move,
@@ -307,6 +310,13 @@ function OnlineKachuful({
   );
   // The host's phone plays for the bots, so only one phone moves them.
   useBotTurns(state, isHost, commit);
+  // Between rounds: if not everyone has tapped "next round", deal after a while.
+  useEffect(() => {
+    if (!isHost || !state || state.phase !== "roundEnd") return;
+    const at = (state.roundEndAt ?? Date.now()) + LAST_TRICK_MS + ROUND_PAUSE_MS;
+    const t = setTimeout(() => commit(nextRound(state)), Math.max(0, at - Date.now()));
+    return () => clearTimeout(t);
+  }, [isHost, state, commit]);
 
   if (!game || !state) return null;
   const mySeat = state.seats.findIndex((p) => p.id === meId);
@@ -322,7 +332,7 @@ function OnlineKachuful({
       mySeat={mySeat}
       note={note}
       onMove={(m: Move) => commit(actedBy(applyMove(state, m), meId))}
-      onNext={() => commit(actedBy(nextRound(state), meId))}
+      onNext={() => commit(actedBy(readyForNext(state, meId), meId))}
       onClose={onClose}
     />
   );

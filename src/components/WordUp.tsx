@@ -10,6 +10,7 @@ import { Confetti, FriendPicker, Toast, buzz } from "@/components/SocialUI";
 import { friendById, meView, social } from "@/lib/social";
 import { addDays, saveWord, today, useDaily } from "@/lib/daily";
 import { track } from "@/lib/track";
+import { sfx } from "@/lib/sfx";
 
 export const WORD_LEN = 5;
 export const MAX_GUESSES = 6;
@@ -658,13 +659,22 @@ export function WordBoard({
     if (k === "enter") {
       if (typing.length < WORD_LEN) return nope("Not enough letters");
       if (!isWord(typing)) return nope("Not in the word list");
+      // The tiles turn over one by one, each with its own note.
+      score(typing, answer).forEach((m, i) => setTimeout(() => sfx.reveal(m), i * 140));
+      if (typing === answer) setTimeout(() => sfx.win(), WORD_LEN * 140 + 150);
       onGuess?.(typing);
       setTyping("");
-    } else if (k === "back") setTyping((t) => t.slice(0, -1));
-    else if (typing.length < WORD_LEN) setTyping((t) => t + k);
+    } else if (k === "back") {
+      sfx.key();
+      setTyping((t) => t.slice(0, -1));
+    } else if (typing.length < WORD_LEN) {
+      sfx.key();
+      setTyping((t) => t + k);
+    }
   };
   const nope = (msg: string) => {
     buzz(50);
+    sfx.bad();
     setShake(true);
     setToast(msg);
     setTimeout(() => setShake(false), 350);

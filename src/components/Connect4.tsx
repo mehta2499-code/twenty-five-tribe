@@ -216,7 +216,7 @@ export function Connect4Table({
 
   // A disc lands: a knock. The game ends: a moment to see the four, then the board.
   useEffect(() => {
-    if (state.last) sfx.knock();
+    if (state.last) sfx.plop();
   }, [state.moves]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!state.result) return setOver(false);

@@ -432,8 +432,11 @@ function QuickMath({ onFinish, onClose }: RoundProps) {
   const pick = (n: number) => {
     if (locked) return;
     const right = n === q.answer;
-    if (right) setScore((s) => s + 1);
-    else {
+    if (right) {
+      sfx.good();
+      setScore((s) => s + 1);
+    } else {
+      sfx.bad();
       buzz(30);
       setScore((s) => Math.max(0, s - 1));
       setLocked(true);
@@ -516,8 +519,11 @@ function ColourClash({ onFinish, onClose }: RoundProps) {
   const answer = (saysMatch: boolean) => {
     if (locked) return;
     const right = saysMatch === q.match;
-    if (right) setScore((n) => n + 1);
-    else {
+    if (right) {
+      sfx.good();
+      setScore((n) => n + 1);
+    } else {
+      sfx.bad();
       // Wrong costs a point and a short pause, so mashing one button doesn't pay.
       buzz(30);
       setScore((n) => Math.max(0, n - 1));
@@ -617,11 +623,13 @@ function PairUp({ onFinish, onClose }: RoundProps) {
       begin();
     }
     buzz(6);
+    sfx.flip();
     const next = [...open, i];
     setOpen(next);
     if (next.length === 2) {
       const [a, b] = next;
       if (cards[a].face === cards[b].face) {
+        setTimeout(() => sfx.good(), 150);
         setTimeout(() => {
           setFound((f) => [...f, cards[a].face]);
           setOpen([]);
@@ -724,11 +732,13 @@ function OddOneOut({ onFinish, onClose }: RoundProps) {
     if (over) return;
     if (i === board.at) {
       buzz(8);
+      sfx.pop(score);
       const next = score + 1;
       setScore(next);
       setBoard(oddBoard(next));
     } else {
       buzz(40);
+      sfx.bad();
       setScore((n) => Math.max(0, n - 1));
       setShake(true);
       setTimeout(() => setShake(false), 300);
@@ -780,6 +790,9 @@ const PADS = [
   { tone: "var(--sun)", label: "Yellow pad" },
 ];
 
+/** Each pad of Pattern Recall has its own note (C, E, G, high C). */
+const PAD_NOTES = [523.25, 659.25, 783.99, 1046.5];
+
 function Pattern({ onFinish, onClose }: RoundProps) {
   const [seq, setSeq] = useState<number[]>(() => [Math.floor(Math.random() * 4)]);
   const [lit, setLit] = useState<number | null>(null);
@@ -796,7 +809,15 @@ function Pattern({ onFinish, onClose }: RoundProps) {
     const speed = Math.max(260, 560 - seq.length * 25);
     const timers: ReturnType<typeof setTimeout>[] = [];
     seq.forEach((p, i) => {
-      timers.push(setTimeout(() => setLit(p), 700 + i * speed));
+      timers.push(
+        setTimeout(
+          () => {
+            setLit(p);
+            sfx.note(PAD_NOTES[p]);
+          },
+          700 + i * speed,
+        ),
+      );
       timers.push(setTimeout(() => setLit(null), 700 + i * speed + speed * 0.6));
     });
     timers.push(
@@ -817,10 +838,12 @@ function Pattern({ onFinish, onClose }: RoundProps) {
     setTimeout(() => setLit(null), 160);
     if (p !== seq[step]) {
       buzz(60);
+      sfx.bad();
       setOver(true);
       return;
     }
     buzz(6);
+    sfx.note(PAD_NOTES[p]);
     if (step + 1 === seq.length) {
       setShowing(true);
       setTimeout(() => setSeq((s) => [...s, Math.floor(Math.random() * 4)]), 450);
@@ -900,6 +923,7 @@ function Reflex({ onFinish, onClose }: RoundProps) {
     if (phase === "wait") {
       if (timer.current) clearTimeout(timer.current);
       buzz(60);
+      sfx.bad();
       setLast(null);
       setPhase("early");
       return;
@@ -907,6 +931,7 @@ function Reflex({ onFinish, onClose }: RoundProps) {
     if (phase === "go") {
       const ms = Math.round(performance.now() - goAt.current);
       buzz(10);
+      sfx.good();
       setLast(ms);
       setScore((s) => s + reflexPoints(ms));
       setPhase("hit");

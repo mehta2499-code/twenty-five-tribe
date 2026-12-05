@@ -71,6 +71,7 @@ export function DropCamera({
         // phone crop the middle of the sensor, which looks zoomed in.
         width: { ideal: 1920 },
         height: { ideal: 1440 },
+        frameRate: { ideal: 30 },
       };
       try {
         let s: MediaStream;
@@ -152,7 +153,15 @@ export function DropCamera({
     }
     poster.current = grab();
     chunks.current = [];
-    const r = type ? new MediaRecorder(s, { mimeType: type }) : new MediaRecorder(s);
+    // The browser's default bitrate is low (blocky, smeary video): ask for a
+    // proper one. 10 seconds at 6 Mbps is about 8 MB.
+    const quality = { videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 128_000 };
+    let r: MediaRecorder;
+    try {
+      r = new MediaRecorder(s, type ? { mimeType: type, ...quality } : quality);
+    } catch {
+      r = type ? new MediaRecorder(s, { mimeType: type }) : new MediaRecorder(s);
+    }
     recorder.current = r;
     r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
     r.onstop = async () => {

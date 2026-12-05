@@ -83,6 +83,7 @@ export function TriviaDuel({
   const send = (m: Msg) => void chan.current?.send({ type: "broadcast", event: "m", payload: m });
 
   const go = (n: number) => {
+    sfx.whoosh();
     setI(n);
     setPhase("question");
     qStart.current = Date.now();

@@ -252,6 +252,65 @@ export const sfx = {
       for (let i = 0; i < n; i++) noise(0.06, { at: i * 0.09, gain: 0.2, freq: 3000, q: 0.7 });
     });
   },
+  /** A deck riffled and dealt (start of a round). */
+  shuffle() {
+    play(() => {
+      for (let i = 0; i < 14; i++)
+        noise(0.025, { at: i * 0.028, gain: 0.14, freq: 3500 + Math.random() * 2000, q: 1.2 });
+      for (let i = 0; i < 4; i++)
+        noise(0.06, { at: 0.5 + i * 0.1, gain: 0.18, freq: 2800, q: 0.7 });
+    });
+  },
+  /** A card snapped down on the table. */
+  flip() {
+    play(() => {
+      noise(0.05, { gain: 0.26, freq: 2600, q: 0.9 });
+      tone(420, 0.04, { type: "triangle", gain: 0.05 });
+    });
+  },
+  /** A trick swept off the table to whoever took it. */
+  sweep() {
+    play(() => {
+      noise(0.22, { gain: 0.16, freq: 1600, q: 0.6 });
+      noise(0.12, { at: 0.12, gain: 0.1, freq: 3200, q: 0.8 });
+    });
+  },
+  /** Your turn: a soft two-note chime. */
+  turn() {
+    play(() => {
+      tone(880, 0.12, { type: "sine", gain: 0.12 });
+      tone(1320, 0.2, { type: "sine", gain: 0.1, at: 0.09 });
+    });
+  },
+  /** A disc dropped into a slot (Connect 4). */
+  plop() {
+    play(() => {
+      tone(900, 0.18, { type: "triangle", gain: 0.16, slide: 260 });
+      noise(0.06, { at: 0.16, gain: 0.22, freq: 1100, q: 2 });
+      tone(200, 0.08, { type: "sine", gain: 0.14, at: 0.16, slide: 120 });
+    });
+  },
+  /** A key pressed (word games). */
+  key() {
+    play(() => noise(0.025, { gain: 0.12, freq: 4200, q: 3 }));
+  },
+  /** A letter tile turning over, coloured by how right it was. */
+  reveal(kind: "hit" | "near" | "miss" = "miss") {
+    play(() =>
+      tone(kind === "hit" ? 880 : kind === "near" ? 660 : 330, 0.09, {
+        type: "triangle",
+        gain: kind === "miss" ? 0.06 : 0.12,
+      }),
+    );
+  },
+  /** The clock is running out (last few seconds). */
+  clock() {
+    play(() => tone(1200, 0.04, { type: "square", gain: 0.03 }));
+  },
+  /** A new question or card slides in. */
+  whoosh() {
+    play(() => noise(0.16, { gain: 0.09, freq: 1200, q: 0.5 }));
+  },
   /** You won: a little fanfare. */
   win() {
     play(() => {
@@ -347,10 +406,15 @@ function stopMusic() {
   musicBus = null;
 }
 
-/** Background music while a game screen is open (respects the sound switch). */
+/**
+ * Games used to play a background music loop here. People preferred sound
+ * effects that match what happens in the game (cards, dice, taps…), so this
+ * is off; the loop stays below in case it's wanted again for something.
+ */
+const GAME_MUSIC = false;
 export function useGameMusic(active = true) {
   useEffect(() => {
-    if (!active) return;
+    if (!active || !GAME_MUSIC) return;
     wantMusic++;
     startMusic();
     return () => {

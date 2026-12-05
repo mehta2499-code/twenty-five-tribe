@@ -1526,6 +1526,7 @@ registerLive({
     video?: Blob,
     poll?: { options: string[]; multi: boolean },
     call?: { kind: CallKind; spots: number; pack?: string },
+    roast?: { game?: string },
   ) {
     if (!myId) return;
     const textOnly = !image && !video;
@@ -1575,6 +1576,7 @@ registerLive({
               ...(textOnly && poll
                 ? { poll_options: poll.options.map((o) => o.trim()), poll_multi: poll.multi }
                 : {}),
+              ...(roast ? { roast: true, roast_game: roast.game ?? null } : {}),
             })
             .select(),
         );

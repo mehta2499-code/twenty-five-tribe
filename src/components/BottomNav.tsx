@@ -1,12 +1,9 @@
 import { ChatsGlyph, DropGlyph, FeedGlyph, GamesGlyph, TableGlyph } from "@/components/Brand";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { createPortal } from "react-dom";
-import { DropCamera } from "@/components/DropCamera";
 import { Camera } from "lucide-react";
 import { useSocial } from "@/lib/social";
 import { buzz } from "@/components/SocialUI";
-import { giveShot, useDropBadge } from "@/lib/dropBadge";
+import { useDropBadge } from "@/lib/dropBadge";
 
 const tabs = [
   { to: "/app/home", label: "Table", Icon: TableGlyph },
@@ -23,7 +20,6 @@ export function BottomNav() {
   // The Drop tab: a lime dot at Drop time, a pulse once you've missed it.
   const drop = useDropBadge(pathname);
   const navigate = useNavigate();
-  const [cam, setCam] = useState(false);
 
   return (
     <nav
@@ -47,8 +43,10 @@ export function BottomNav() {
               <li key={to} className="flex justify-center">
                 <button
                   onClick={() => {
+                    // To the Drop page first: see who's dropped (blurred) and
+                    // take yours with the camera button there.
                     buzz(15);
-                    setCam(true);
+                    void navigate({ to: "/app/drop" });
                   }}
                   aria-label={
                     drop === "now" ? "It's Drop time. Take your Drop" : "Take your Drop (late)"
@@ -70,18 +68,6 @@ export function BottomNav() {
                     Drop
                   </span>
                 </button>
-                {cam &&
-                  createPortal(
-                    <DropCamera
-                      onClose={() => setCam(false)}
-                      onShot={(shot) => {
-                        setCam(false);
-                        giveShot(shot);
-                        if (!pathname.startsWith("/app/drop")) void navigate({ to: "/app/drop" });
-                      }}
-                    />,
-                    document.body,
-                  )}
               </li>
             );
           return (

@@ -102,6 +102,15 @@ export async function startCall(postId: string, call: GameCall, people: Person[]
 /** The online game on screen right now (set by the play page). */
 let playing: string | null = null;
 export const setPlayingGame = (id: string | null) => void (playing = id);
+export const playingGame = () => playing;
+
+/** Can I roast the online game on screen? (Once per game, while it's fresh.) */
+export async function canRoastNow(): Promise<boolean> {
+  const game = playing;
+  if (!game || !live()) return true; // bot and local games: nothing to check
+  const { data, error } = await supabase.rpc("can_roast" as never, { p_game: game } as never);
+  return error ? true : !!data;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const reported = new Set<string>();

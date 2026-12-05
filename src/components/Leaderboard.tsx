@@ -4,7 +4,7 @@
  * in a list with laurel badges. Also the end-of-game screen for multiplayer
  * games (2 players: just the winner).
  */
-import { reportCallResult } from "@/lib/gameCalls";
+import { canRoastNow, playingGame, reportCallResult } from "@/lib/gameCalls";
 import { Avatar } from "@/components/Avatar";
 import { PersonLink } from "@/components/PersonLink";
 import { useEffect, useState } from "react";
@@ -447,6 +447,16 @@ function RoastButton({
   const [k, setK] = useState(() => Math.floor(Math.random() * lines.length));
   const [text, setText] = useState("");
   const [posted, setPosted] = useState(false);
+  // Online games: one roast per game, only while it's fresh (not from an old
+  // game reopened from a chat).
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void canRoastNow().then((ok) => alive && setAllowed(ok));
+    return () => {
+      alive = false;
+    };
+  }, []);
   // The roast card (a picture for the post), and whether to post it.
   const [card, setCard] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
@@ -482,7 +492,7 @@ function RoastButton({
       setMaking(false);
     });
   };
-  if (!me || !top) return null;
+  if (!me || !top || !allowed) return null;
   const start = () => {
     setText(textFor(k));
     setOpen(true);
@@ -580,8 +590,18 @@ function RoastButton({
             <button
               disabled={!text.trim()}
               onClick={() => {
-                social.addPost(withCard && card ? card : "", text.trim());
+                social.addPost(
+                  withCard && card ? card : "",
+                  text.trim(),
+                  undefined,
+                  undefined,
+                  undefined,
+                  {
+                    game: playingGame() ?? undefined,
+                  },
+                );
                 setPosted(true);
+                setAllowed(true);
                 setOpen(false);
               }}
               className="btn-primary flex-1"

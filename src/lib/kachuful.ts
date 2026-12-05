@@ -49,7 +49,16 @@ export type KState = {
   turnStartedAt?: number;
   /** People who made a move themselves (not just timed out). Missing in older games. */
   acted?: string[];
+  /** When the round ended (everyone gets a moment to see the scores). */
+  roundEndAt?: number;
+  /** Who tapped "next round" (it deals when every person has, or after a while). */
+  ready?: string[];
 };
+
+/** After a round: the last trick stays up this long before the scores show… */
+export const LAST_TRICK_MS = 1800;
+/** …and the next round deals by itself after this long, if not everyone tapped. */
+export const ROUND_PAUSE_MS = 20_000;
 
 export type Scoring = "classic" | "x10";
 export const TRUMP_ORDER: Suit[] = ["S", "D", "C", "H"];
@@ -140,7 +149,17 @@ function dealRound(s: KState, rand?: () => number): KState {
     turn: (s.dealer + 1) % n,
     phase: "bidding",
     turnStartedAt: Date.now(),
+    roundEndAt: undefined,
+    ready: undefined,
   };
+}
+
+/** I'm ready for the next round: it deals once every person at the table is. */
+export function readyForNext(s: KState, id: string): KState {
+  if (s.phase !== "roundEnd") return s;
+  const ready = [...new Set([...(s.ready ?? []), id])];
+  const people = s.seats.filter((p) => !p.bot).map((p) => p.id);
+  return people.every((p) => ready.includes(p)) ? nextRound(s) : { ...s, ready };
 }
 
 export function newGame(
@@ -257,6 +276,8 @@ export function playCard(s: KState, seat: number, card: Card): KState {
     lastTrick: { cards: trick, winner },
     scores: [...s.scores, points],
     phase: s.round + 1 >= s.plan.length ? "over" : "roundEnd",
+    roundEndAt: Date.now(),
+    ready: [],
   };
 }
 
