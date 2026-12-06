@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { clientOnly } from "@/components/SocialUI";
 import { NotFoundComponent } from "@/routes/__root";
 import { AdminRetention } from "@/components/AdminRetention";
+import { AdminInsights } from "@/components/AdminInsights";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "25" }, { name: "robots", content: "noindex, nofollow" }] }),
@@ -136,10 +137,8 @@ function Admin() {
           <DailyChart rows={s.daily} />
         </Section>
 
-        {/* Feature usage */}
-        <Section title="Feature usage · last 7 days">
-          <Features f={s.features_7d} games={s.games_7d} />
-        </Section>
+        {/* What people use, screens, and what they pick (admin_insights) */}
+        <AdminInsights refresh={s.generated_at} />
 
         {/* Retention (its own controls and data: admin_retention) */}
         <AdminRetention refresh={s.generated_at} />
@@ -404,57 +403,6 @@ function DailyChart({ rows }: { rows: Stats["daily"] }) {
           </span>
         )}
       </div>
-    </div>
-  );
-}
-
-const FEATURES: [string, string][] = [
-  ["quizzes", "Quizzes completed"],
-  ["quizzes_started", "Quizzes started"],
-  ["posts", "Posts"],
-  ["games", "Games started"],
-  ["leaderboard_views", "Leaderboard views"],
-  ["seats", "Seats added"],
-  ["mutual_seats", "New mutual seats"],
-  ["installs", "App installs (Android/desktop)"],
-  ["drops", "Drops posted"],
-  ["messages", "Messages sent (chats + groups)"],
-];
-
-function Features({ f, games }: { f: Record<string, number>; games: Record<string, number> }) {
-  const max = Math.max(1, ...FEATURES.map(([k]) => f[k] ?? 0));
-  const gameList = Object.entries(games).sort((a, b) => b[1] - a[1]);
-  return (
-    <div className="card p-4">
-      <ul className="grid gap-2.5">
-        {FEATURES.map(([k, label]) => (
-          <li key={k} className="grid grid-cols-[1fr_auto] gap-x-3 items-center">
-            <span className="text-[14px]">{label}</span>
-            <span className="font-extrabold tabular-nums text-right">{fmt(f[k] ?? 0)}</span>
-            <div
-              className="col-span-2 h-1.5 rounded-full overflow-hidden"
-              style={{ background: "var(--fill)" }}
-            >
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${((f[k] ?? 0) / max) * 100}%`, background: "var(--lime)" }}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
-      {gameList.length > 0 && (
-        <>
-          <p className="meta mt-4 mb-2">Games started, by game</p>
-          <div className="flex flex-wrap gap-2">
-            {gameList.map(([g, n]) => (
-              <span key={g} className="chip" style={{ minHeight: 28 }}>
-                {g.replace(/[_-]/g, " ")} · <b className="tabular-nums">{n}</b>
-              </span>
-            ))}
-          </div>
-        </>
-      )}
     </div>
   );
 }

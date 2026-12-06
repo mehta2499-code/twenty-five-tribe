@@ -3,6 +3,7 @@ import { markAway, onMyStatusChange, sendStatus } from "@/lib/status";
 import { savePendingPath } from "@/lib/pending";
 import { createFileRoute, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { trackScreen } from "@/lib/track";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { InAppBanner } from "@/components/InAppBanner";
@@ -23,6 +24,9 @@ function AppLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const s = useSocial();
+
+  // Which screens people use, and for how long (screen name only).
+  useEffect(() => trackScreen(pathname), [pathname]);
 
   // Tab change: the page settles in with a short slide (no fade, no remount, so no flash).
   const columnRef = useRef<HTMLDivElement>(null);
