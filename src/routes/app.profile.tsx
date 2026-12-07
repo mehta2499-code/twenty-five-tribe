@@ -143,6 +143,24 @@ function Profile() {
     }
   };
   const [pickSong, setPickSong] = useState(false);
+  // Fix your name.
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [nameBusy, setNameBusy] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const saveName = async () => {
+    if (nameDraft === null) return;
+    if (nameDraft.trim() === name) return setNameDraft(null);
+    setNameBusy(true);
+    setNameError(null);
+    try {
+      await account.updateName(nameDraft);
+      setNameDraft(null);
+    } catch (e) {
+      setNameError((e as Error).message);
+    } finally {
+      setNameBusy(false);
+    }
+  };
   return (
     <div className="pb-6">
       <PageBand title="You" back />
@@ -162,7 +180,54 @@ function Profile() {
           />
         </div>
         <div className="min-w-0">
-          <p className="heading truncate">{name}</p>
+          {nameDraft === null ? (
+            <p className="heading truncate">{name}</p>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void saveName();
+              }}
+            >
+              <label htmlFor="edit-name" className="sr-only">
+                Your name
+              </label>
+              <input
+                id="edit-name"
+                autoFocus
+                value={nameDraft}
+                maxLength={40}
+                autoComplete="name"
+                onChange={(e) => setNameDraft(e.target.value)}
+                className="input w-full"
+                style={{ minHeight: 40 }}
+              />
+              <div className="mt-1.5 flex gap-2">
+                <button
+                  type="submit"
+                  disabled={nameBusy || !nameDraft.trim()}
+                  className="btn-primary px-4 min-h-[36px] text-sm"
+                >
+                  {nameBusy ? "Saving…" : "Save"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNameDraft(null);
+                    setNameError(null);
+                  }}
+                  className="btn-quiet px-3 min-h-[36px] text-sm"
+                >
+                  Cancel
+                </button>
+              </div>
+              {nameError && (
+                <p className="mt-1 text-sm" style={{ color: "var(--pink)" }}>
+                  {nameError}
+                </p>
+              )}
+            </form>
+          )}
           {s.me && <p className="meta truncate">@{s.me.username}</p>}
           <div className="mt-1.5 empty:hidden">
             <SeasonBadge userId={s.me?.id} />
@@ -172,12 +237,22 @@ function Profile() {
           </p>
           {live && (
             <>
-              <button
-                onClick={() => fileRef.current?.click()}
-                className="mt-2 text-sm font-semibold text-bronze py-1"
-              >
-                {s.me?.avatar ? "Change photo" : "Add a photo"}
-              </button>
+              <div className="mt-2 flex flex-wrap gap-x-4">
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  className="text-sm font-semibold text-bronze py-1"
+                >
+                  {s.me?.avatar ? "Change photo" : "Add a photo"}
+                </button>
+                {nameDraft === null && (
+                  <button
+                    onClick={() => setNameDraft(name)}
+                    className="text-sm font-semibold text-bronze py-1"
+                  >
+                    Edit name
+                  </button>
+                )}
+              </div>
               <input
                 ref={fileRef}
                 type="file"

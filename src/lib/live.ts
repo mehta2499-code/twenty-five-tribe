@@ -1082,6 +1082,19 @@ export const account = {
     if (passwordError)
       fail("You're in! Your password didn't save, so use Forgot password next time you sign in.");
   },
+  /** Fix your name (what friends see). Your username stays the same. */
+  async updateName(name: string) {
+    if (!myId) throw new Error("Sign in first.");
+    const displayName = name.trim().replace(/\s+/g, " ");
+    if (displayName.length < 1 || displayName.length > 40)
+      throw new Error("Your name should be between 1 and 40 characters.");
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name: displayName })
+      .eq("id", myId);
+    if (error) throw new Error(friendly(error));
+    await loadAll();
+  },
   async updateAvatar(image: string) {
     if (!myId) throw new Error("Sign in first.");
     const path = await upload("avatars", image, "jpg");
