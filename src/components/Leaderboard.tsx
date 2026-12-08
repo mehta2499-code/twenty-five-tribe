@@ -111,7 +111,7 @@ export function Laurel({ rank, size = 44 }: { rank: number; size?: number }) {
 }
 
 /** The little green gem next to a score. */
-function Gem({ size = 14 }: { size?: number }) {
+export function Gem({ size = 14 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" className="shrink-0">
       <path d="M10 1 L18 10 L10 19 L2 10 Z" fill="#2FBF71" />

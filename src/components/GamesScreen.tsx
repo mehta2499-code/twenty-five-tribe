@@ -615,7 +615,7 @@ export function GamesScreen({ mode }: { mode: "home" | "more" }) {
           {
             at: 'section[aria-label="Season"]',
             title: "The season",
-            body: "Every daily game earns points. Top of your 25 after 25 days wins the season title.",
+            body: "Every daily game earns gems 💎 to spend in Weekly Polls. The arcade game also counts for the season: top of your 25 after 25 days wins the title.",
           },
           {
             at: 'section[aria-label="All games"]',

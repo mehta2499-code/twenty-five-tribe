@@ -22,6 +22,7 @@ import {
 import { Avatar } from "@/components/Avatar";
 import { track } from "@/lib/track";
 import { Sheet } from "@/components/SocialUI";
+import { GemChip } from "@/components/GemWallet";
 import { Crown } from "lucide-react";
 
 function person(id: string) {
@@ -119,7 +120,7 @@ function SeasonBanner({
       <p className="meta mt-2.5" style={{ fontSize: 13 }}>
         {season.left === 0
           ? "Last day. Whoever's on top at midnight takes the title."
-          : `${season.left} day${season.left === 1 ? "" : "s"} left. Top of your 25 wins the Season ${season.n} title.`}
+          : `${season.left} day${season.left === 1 ? "" : "s"} left. Top of your 25 wins the Season ${season.n} title.${season.n >= 2 ? " Only the arcade game counts. Word Up and Name That Tune earn gems." : ""}`}
       </p>
       {champs.length > 0 && (
         <div className="mt-3 flex items-center gap-2.5">
@@ -148,7 +149,7 @@ function SeasonBanner({
   );
 }
 
-/** This season's standings among you and your 25 (all three daily games). */
+/** This season's standings among you and your 25 (arcade game; all three in Season 1). */
 function useSeasonRows() {
   const d = useDaily();
   const day = today();
@@ -157,9 +158,13 @@ function useSeasonRows() {
   const add = (id: string, n: number) => (totals[id] = (totals[id] ?? 0) + n);
   for (let k = season.start; k <= day; k = addDays(k, 1)) {
     for (const r of dayRanking(d, k)) add(r.id, r.points);
-    for (const [id, w] of Object.entries(wordDay(d.words[k], d.points?.[k]?.word)))
-      add(id, w.points);
-    for (const r of tuneRanking(d, k)) add(r.id, r.points);
+    // Season 1 counted all three daily games; from Season 2 only the arcade
+    // game does. Word Up and Name That Tune still earn gems.
+    if (season.n < 2) {
+      for (const [id, w] of Object.entries(wordDay(d.words[k], d.points?.[k]?.word)))
+        add(id, w.points);
+      for (const r of tuneRanking(d, k)) add(r.id, r.points);
+    }
   }
   const sorted = Object.entries(totals)
     .filter(([, n]) => n > 0)
@@ -213,8 +218,11 @@ export function SeasonCard() {
     <section className="px-5 mt-7" aria-label="Season">
       <div className="flex items-baseline justify-between mb-2 px-1">
         <h2 className="label-caps">Season {season.n}</h2>
-        <span className="meta font-semibold" style={{ fontSize: 12.5 }}>
-          Day {season.dayNo} of {SEASON_DAYS}
+        <span className="flex items-center gap-2">
+          <span className="meta font-semibold" style={{ fontSize: 12.5 }}>
+            Day {season.dayNo} of {SEASON_DAYS}
+          </span>
+          <GemChip />
         </span>
       </div>
       <button
