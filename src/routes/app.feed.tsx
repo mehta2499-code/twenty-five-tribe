@@ -3,6 +3,7 @@
  * video (caption optional), no likes. Text posts get replies, photo and video
  * posts get comments. Tag people with @username, or everyone with @all.
  */
+import { EmojiText } from "@/components/Glyph3D";
 import { GameCallCard } from "@/components/GameCallCard";
 import { ZoomablePhoto } from "@/components/PhotoZoom";
 import { Tour } from "@/components/Tour";
@@ -71,7 +72,7 @@ function SceneRow({
           </span>
           {post.by === "me" && (
             <button
-              onClick={() => setSheet("options")}
+              onClick={() => setSheet(post.ask ? "delete" : "options")}
               aria-label="Scene options"
               className="ml-auto w-8 h-8 -mr-1.5 -my-1 rounded-full flex items-center justify-center text-cool hover:bg-[var(--fill)] shrink-0"
             >
@@ -84,7 +85,8 @@ function SceneRow({
           className="block w-full text-left"
           aria-label={`Open ${word(post)}s`}
         >
-          {post.caption && (
+          {post.ask && <AskCard post={post} />}
+          {post.caption && !post.ask && (
             <p
               className="text-cream mt-0.5"
               style={{
@@ -495,5 +497,41 @@ function Scenes() {
       {open && <Thread post={open} onClose={() => setOpenId(null)} />}
       {toast && <Toast text={toast} onDone={() => setToast(null)} />}
     </>
+  );
+}
+
+/** A friend's anonymous question, answered and shared to Scenes. */
+function AskCard({ post }: { post: Post }) {
+  const a = post.ask!;
+  const p = personOf(a.pick);
+  const name = a.pick === "me" ? "You" : p.name === "Someone" ? (a.pickName ?? "Someone") : p.name;
+  const self = a.pick === post.by;
+  return (
+    <div
+      className="mt-1.5 rounded-[20px] p-4"
+      style={{
+        background: "var(--sky)",
+        color: "var(--on-accent)",
+        border: "var(--bd)",
+        boxShadow: "3px 3px 0 var(--edge)",
+      }}
+    >
+      <p className="text-[12px] font-extrabold opacity-80">Someone asked me 🤫</p>
+      <p className="display mt-1" style={{ fontSize: 21, lineHeight: 1.15 }}>
+        <EmojiText text={a.question} />
+      </p>
+      <div className="mt-3 flex items-center gap-2.5">
+        <Avatar src={p.avatar} initials={p.initials} color={p.color} size={34} />
+        <span className="font-extrabold text-[15px]">→ {self ? "Myself 😌" : name}</span>
+      </div>
+      {a.reply && (
+        <p
+          className="mt-2.5 rounded-[14px] px-3 py-2 text-[14px] font-semibold"
+          style={{ background: "rgba(255,255,255,0.45)" }}
+        >
+          “<EmojiText text={a.reply} />”
+        </p>
+      )}
+    </div>
   );
 }

@@ -25,6 +25,8 @@ export type AskForMe = {
   options: string[];
   status: "pending" | "answered";
   answer: string | null;
+  reply: string | null;
+  shared: boolean;
 };
 export type MyAsk = {
   id: string;
@@ -35,6 +37,8 @@ export type MyAsk = {
   status: "pending" | "answered" | "skipped" | "expired" | "reported";
   answer: string | null;
   answer_name: string | null;
+  reply: string | null;
+  shared: boolean;
   created_at: string;
 };
 
@@ -116,8 +120,13 @@ export async function myAsks(): Promise<MyAsk[]> {
   return rpc<MyAsk[]>("my_asks");
 }
 
-export async function answerAsk(id: string, pick: string) {
-  await rpc("answer_poll_ask", { p_id: id, p_pick: pick });
+export async function answerAsk(id: string, pick: string, reply?: string) {
+  await rpc("answer_poll_ask", { p_id: id, p_pick: pick, p_reply: reply?.trim() || null });
+}
+
+/** Post your answer to Scenes as a card (the asker stays anonymous). */
+export async function shareAnswer(id: string) {
+  await rpc("share_poll_answer", { p_id: id });
 }
 
 export async function skipAsk(id: string, report = false) {

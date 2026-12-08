@@ -100,6 +100,8 @@ export type Post = {
   poll?: Poll;
   /** "Who's up for Ludo?": a game people join from Scenes. */
   call?: GameCall;
+  /** A friend's anonymous weekly-poll question, answered and shared by the poster. */
+  ask?: { question: string; pick: "me" | string; pickName: string | null; reply: string | null };
   caption: string;
   at: number;
   likes: string[]; // friendIds + "me"

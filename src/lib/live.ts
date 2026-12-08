@@ -112,6 +112,12 @@ type PostRow = {
   edited_at?: string | null;
   poll_options?: string[] | null;
   poll_multi?: boolean;
+  ask_card?: {
+    question: string;
+    pick: string;
+    pick_name: string | null;
+    reply: string | null;
+  } | null;
 };
 type VoteRow = { post_id: string; user_id: string; option: number };
 type CallRow = {
@@ -602,7 +608,21 @@ async function loadAll() {
       // Reels are gone: videos are just posts now.
       posts.push(
         p.media_type === "text"
-          ? { ...base, image: "", text: true, poll: pollFor(p), call: callFor(p.id) }
+          ? {
+              ...base,
+              image: "",
+              text: true,
+              poll: pollFor(p),
+              call: callFor(p.id),
+              ask: p.ask_card
+                ? {
+                    question: p.ask_card.question,
+                    pick: who(p.ask_card.pick),
+                    pickName: p.ask_card.pick_name,
+                    reply: p.ask_card.reply,
+                  }
+                : undefined,
+            }
           : p.media_type === "video"
             ? { ...base, image: "", video: url, mediaPath: p.media_path ?? undefined }
             : { ...base, image: url, mediaPath: p.media_path ?? undefined },

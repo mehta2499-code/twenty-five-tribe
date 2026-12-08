@@ -2,7 +2,7 @@ import { EmojiText } from "@/components/Glyph3D";
 import { Ico } from "@/components/Ico";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Eye, Flag, Lock, MessageCircleQuestion, Shuffle, Users, Vote } from "lucide-react";
+import { Eye, Flag, Lock, MessageCircleQuestion, Share2, Shuffle, Users, Vote } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import {
   Confetti,
@@ -37,6 +37,7 @@ import {
   myAsks,
   myReveals,
   revealVoter,
+  shareAnswer,
   sharedPeople,
   skipAsk,
   useGems,
@@ -91,6 +92,8 @@ function Polls() {
   const [picks, setPicks] = useState<Pick[] | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [party, setParty] = useState(0);
+  const [reply, setReply] = useState("");
+  const [sharing, setSharing] = useState<string | null>(null);
 
   useEffect(() => void myVotesThisWeek().then(setVotes), []);
   useEffect(
@@ -135,12 +138,15 @@ function Polls() {
         setAsks((a) =>
           id
             ? (a ?? []).map((x) =>
-                x.id === it.ask.id ? { ...x, status: "answered" as const, answer: id } : x,
+                x.id === it.ask.id
+                  ? { ...x, status: "answered" as const, answer: id, reply: reply.trim() || null }
+                  : x,
               )
             : (a ?? []).filter((x) => x.id !== it.ask.id),
         );
       setChosen(null);
       setShuffle(0);
+      setReply("");
       if (done + 1 === total && id) {
         setParty((n) => n + 1);
         buzz(40);
@@ -154,14 +160,31 @@ function Polls() {
     buzz(15);
     try {
       if (current.kind === "q") await vote(current.text, id);
-      else await answerAsk(current.ask.id, id);
+      else await answerAsk(current.ask.id, id, reply);
     } catch (e) {
       setToast((e as Error).message);
       setChosen(null);
       return;
     }
     finish(current, id);
+    if (current.kind === "ask") setToast("Sent. You can share it to Scenes below.");
   };
+
+  const share = async (a: AskForMe) => {
+    if (sharing) return;
+    setSharing(a.id);
+    try {
+      await shareAnswer(a.id);
+      setAsks((l) => (l ?? []).map((x) => (x.id === a.id ? { ...x, shared: true } : x)));
+      setToast("Posted to Scenes. Who asked stays a secret 🤫");
+      buzz(20);
+    } catch (e) {
+      setToast((e as Error).message);
+    } finally {
+      setSharing(null);
+    }
+  };
+  const answered = mine.filter((a) => a.status === "answered" && a.answer);
 
   const skip = async (report: boolean) => {
     if (!current || current.kind !== "ask" || chosen) return;
@@ -257,6 +280,17 @@ function Polls() {
                   <EmojiText text={current.kind === "q" ? current.text : current.ask.question} />
                 </h2>
               </div>
+              {current.kind === "ask" && (
+                <input
+                  value={reply}
+                  onChange={(e) => setReply(e.target.value)}
+                  maxLength={120}
+                  disabled={!!chosen}
+                  placeholder="Add a reply (optional, only they see it)"
+                  aria-label="Reply (optional)"
+                  className="input w-full mt-4"
+                />
+              )}
               <div className="mt-5 grid grid-cols-2 gap-3">
                 {options.map((p) => {
                   const on = chosen === p.id;
@@ -337,6 +371,46 @@ function Polls() {
               <button onClick={() => setTab("picked")} className="btn-primary mt-4 px-5">
                 See what you got picked for
               </button>
+            </div>
+          )}
+          {answered.length > 0 && (
+            <div className="mt-6">
+              <h3 className="label-caps mb-2">Friends' questions you answered</h3>
+              <ul className="grid grid-cols-1 gap-2.5">
+                {answered.map((a) => {
+                  const p = who(a.answer!);
+                  return (
+                    <li key={a.id} className="card p-4 flex items-center gap-3 min-w-0">
+                      <Avatar src={p.avatar} initials={p.initials} color={p.color} size={36} />
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-[14px] leading-snug">
+                          <EmojiText text={a.question} />
+                        </p>
+                        <p className="meta mt-0.5 truncate" style={{ fontSize: 12 }}>
+                          You picked {p.name === "You" ? "yourself" : first(p.name)}
+                          {a.reply ? ` · "${a.reply}"` : ""}
+                        </p>
+                      </div>
+                      {a.shared ? (
+                        <span className="meta shrink-0" style={{ fontSize: 12 }}>
+                          Shared
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => void share(a)}
+                          disabled={sharing === a.id}
+                          className="btn-quiet shrink-0 inline-flex items-center gap-1.5"
+                        >
+                          <Share2 size={15} /> Share
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="meta mt-2" style={{ fontSize: 12 }}>
+                Sharing posts the question and your pick to Scenes. Nobody sees who asked.
+              </p>
             </div>
           )}
         </section>
@@ -565,6 +639,19 @@ function AskTab({ onToast }: { onToast: (t: string) => void }) {
                   </p>
                 ) : (
                   <p className="meta mt-1.5">{STATUS[a.status]}</p>
+                )}
+                {a.status === "answered" && a.reply && (
+                  <p
+                    className="mt-2 rounded-[14px] px-3 py-2 text-[14px] font-semibold"
+                    style={{ background: "var(--fill-2)" }}
+                  >
+                    “<EmojiText text={a.reply} />”
+                  </p>
+                )}
+                {a.status === "answered" && a.shared && (
+                  <p className="meta mt-1.5" style={{ fontSize: 12 }}>
+                    They shared it to Scenes. You're still anonymous.
+                  </p>
                 )}
               </li>
             );
