@@ -7,6 +7,7 @@ import { trackScreen } from "@/lib/track";
 import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { InAppBanner } from "@/components/InAppBanner";
+import { WhatsNew, shouldShowWhatsNew } from "@/components/WhatsNew";
 import { SeatMark } from "@/components/Logo";
 import { Toast } from "@/components/SocialUI";
 import { catchUpMessages, initLive } from "@/lib/live";
@@ -27,6 +28,15 @@ function AppLayout() {
 
   // Which screens people use, and for how long (screen name only).
   useEffect(() => trackScreen(pathname), [pathname]);
+
+  // New features, once per phone, only on the main tabs (never over a game or a chat).
+  const [news, setNews] = useState(false);
+  useEffect(() => {
+    if (["/app/home", "/app/games", "/app/chats"].includes(pathname) && shouldShowWhatsNew()) {
+      const t = setTimeout(() => setNews(true), 1200);
+      return () => clearTimeout(t);
+    }
+  }, [pathname]);
 
   // Tab change: the page settles in with a short slide (no fade, no remount, so no flash).
   const columnRef = useRef<HTMLDivElement>(null);
@@ -274,6 +284,7 @@ function AppLayout() {
         <BottomNav />
       </div>
       <InAppBanner />
+      {news && <WhatsNew onClose={() => setNews(false)} />}
       {s.error && <Toast text={s.error} onDone={() => clearError()} />}
       {!s.error && s.notice && <Toast text={s.notice} onDone={() => clearNotice()} />}
     </div>
