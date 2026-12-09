@@ -4,7 +4,7 @@
  */
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { Camera, Heart, Lock, MessageCircle, Send } from "lucide-react-native";
+import { CalendarDays, Camera, Heart, Lock, MessageCircle, Send } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Alert, FlatList, Pressable, RefreshControl, TextInput, View } from "react-native";
 import Animated, {
@@ -43,9 +43,19 @@ export default function Drop() {
 
   const head = (
     <View style={{ paddingHorizontal: 20, gap: 4, marginBottom: 16 }}>
-      <T weight="chalk" size={36}>
-        The 25 Drop
-      </T>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <T weight="chalk" size={36} style={{ flex: 1 }}>
+          The 25 Drop
+        </T>
+        <Pressable
+          onPress={() => router.push("/recap")}
+          accessibilityLabel="Your monthly recap"
+          hitSlop={8}
+          style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.fill, alignItems: "center", justifyContent: "center" }}
+        >
+          <CalendarDays size={19} color={C.ink} />
+        </Pressable>
+      </View>
       <T size={13} color={C.ink2} style={{ lineHeight: 19 }}>
         Once a day, at a surprise time. 10 minutes to post a real photo. Post yours to see theirs.
       </T>

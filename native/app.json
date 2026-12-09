@@ -57,13 +57,19 @@
         {
           "photosPermission": "25 lets you pick photos to share with your 25.",
           "cameraPermission": "25 uses your camera to take photos you share with your 25.",
-          "microphonePermission": false
+          "microphonePermission": "25 records sound with the videos you send to your 25."
         }
       ],
       [
         "expo-notifications",
         {
           "color": "#c1ef62"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "25 uses your microphone to record voice notes you send to your 25."
         }
       ]
     ],

@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
+import { embedded } from "@/lib/embed";
 
 export { SUPABASE_ANON_KEY, SUPABASE_URL };
 
@@ -39,10 +40,24 @@ const safeStorage = {
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
+    // Inside the phone app, the app keeps the sign-in fresh and hands it over
+    // (two places refreshing the same sign-in would sign each other out).
+    autoRefreshToken: !embedded,
+    detectSessionInUrl: !embedded,
     // Links from the email work even if they open in a different browser.
     flowType: "implicit",
     storage: typeof window !== "undefined" ? safeStorage : undefined,
   },
 });
+
+// The phone app hands over a fresh sign-in here when it refreshes its own.
+if (embedded && typeof window !== "undefined") {
+  (window as unknown as { __25setSession?: (s: string) => void }).__25setSession = (raw) => {
+    try {
+      const v = JSON.parse(raw) as { access_token: string; refresh_token: string };
+      void supabase.auth.setSession(v);
+    } catch {
+      // ignore
+    }
+  };
+}

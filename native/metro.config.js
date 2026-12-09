@@ -13,6 +13,7 @@ config.watchFolders = [shared];
 // Shared modules that need a phone version instead of the web one.
 const NATIVE = {
   "@/integrations/supabase/client": path.join(app, "src/shims/supabase.ts"),
+  "@/lib/utils": path.join(app, "src/shims/utils.ts"),
 };
 
 const fromApp = path.join(app, "index.ts");
@@ -20,7 +21,7 @@ const fromApp = path.join(app, "index.ts");
 config.resolver.resolveRequest = (context, name, platform) => {
   if (NATIVE[name]) return { type: "sourceFile", filePath: NATIVE[name] };
   // Icons: same names, phone package.
-  if (name === "lucide-react") return context.resolveRequest(context, "lucide-react-native", platform);
+  if (name === "lucide-react") return context.resolveRequest({ ...context, originModulePath: fromApp }, "lucide-react-native", platform);
   // "@/..." is the shared web source.
   if (name.startsWith("@/")) return context.resolveRequest(context, path.join(shared, name.slice(2)), platform);
   // "~/..." is the phone app's own source.

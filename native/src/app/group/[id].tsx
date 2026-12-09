@@ -1,8 +1,11 @@
 /** A group chat. */
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
-import { deleteGroupMessage, markSeen, member, sendGroupMediaFrom, sendToGroup, useGroups } from "@/lib/groups";
+import { BarChart3 } from "lucide-react-native";
+import { react, useReactions } from "@/lib/chatExtras";
+import { deleteGroupMessage, markSeen, member, sendGroupMediaFrom, sendGroupPoll, sendGroupRich, sendGroupVoice, sendToGroup, useGroups, voteGroupPoll } from "@/lib/groups";
+import { NewPollSheet } from "~/ui/chat/poll";
 import { Thread, type Msg } from "~/ui/chat/Thread";
 import { Avatar, T } from "~/ui/kit";
 import { C } from "~/ui/theme";
@@ -12,6 +15,8 @@ export default function Group() {
   const st = useGroups();
   const g = st.groups.find((x) => x.id === id);
   const raw = st.msgs[id] ?? [];
+  const reactions = useReactions();
+  const [poll, setPoll] = useState(false);
 
   useEffect(() => {
     markSeen(id);
@@ -23,8 +28,9 @@ export default function Group() {
         id: m.id,
         mine: m.from === "me",
         from: m.from,
-        text: m.ref === "poll" ? `📊 ${m.text ?? "Poll"}` : m.text,
+        text: m.text,
         ref: m.ref === "poll" ? undefined : m.ref,
+        poll: m.poll,
         replyTo: m.replyTo,
         deleted: m.deleted,
         at: m.at,
@@ -44,6 +50,7 @@ export default function Group() {
     .slice(0, 4)
     .map((m) => member(m, st).name.split(" ")[0]);
   return (
+    <>
     <Thread
       title={`${g.emoji} ${g.name}`}
       subtitle={`${g.members.length} members · ${names.join(", ")}`}
@@ -51,7 +58,13 @@ export default function Group() {
       messages={messages}
       nameOf={(from) => member(from, st).name.split(" ")[0]}
       onSend={(text, replyTo) => void sendToGroup(id, text, replyTo)}
-      onPhoto={(uri) => sendGroupMediaFrom(id, uri, "img", "jpg", uri)}
+      onMedia={(m) => sendGroupMediaFrom(id, m.uri, m.kind, m.ext, m.uri)}
+      onVoice={(uri, secs) => sendGroupVoice(id, uri, secs)}
+      onRich={(ref) => void sendGroupRich(id, ref).catch(() => undefined)}
+      reactions={reactions}
+      onReact={(mid, e) => void react(mid, e)}
+      onVote={(mid, o) => void voteGroupPoll(id, mid, o).catch(() => undefined)}
+      moreAttach={[{ label: "Poll", icon: <BarChart3 size={24} color={C.sun} />, run: () => setPoll(true) }]}
       onDelete={(mid) => void deleteGroupMessage(id, mid)}
       empty={
         <View style={{ alignItems: "center", gap: 8, padding: 32 }}>
@@ -62,5 +75,7 @@ export default function Group() {
         </View>
       }
     />
+    {poll && <NewPollSheet onClose={() => setPoll(false)} onSend={(q, o, multi) => void sendGroupPoll(id, q, o, multi).catch(() => undefined)} />}
+    </>
   );
 }

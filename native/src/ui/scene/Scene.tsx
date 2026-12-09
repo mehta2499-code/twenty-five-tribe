@@ -8,6 +8,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { social, timeAgo, type Post } from "@/lib/social";
 import { personOf } from "~/lib/people";
 import { Avatar, buzz, T } from "../kit";
+import { GameCallCard } from "./GameCall";
 import { C } from "../theme";
 
 export const Scene = memo(function Scene({ post, onOpen, onEdit }: { post: Post; onOpen: () => void; onEdit: () => void }) {
@@ -70,13 +71,7 @@ export const Scene = memo(function Scene({ post, onOpen, onEdit }: { post: Post;
         </Pressable>
 
         {post.poll && <PollView id={post.id} poll={post.poll} />}
-        {post.call && (
-          <View style={{ marginTop: 10, padding: 12, borderRadius: 16, backgroundColor: C.fill }}>
-            <T size={13} color={C.ink2}>
-              🎲 Game call: join it on the web for now.
-            </T>
-          </View>
-        )}
+        {post.call && <GameCallCard postId={post.id} call={post.call} mine={post.by === "me"} at={post.at} />}
         {!post.text && <Media post={post} />}
 
         <Pressable

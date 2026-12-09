@@ -194,7 +194,7 @@ export async function startTriviaChallenge(packId: string, friend: Person) {
 export async function startLudo(friends: Person[], bots = 0) {
   track("game_started", { game: "ludo" });
   const me = _get().me!;
-  const { ludoBots } = await import("@/components/Ludo");
+  const { ludoBots } = await import("@/lib/ludo");
   const players = [
     { id: me.id, name: me.name, avatar: me.avatar, initials: me.initials },
     ...friends.map((f) => ({

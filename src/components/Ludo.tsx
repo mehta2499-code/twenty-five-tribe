@@ -28,15 +28,8 @@ import {
   type LudoState,
 } from "@/lib/ludo";
 import { track } from "@/lib/track";
-
-export const LUDO_BOT_NAMES = ["Chintu", "Pinky", "Bunty"];
-export const ludoBots = (n: number) =>
-  Array.from({ length: n }, (_, i) => ({
-    id: `bot-${i + 1}`,
-    name: LUDO_BOT_NAMES[i],
-    initials: LUDO_BOT_NAMES[i].slice(0, 2).toUpperCase(),
-    bot: true,
-  }));
+import { LUDO_BOT_NAMES, ludoBots } from "@/lib/ludo";
+export { LUDO_BOT_NAMES, ludoBots };
 
 /** Plays the bots' turns (one phone only: the host's). */
 export function useLudoBots(

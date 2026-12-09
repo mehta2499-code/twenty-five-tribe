@@ -306,3 +306,14 @@ export function botPick(s: LudoState): number {
   }
   return best;
 }
+
+/** Names for the computer players who fill empty Ludo seats. */
+export const LUDO_BOT_NAMES = ["Chintu", "Pinky", "Bunty"];
+
+export const ludoBots = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `bot-${i + 1}`,
+    name: LUDO_BOT_NAMES[i],
+    initials: LUDO_BOT_NAMES[i].slice(0, 2).toUpperCase(),
+    bot: true,
+  }));

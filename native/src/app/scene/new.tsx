@@ -1,12 +1,16 @@
-/** Post a scene: a thought, a photo, or a quick poll. Only your 25 see it. */
+/** Post a scene: a thought, a photo, a quick poll or a game call. Only your 25 see it. */
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { BarChart3, Camera, ImagePlus, Plus, X } from "lucide-react-native";
+import { BarChart3, Camera, Gamepad2, ImagePlus, Minus, Plus, X } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { social, useSocial } from "@/lib/social";
+import { TRIVIA_PACKS } from "@/lib/data";
+import { CALL_GAMES } from "@/lib/gameCalls";
+import { social, useSocial, type CallKind } from "@/lib/social";
+import { track } from "@/lib/track";
+import { thisWeekIds } from "@/lib/triviaWeeks";
 import { pickPhoto } from "~/lib/photo";
 import { Avatar, buzz, T } from "~/ui/kit";
 import { C, F } from "~/ui/theme";
@@ -17,19 +21,30 @@ export default function NewScene() {
   const [text, setText] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [poll, setPoll] = useState<string[] | null>(null);
+  const [call, setCall] = useState<{ kind: CallKind; spots: number; pack?: string } | null>(null);
+  const pickGame = (kind: CallKind) =>
+    setCall({ kind, spots: CALL_GAMES[kind].max, pack: kind === "trivia" ? thisWeekIds()[0] : undefined });
+  const callLine = (c: { kind: CallKind; pack?: string }) => {
+    const topic = c.pack ? TRIVIA_PACKS.find((p) => p.id === c.pack)?.name : undefined;
+    return topic ? `Trivia duel on ${topic}, anyone? 🧠` : CALL_GAMES[c.kind].line;
+  };
 
   const options = poll?.map((o) => o.trim()).filter(Boolean) ?? [];
-  const canPost = poll ? !!text.trim() && options.length >= 2 : !!text.trim() || !!image;
+  const canPost = call ? true : poll ? !!text.trim() && options.length >= 2 : !!text.trim() || !!image;
   const post = () => {
     if (!canPost) return;
     buzz("success");
-    social.addPost(poll ? "" : (image ?? ""), text, undefined, poll ? { options, multi: false } : undefined);
+    if (call) {
+      track("game_call_posted", { game: call.kind, spots: call.spots });
+      social.addPost("", text.trim() ? text : callLine(call), undefined, undefined, call);
+    } else social.addPost(poll ? "" : (image ?? ""), text, undefined, poll ? { options, multi: false } : undefined);
     router.back();
   };
   const addPhoto = async (from: "library" | "camera") => {
     const uri = await pickPhoto(from, false);
     if (uri) {
       setPoll(null);
+      setCall(null);
       setImage(uri);
     }
   };
@@ -60,7 +75,7 @@ export default function NewScene() {
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder={poll ? "Ask your 25…" : image ? "Say something about it…" : "What’s happening?"}
+            placeholder={call ? callLine(call) : poll ? "Ask your 25…" : image ? "Say something about it…" : "What’s happening?"}
             placeholderTextColor="rgba(245,241,250,0.4)"
             keyboardAppearance="dark"
             selectionColor={C.lime}
@@ -119,9 +134,78 @@ export default function NewScene() {
             </Pressable>
           </Animated.View>
         )}
+
+        {call && (
+          <Animated.View entering={FadeInDown} style={{ marginLeft: 54, gap: 12 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {(Object.keys(CALL_GAMES) as CallKind[]).map((k) => (
+                <Pressable
+                  key={k}
+                  onPress={() => {
+                    buzz("select");
+                    pickGame(k);
+                  }}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: call.kind === k }}
+                  style={{ paddingHorizontal: 14, height: 38, borderRadius: 19, justifyContent: "center", backgroundColor: call.kind === k ? "rgba(193,239,98,0.16)" : C.fill, borderWidth: 2, borderColor: call.kind === k ? C.lime : "transparent" }}
+                >
+                  <T size={14} weight="semibold">
+                    {CALL_GAMES[k].name}
+                  </T>
+                </Pressable>
+              ))}
+            </View>
+            {call.kind === "trivia" && (
+              <View style={{ gap: 6 }}>
+                <T size={13} weight="semibold" color={C.ink2}>
+                  Topic
+                </T>
+                {thisWeekIds()
+                  .map((id) => TRIVIA_PACKS.find((p) => p.id === id))
+                  .filter((p) => !!p)
+                  .map((p) => (
+                    <Pressable
+                      key={p!.id}
+                      onPress={() => setCall({ ...call, pack: p!.id })}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: call.pack === p!.id }}
+                      style={{ padding: 12, borderRadius: 14, backgroundColor: call.pack === p!.id ? "rgba(193,239,98,0.16)" : C.fill, borderWidth: 2, borderColor: call.pack === p!.id ? C.lime : "transparent" }}
+                    >
+                      <T size={14.5} weight="semibold">
+                        {p!.name}
+                      </T>
+                    </Pressable>
+                  ))}
+              </View>
+            )}
+            {CALL_GAMES[call.kind].max > 1 && (
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <T size={14} color={C.ink2}>
+                  Spots
+                </T>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                  <Pressable disabled={call.spots <= 1} onPress={() => setCall({ ...call, spots: call.spots - 1 })} accessibilityLabel="Fewer spots" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.fill, alignItems: "center", justifyContent: "center", opacity: call.spots <= 1 ? 0.4 : 1 }}>
+                    <Minus size={15} color={C.ink} />
+                  </Pressable>
+                  <T size={16} weight="bold">
+                    {call.spots}
+                  </T>
+                  <Pressable disabled={call.spots >= CALL_GAMES[call.kind].max} onPress={() => setCall({ ...call, spots: call.spots + 1 })} accessibilityLabel="More spots" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.fill, alignItems: "center", justifyContent: "center", opacity: call.spots >= CALL_GAMES[call.kind].max ? 0.4 : 1 }}>
+                    <Plus size={15} color={C.ink} />
+                  </Pressable>
+                </View>
+              </View>
+            )}
+            <Pressable onPress={() => setCall(null)} style={{ padding: 6 }}>
+              <T size={14} color={C.ink2}>
+                Remove game call
+              </T>
+            </Pressable>
+          </Animated.View>
+        )}
       </ScrollView>
 
-      <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(inset.bottom, 12), borderTopWidth: 1, borderTopColor: C.glassLine }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(inset.bottom, 12), borderTopWidth: 1, borderTopColor: C.glassLine }}>
         <Tool icon={<ImagePlus size={20} color={C.ink} />} label="Photo" onPress={() => void addPhoto("library")} />
         {Platform.OS !== "web" && <Tool icon={<Camera size={20} color={C.ink} />} label="Camera" onPress={() => void addPhoto("camera")} />}
         <Tool
@@ -129,7 +213,18 @@ export default function NewScene() {
           label="Poll"
           onPress={() => {
             setImage(null);
+            setCall(null);
             setPoll(poll ? null : ["", ""]);
+          }}
+        />
+        <Tool
+          icon={<Gamepad2 size={20} color={call ? C.lime : C.ink} />}
+          label="Game"
+          onPress={() => {
+            setImage(null);
+            setPoll(null);
+            if (call) setCall(null);
+            else pickGame("ludo");
           }}
         />
       </View>

@@ -30,3 +30,32 @@ export function choosePhoto(onPicked: (uri: string) => void) {
     { text: "Cancel", style: "cancel" },
   ]);
 }
+
+export type Picked = { uri: string; kind: "img" | "vid"; ext: string };
+
+/** A photo or video for a chat (videos up to 50 MB, as the web app allows). */
+export async function pickMedia(from: "library" | "camera" = "library"): Promise<Picked | null> {
+  const opts: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ["images", "videos"],
+    quality: 0.9,
+    videoMaxDuration: 120,
+    videoQuality: ImagePicker.UIImagePickerControllerQualityType.High,
+  };
+  if (from === "camera") {
+    const p = await ImagePicker.requestCameraPermissionsAsync();
+    if (!p.granted) {
+      Alert.alert("Camera is off", "Turn on camera access for 25 in Settings.");
+      return null;
+    }
+  }
+  const r = from === "camera" ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+  const a = r.canceled ? null : r.assets[0];
+  if (!a) return null;
+  const kind = a.type === "video" ? "vid" : "img";
+  if (kind === "vid" && (a.fileSize ?? 0) > 50 * 1024 * 1024) {
+    Alert.alert("That video's too big", "Videos can be up to 50 MB. Trim it and try again.");
+    return null;
+  }
+  const ext = kind === "img" ? "jpg" : (/\.(\w+)$/.exec(a.uri)?.[1]?.toLowerCase() ?? "mp4");
+  return { uri: a.uri, kind, ext };
+}

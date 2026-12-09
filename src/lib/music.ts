@@ -22,7 +22,7 @@ export function isListening(p?: { np?: NowPlaying } | null) {
 export async function searchSpotify(q: string): Promise<Track[]> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  const r = await fetch(`/api/spotify?q=${encodeURIComponent(q)}`, {
+  const r = await fetch(`${window.location.origin}/api/spotify?q=${encodeURIComponent(q)}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   const body = (await r.json().catch(() => null)) as Track[] | { error?: string } | null;

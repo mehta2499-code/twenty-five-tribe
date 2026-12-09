@@ -2,7 +2,7 @@
 import { router } from "expo-router";
 import { MessageCircle, Search, UserPlus, Users } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Linking, TextInput, View, type LayoutChangeEvent } from "react-native";
+import { FlatList, TextInput, View, type LayoutChangeEvent } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { member, unreadIn, useGroups } from "@/lib/groups";
@@ -61,9 +61,21 @@ export default function Chats() {
   return (
     <View style={{ flex: 1, paddingTop: inset.top + 12 }}>
       <View style={{ paddingHorizontal: 20, gap: 4 }}>
-        <T weight="chalk" size={36}>
-          Chats
-        </T>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <T weight="chalk" size={36} style={{ flex: 1 }}>
+            Chats
+          </T>
+          <Press
+            onPress={() => router.push("/group/new")}
+            accessibilityLabel="New group"
+            style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, height: 38, borderRadius: 19, backgroundColor: C.fill }}
+          >
+            <Users size={16} color={C.lime} />
+            <T size={14} weight="bold">
+              New group
+            </T>
+          </Press>
+        </View>
         <T size={13} color={C.ink2}>
           Mutual seats only. No randoms in your DMs.
         </T>
@@ -141,7 +153,7 @@ export default function Chats() {
           data={groups}
           keyExtractor={(g) => g.id}
           contentContainerStyle={{ paddingBottom: inset.bottom + 110, flexGrow: 1 }}
-          ListEmptyComponent={<Empty title="No groups yet" body="Make one for the trip, the gang, the gossip. (New groups: on the web for now.)" />}
+          ListEmptyComponent={<Empty title="No groups yet" body="Make one for the trip, the gang, the gossip." />}
           renderItem={({ item: g }) => {
             const last = gs.msgs[g.id]?.at(-1);
             const n = unreadIn(gs, g.id);
@@ -216,7 +228,7 @@ function Empty({ title, body }: { title: string; body: string }) {
         title="Find your people"
         kind="secondary"
         icon={<UserPlus size={18} color={C.ink} />}
-        onPress={() => void Linking.openURL("https://the25.world/app/people")}
+        onPress={() => router.push("/people")}
       />
     </View>
   );

@@ -2,98 +2,13 @@
 import { MessageMenu, type MsgAction } from "@/components/MessageActions";
 import { Reply as ReplyIcon } from "lucide-react";
 import { LazyVideo } from "@/components/LazyVideo";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Mic, Pause, Play, Square, Trash2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { _get, _set, fileToImage, useSocial } from "@/lib/social";
-import { signedMedia, uploadMediaAt } from "@/lib/live";
+import { signedMedia } from "@/lib/live";
 import { MAX_CHAT_VIDEO_MB, prepareMedia, sendMediaTo } from "@/lib/chatMedia";
-export { prepareMedia };
-import { uuid } from "@/lib/uuid";
+import { REACTIONS, parseVoice, react, sendVoice, useReactions, voiceRef } from "@/lib/chatExtras";
+export { prepareMedia, REACTIONS, parseVoice, react, sendVoice, useReactions, voiceRef };
 import { buzz } from "@/components/SocialUI";
-
-export const REACTIONS = ["❤️", "😂", "😮", "😭", "🔥", "👍"];
-
-// ---------- Reactions store ----------
-type RState = Record<string, Record<string, string>>; // msg -> person ("me") -> emoji
-let rstore: RState = {};
-const rlisteners = new Set<() => void>();
-const rset = (s: RState) => {
-  rstore = s;
-  rlisteners.forEach((l) => l());
-  if (_get().mode !== "live") {
-    try {
-      localStorage.setItem("tf.reactions.v1", JSON.stringify(rstore));
-    } catch {
-      // ignore
-    }
-  }
-};
-let rFor: string | null = null;
-let rChannel: ReturnType<typeof supabase.channel> | null = null;
-let rTimer: ReturnType<typeof setTimeout> | null = null;
-
-async function loadReactions(me: string) {
-  const { data } = await supabase.from("reactions").select("msg_id,user_id,emoji").limit(5000);
-  const next: RState = {};
-  for (const r of (data ?? []) as { msg_id: string; user_id: string; emoji: string }[])
-    (next[r.msg_id] ??= {})[r.user_id === me ? "me" : r.user_id] = r.emoji;
-  if (rFor === me) {
-    rstore = next;
-    rlisteners.forEach((l) => l());
-  }
-}
-
-export function useReactions() {
-  const s = useSocial();
-  const st = useSyncExternalStore(
-    (l) => {
-      rlisteners.add(l);
-      return () => rlisteners.delete(l);
-    },
-    () => rstore,
-    () => rstore,
-  );
-  useEffect(() => {
-    if (s.mode === "live" && s.me) {
-      if (rFor === s.me.id) return;
-      const me = s.me.id;
-      rFor = me;
-      void loadReactions(me);
-      if (rChannel) void supabase.removeChannel(rChannel);
-      rChannel = supabase
-        .channel(`reactions:${me}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, () => {
-          if (rTimer) clearTimeout(rTimer);
-          rTimer = setTimeout(() => void loadReactions(me), 400);
-        })
-        .subscribe();
-    } else if (s.mode === "demo" && rFor !== "demo") {
-      rFor = "demo";
-      try {
-        rstore = JSON.parse(localStorage.getItem("tf.reactions.v1") ?? "{}");
-      } catch {
-        rstore = {};
-      }
-      rlisteners.forEach((l) => l());
-    }
-  }, [s.mode, s.me]);
-  return st;
-}
-
-export async function react(msgId: string, emoji: string | null) {
-  const cur = { ...(rstore[msgId] ?? {}) };
-  if (emoji) cur.me = emoji;
-  else delete cur.me;
-  rset({ ...rstore, [msgId]: cur });
-  const s = _get();
-  if (s.mode !== "live" || !s.me) return;
-  if (emoji)
-    await supabase
-      .from("reactions")
-      .upsert({ msg_id: msgId, user_id: s.me.id, emoji }, { onConflict: "msg_id,user_id" });
-  else await supabase.from("reactions").delete().eq("msg_id", msgId).eq("user_id", s.me.id);
-}
 
 /**
  * Wraps a message bubble. Double-tap for ❤️; long-press (or right-click) to
@@ -259,14 +174,6 @@ export const canRecord = () =>
   window.isSecureContext &&
   !!navigator.mediaDevices?.getUserMedia &&
   typeof MediaRecorder !== "undefined";
-
-/** "voice:<path or url>|<seconds>" */
-export const voiceRef = (src: string, secs: number) => `voice:${src}|${Math.round(secs)}`;
-export function parseVoice(ref?: string) {
-  if (!ref?.startsWith("voice:")) return null;
-  const [src, secs] = ref.slice(6).split("|");
-  return { src, secs: Number(secs) || 0 };
-}
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -438,41 +345,6 @@ export function VoiceRecorder({
       <Mic size={20} />
     </button>
   );
-}
-
-/** Send a voice note in a 1:1 chat. */
-export async function sendVoice(friendId: string, blob: Blob, secs: number) {
-  const s = _get();
-  const id = uuid();
-  const local = URL.createObjectURL(blob);
-  _set((st) => ({
-    ...st,
-    chats: {
-      ...st.chats,
-      [friendId]: [
-        ...(st.chats[friendId] ?? []),
-        {
-          id,
-          from: "me",
-          text: "Voice note",
-          sharedPostId: voiceRef(local, secs),
-          at: Date.now(),
-          status: "sent",
-        },
-      ],
-    },
-  }));
-  if (s.mode !== "live" || !s.me) return;
-  const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-  const path = await uploadMediaAt("", blob, ext);
-  const { error } = await supabase.from("messages").insert({
-    id,
-    sender: s.me.id,
-    recipient: friendId,
-    body: "Voice note",
-    shared_ref: voiceRef(path, secs),
-  });
-  if (error) throw new Error(error.message);
 }
 
 // ---------- Photos and videos in chat ----------

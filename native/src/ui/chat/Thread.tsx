@@ -5,10 +5,9 @@
  */
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
-import { ArrowUp, Check, CheckCheck, ChevronLeft, ImagePlus, Reply, X } from "lucide-react-native";
+import { ArrowUp, Camera, Check, CheckCheck, ChevronLeft, ImagePlus, Plus, Reply, Smile, X } from "lucide-react-native";
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
-  ActionSheetIOS,
   Alert,
   FlatList,
   KeyboardAvoidingView,
@@ -32,8 +31,12 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { router } from "expo-router";
-import { clock, dayKey } from "@/lib/social";
+import { clock, dayKey, type Poll } from "@/lib/social";
 import { parseMedia, useMediaUrl } from "~/lib/media";
+import { pickMedia, type Picked } from "~/lib/photo";
+import { parseRich } from "@/lib/stickers";
+import { PollBubble } from "./poll";
+import { AttachSheet, GameInvite, GifSheet, MessageMenu, MicButton, ReactionChips, RecordingBar, RichBubble, SharedScene, useVoiceRecorder, VideoBubble, VoiceBubble } from "./extras";
 import { buzz, T } from "../kit";
 import { C, F } from "../theme";
 
@@ -48,6 +51,8 @@ export type Msg = {
   deleted?: boolean;
   at: number;
   status?: "sending" | "sent" | "delivered" | "read" | "failed";
+  /** A group poll (the question is `text`). */
+  poll?: Poll;
 };
 
 type Props = {
@@ -60,7 +65,20 @@ type Props = {
   nameOf?: (from: string) => string;
   typing?: boolean;
   onSend: (text: string, replyTo?: string) => void;
-  onPhoto: (uri: string) => Promise<void>;
+  /** A photo or video picked to send. */
+  onMedia: (p: Picked) => Promise<void>;
+  onVoice: (uri: string, secs: number) => Promise<void>;
+  /** A GIF ("gif:…") or sticker ("sticker:…"). */
+  onRich: (ref: string) => void;
+  /** Emoji reactions: message id → person → emoji ("me" is you). */
+  reactions?: Record<string, Record<string, string>>;
+  onReact?: (id: string, emoji: string | null) => void;
+  /** A Scene shared into the chat ("post:<id>"). */
+  sceneOf?: (id: string) => { image?: string | null; caption?: string } | undefined;
+  /** Group polls: tap an option. */
+  onVote?: (id: string, option: number) => void;
+  /** More things the "+" can send (a poll in groups). */
+  moreAttach?: { label: string; icon: ReactNode; run: () => void }[];
   onDelete: (id: string) => void;
   onTyping?: () => void;
   empty?: ReactNode;
@@ -85,6 +103,7 @@ export function snippet(m?: Msg) {
   if (m.ref?.startsWith("gif:")) return "GIF";
   if (m.ref?.startsWith("sticker:")) return "Sticker";
   if (m.ref?.startsWith("voice:")) return "🎤 Voice note";
+  if (m.ref?.startsWith("game:")) return `🎮 ${m.text ?? "Game invite"}`;
   return m.text ?? "Message";
 }
 
@@ -93,6 +112,12 @@ export function Thread(p: Props) {
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<Msg | null>(null);
   const [sendingPhoto, setSendingPhoto] = useState(false);
+  const [attach, setAttach] = useState(false);
+  const [gifs, setGifs] = useState(false);
+  const [menu, setMenu] = useState<Msg | null>(null);
+  const voice = useVoiceRecorder((uri, secs) => {
+    p.onVoice(uri, secs).catch((e: unknown) => Alert.alert("Voice note didn't send", e instanceof Error ? e.message : "Try again."));
+  });
   const input = useRef<React.ComponentRef<typeof TextInput>>(null);
   const byId = useMemo(() => new Map(p.messages.map((m) => [m.id, m])), [p.messages]);
   // Newest first: the list is inverted, so it opens at the bottom like a chat should.
@@ -106,16 +131,15 @@ export function Thread(p: Props) {
     setText("");
     setReplyTo(null);
   };
-  const photo = async () => {
-    const { pickPhoto } = await import("~/lib/photo");
-    const uri = await pickPhoto("library", false);
-    if (!uri) return;
+  const media = async (from: "library" | "camera") => {
+    const picked = await pickMedia(from);
+    if (!picked) return;
     setSendingPhoto(true);
     try {
-      await p.onPhoto(uri);
+      await p.onMedia(picked);
       buzz("success");
     } catch (e) {
-      Alert.alert("Photo didn't send", e instanceof Error ? e.message : "Try again.");
+      Alert.alert(picked.kind === "vid" ? "Video didn't send" : "Photo didn't send", e instanceof Error ? e.message : "Try again.");
     } finally {
       setSendingPhoto(false);
     }
@@ -128,27 +152,17 @@ export function Thread(p: Props) {
   const actions = (m: Msg) => {
     if (m.deleted) return;
     buzz("medium");
-    const opts: { label: string; run: () => void; destructive?: boolean }[] = [
-      { label: "Reply", run: () => reply(m) },
-    ];
-    if (m.text && !parseMedia(m.ref)) opts.push({ label: "Copy", run: () => void Clipboard.setStringAsync(m.text ?? "") });
+    setMenu(m);
+  };
+  const menuActions = (m: Msg) => {
+    const opts: { label: string; run: () => void; destructive?: boolean }[] = [{ label: "Reply", run: () => reply(m) }];
+    if (m.text && !parseMedia(m.ref) && !m.ref?.startsWith("voice:")) opts.push({ label: "Copy", run: () => void Clipboard.setStringAsync(m.text ?? "") });
     if (m.mine) opts.push({ label: "Delete for everyone", destructive: true, run: () => p.onDelete(m.id) });
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: [...opts.map((o) => o.label), "Cancel"],
-          cancelButtonIndex: opts.length,
-          destructiveButtonIndex: opts.findIndex((o) => o.destructive),
-          userInterfaceStyle: "dark",
-        },
-        (i) => opts[i]?.run(),
-      );
-    } else {
-      Alert.alert(undefined as unknown as string, snippet(m).slice(0, 80), [
-        ...opts.map((o) => ({ text: o.label, onPress: o.run, style: o.destructive ? ("destructive" as const) : undefined })),
-        { text: "Cancel", style: "cancel" as const },
-      ]);
-    }
+    return opts;
+  };
+  const react = (m: Msg, e: string | null) => {
+    buzz("light");
+    p.onReact?.(m.id, e);
   };
 
   return (
@@ -232,6 +246,10 @@ export function Thread(p: Props) {
                 fresh={Date.now() - m.at < 4000}
                 onReply={reply}
                 onLong={actions}
+                reactions={p.reactions?.[m.id]}
+                onHeart={p.onReact ? () => react(m, p.reactions?.[m.id]?.me === "❤️" ? null : "❤️") : undefined}
+                scene={p.sceneOf}
+                onVote={p.onVote}
               />
             </View>
           );
@@ -271,13 +289,17 @@ export function Thread(p: Props) {
           </Animated.View>
         )}
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+          {voice.on ? (
+            <RecordingBar secs={voice.secs} onCancel={() => void voice.stop(false)} onSend={() => void voice.stop(true)} />
+          ) : (
+            <>
           <Pressable
-            onPress={() => void photo()}
+            onPress={() => setAttach(true)}
             disabled={sendingPhoto}
-            accessibilityLabel="Send a photo"
+            accessibilityLabel="Send a photo, video, GIF or sticker"
             style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: C.fill }}
           >
-            <ImagePlus size={21} color={sendingPhoto ? C.ink2 : C.ink} />
+            <Plus size={22} color={sendingPhoto ? C.ink2 : C.ink} />
           </Pressable>
           <TextInput
             ref={input}
@@ -306,9 +328,32 @@ export function Thread(p: Props) {
               fontSize: 16,
             }}
           />
-          <SendButton on={!!text.trim()} onPress={send} />
+          {text.trim() ? <SendButton on onPress={send} /> : <MicButton onPress={() => void voice.start()} />}
+            </>
+          )}
         </View>
       </View>
+      {attach && (
+        <AttachSheet
+          onClose={() => setAttach(false)}
+          items={[
+            { label: "Photo or video", icon: <ImagePlus size={24} color={C.lime} />, run: () => void media("library") },
+            { label: "Camera", icon: <Camera size={24} color={C.sky} />, run: () => void media("camera") },
+            { label: "GIF or sticker", icon: <Smile size={24} color={C.pink} />, run: () => setGifs(true) },
+            ...(p.moreAttach ?? []),
+          ]}
+        />
+      )}
+      {gifs && <GifSheet onClose={() => setGifs(false)} onPick={(ref) => p.onRich(ref)} />}
+      {menu && (
+        <MessageMenu
+          preview={snippet(menu)}
+          mineEmoji={p.reactions?.[menu.id]?.me}
+          actions={menuActions(menu)}
+          onReact={p.onReact ? (e) => react(menu, e) : undefined}
+          onClose={() => setMenu(null)}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -346,7 +391,15 @@ const Bubble = memo(function Bubble({
   fresh,
   onReply,
   onLong,
+  reactions,
+  onHeart,
+  scene,
+  onVote,
 }: {
+  onVote?: Props["onVote"];
+  reactions?: Record<string, string>;
+  onHeart?: () => void;
+  scene?: Props["sceneOf"];
   m: Msg;
   first: boolean;
   last: boolean;
@@ -379,6 +432,19 @@ const Bubble = memo(function Bubble({
   const hint = useAnimatedStyle(() => ({ opacity: interpolate(x.value, [10, 56], [0, 1], "clamp") }));
 
   const media = parseMedia(m.ref);
+  const rich = parseRich(m.ref);
+  const [kind, refId] = m.ref?.split(":") ?? [];
+  const shared = (kind === "post" || kind === "reel") && refId ? scene?.(refId) : undefined;
+  const lastTap = useRef(0);
+  const tap = () => {
+    // Double-tap: ❤️
+    const now = Date.now();
+    if (now - lastTap.current < 280 && onHeart) {
+      buzz("light");
+      onHeart();
+      lastTap.current = 0;
+    } else lastTap.current = now;
+  };
   const r = 20;
   const tight = 6;
   const shape = m.mine
@@ -404,15 +470,33 @@ const Bubble = memo(function Bubble({
               {name}
             </T>
           )}
-          <Pressable onLongPress={() => onLong(m)} delayLongPress={320}>
+          <Pressable onLongPress={() => onLong(m)} onPress={tap} delayLongPress={320}>
             {m.deleted ? (
               <View style={[{ paddingHorizontal: 14, paddingVertical: 9, borderWidth: 1, borderColor: C.glassLine }, shape]}>
                 <T size={14} color={C.ink2} style={{ fontStyle: "italic" }}>
                   {m.mine ? "You deleted this message" : "This message was deleted"}
                 </T>
               </View>
+            ) : m.poll ? (
+              <View style={[{ backgroundColor: C.fill, padding: 14, width: 260 }, shape]}>
+                <PollBubble q={m.text ?? "Poll"} poll={m.poll} onVote={onVote ? (o) => onVote(m.id, o) : undefined} />
+              </View>
             ) : media ? (
-              <MediaBubble kind={media.kind} src={media.src} shape={shape} />
+              media.kind === "vid" ? <VideoBubble src={media.src} shape={shape} /> : <MediaBubble kind={media.kind} src={media.src} shape={shape} />
+            ) : rich ? (
+              <RichBubble value={m.ref} />
+            ) : kind === "voice" ? (
+              <View style={[{ backgroundColor: bg, paddingHorizontal: 12, paddingVertical: 9 }, shape]}>
+                <VoiceBubble value={m.ref!} mine={m.mine} />
+              </View>
+            ) : kind === "game" && refId ? (
+              <View style={[{ backgroundColor: bg, paddingHorizontal: 12, paddingVertical: 10 }, shape]}>
+                <GameInvite gameId={refId} text={m.text} mine={m.mine} />
+              </View>
+            ) : shared ? (
+              <View style={[{ backgroundColor: bg, padding: 8 }, shape]}>
+                <SharedScene id={refId} image={shared.image} caption={shared.caption} mine={m.mine} />
+              </View>
             ) : (
               <View style={[{ backgroundColor: bg, paddingHorizontal: 14, paddingVertical: 9 }, shape]}>
                 {quoted && (
@@ -441,6 +525,7 @@ const Bubble = memo(function Bubble({
               </View>
             )}
           </Pressable>
+          <ReactionChips list={reactions} mine={m.mine} onPress={() => onLong(m)} />
           {last && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, alignSelf: m.mine ? "flex-end" : "flex-start", marginTop: 3, marginHorizontal: 6 }}>
               <T size={11} color="rgba(245,241,250,0.45)">

@@ -14,6 +14,7 @@ import { catchUpMessages, initLive } from "@/lib/live";
 import { refreshGroups } from "@/lib/groups";
 import { syncPush } from "@/lib/push";
 import { clearError, clearNotice, useSocial } from "@/lib/social";
+import { embedded, handledByApp, toApp } from "@/lib/embed";
 
 let introShown = false;
 
@@ -29,9 +30,20 @@ function AppLayout() {
   // Which screens people use, and for how long (screen name only).
   useEffect(() => trackScreen(pathname), [pathname]);
 
+  // Inside the phone app: pages it shows itself are handed over to it.
+  useEffect(() => {
+    if (!embedded) return;
+    if (handledByApp(pathname)) {
+      toApp({ type: "open", url: pathname + window.location.search });
+      if (window.history.length > 1) window.history.back();
+      else navigate({ to: "/app/games", replace: true });
+    } else toApp({ type: "ready", path: pathname });
+  }, [pathname, navigate]);
+
   // New features, once per phone, only on the main tabs (never over a game or a chat).
   const [news, setNews] = useState(false);
   useEffect(() => {
+    if (embedded) return;
     if (["/app/home", "/app/games", "/app/chats"].includes(pathname) && shouldShowWhatsNew()) {
       const t = setTimeout(() => setNews(true), 1200);
       return () => clearTimeout(t);
@@ -49,7 +61,7 @@ function AppLayout() {
   const TAB_ORDER = ["home", "feed", "drop", "chats", "games"];
   const onSwipeStart = (e: React.TouchEvent) => {
     swipe.current = null;
-    const onTab = pathname === `/app/${tab}` && TAB_ORDER.includes(tab);
+    const onTab = !embedded && pathname === `/app/${tab}` && TAB_ORDER.includes(tab);
     if (!onTab || e.touches.length !== 1) return;
     const el = e.target as HTMLElement;
     // Not inside overlays, games, text boxes, or anything that scrolls sideways.
@@ -111,12 +123,13 @@ function AppLayout() {
       if (!alive) return;
       if (data.session) setSignedIn(true);
       else {
+        if (embedded) return toApp({ type: "close" });
         savePendingPath(window.location.pathname);
         navigate({ to: "/login", replace: true });
       }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") navigate({ to: "/login", replace: true });
+      if (event === "SIGNED_OUT" && !embedded) navigate({ to: "/login", replace: true });
     });
     return () => {
       alive = false;
@@ -127,7 +140,7 @@ function AppLayout() {
   // Service worker: caches the app's built files on the phone for a fast start,
   // and tells us where to go when a notification is tapped.
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
+    if (embedded || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     const onMessage = (e: MessageEvent) => {
       const d = e.data as { type?: string; url?: string } | null;
@@ -167,17 +180,18 @@ function AppLayout() {
 
   // Notifications already allowed on this device: keep it registered.
   useEffect(() => {
-    if (s.mode === "live" && s.me) void syncPush();
+    if (!embedded && s.mode === "live" && s.me) void syncPush();
   }, [s.mode, s.me?.id]);
 
   // Signed in but no name yet: finish setting up first.
   useEffect(() => {
+    if (embedded) return;
     if (s.mode === "live" && s.needsProfile) navigate({ to: "/login" });
     else if (s.mode === "live" && s.me && !s.me.vibeDone && !s.loading) navigate({ to: "/vibe" });
   }, [s.mode, s.needsProfile, s.me, s.loading, navigate]);
 
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn || embedded) return;
     try {
       const done = localStorage.getItem("tf.walkthrough.done");
       if (!done) navigate({ to: "/walkthrough" });
@@ -207,7 +221,7 @@ function AppLayout() {
   // The opening logo plays once ever (first open on this phone), not on every sign-in.
   const [firstEver] = useState(() => {
     try {
-      return localStorage.getItem("tf.intro.seen") !== "1";
+      return !embedded && localStorage.getItem("tf.intro.seen") !== "1";
     } catch {
       return false;
     }
@@ -273,7 +287,9 @@ function AppLayout() {
       <div id="app-scroll" ref={scrollRef} className="app-scroll">
         <div
           ref={columnRef}
-          className="mx-auto max-w-md pb-32 relative app-column"
+          className={`mx-auto max-w-md ${embedded ? "" : "pb-32"} relative app-column`}
+          // Inside the phone app, room for its own tab bar (it sets --embed-bottom).
+          style={embedded ? { paddingBottom: "var(--embed-bottom, 40px)" } : undefined}
           onTouchStart={onSwipeStart}
           onTouchEnd={onSwipeEnd}
         >
@@ -281,9 +297,9 @@ function AppLayout() {
         </div>
         {/* The tab bar lives in the same box as the pages, so sheets and chat
             screens (which sit above it) always cover it, iPhone included. */}
-        <BottomNav />
+        {!embedded && <BottomNav />}
       </div>
-      <InAppBanner />
+      {!embedded && <InAppBanner />}
       {news && <WhatsNew onClose={() => setNews(false)} />}
       {s.error && <Toast text={s.error} onDone={() => clearError()} />}
       {!s.error && s.notice && <Toast text={s.notice} onDone={() => clearNotice()} />}

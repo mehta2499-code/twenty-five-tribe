@@ -4,6 +4,7 @@ import { Lock } from "lucide-react-native";
 import { useEffect, useMemo } from "react";
 import { View } from "react-native";
 import { sendMediaTo } from "@/lib/chatMedia";
+import { react, sendRichToFriend, sendVoice, useReactions } from "@/lib/chatExtras";
 import { catchUpMessages, sendTyping } from "@/lib/live";
 import { friendById, isMutual, social, useSocial } from "@/lib/social";
 import { useFriendsNow } from "@/lib/status";
@@ -18,6 +19,7 @@ export default function Chat() {
   const f = friendById(id);
   const raw = s.chats[id] ?? [];
   const live = s.mode === "live";
+  const reactions = useReactions();
 
   useEffect(() => {
     void catchUpMessages();
@@ -70,7 +72,15 @@ export default function Chat() {
       messages={messages}
       typing={s.typing[id]}
       onSend={(text, replyTo) => social.sendMessage(id, text, undefined, replyTo)}
-      onPhoto={(uri) => sendMediaTo(id, uri, "img", "jpg", uri)}
+      onMedia={(m) => sendMediaTo(id, m.uri, m.kind, m.ext, m.uri)}
+      onVoice={(uri, secs) => sendVoice(id, uri, secs)}
+      onRich={(ref) => void sendRichToFriend(id, ref).catch(() => undefined)}
+      reactions={reactions}
+      onReact={(mid, e) => void react(mid, e)}
+      sceneOf={(pid) => {
+        const post = s.posts.find((x) => x.id === pid);
+        return post ? { image: post.image || null, caption: post.caption } : undefined;
+      }}
       onDelete={(mid) => social.deleteMessage(id, mid)}
       onTyping={() => live && sendTyping(id)}
       empty={

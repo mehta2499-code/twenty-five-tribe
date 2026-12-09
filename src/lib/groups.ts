@@ -13,6 +13,7 @@ import {
 import { signedMedia, uploadMediaAt } from "@/lib/live";
 import { prepareMedia } from "@/lib/chatMedia";
 import { uuid } from "@/lib/uuid";
+import { voiceExt } from "@/lib/chatExtras";
 
 export type GMsg = {
   id: string;
@@ -503,19 +504,19 @@ export async function deleteGroupMessage(groupId: string, msgId: string) {
   if (error) throw new Error(error.message);
 }
 
-export async function sendGroupVoice(groupId: string, blob: Blob, secs: number) {
+/** A voice note to a group: a recorded Blob (web) or a file on the phone. */
+export async function sendGroupVoice(groupId: string, source: string | Blob, secs: number) {
   const id = uuid();
   const ref = (src: string) => `voice:${src}|${Math.round(secs)}`;
   pushLocal(groupId, {
     id,
     from: "me",
     text: "Voice note",
-    ref: ref(URL.createObjectURL(blob)),
+    ref: ref(typeof source === "string" ? source : URL.createObjectURL(source)),
     at: Date.now(),
   });
   if (!mine()) return;
-  const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-  const path = await uploadMediaAt(`g/${groupId}`, blob, ext);
+  const path = await uploadMediaAt(`g/${groupId}`, source, voiceExt(source));
   const { error } = await supabase.from("group_messages").insert({
     id,
     group_id: groupId,

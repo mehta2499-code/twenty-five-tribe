@@ -6,26 +6,9 @@ import { EmojiText } from "@/components/Glyph3D";
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Sheet } from "@/components/SocialUI";
-import { supabase } from "@/integrations/supabase/client";
 import { STICKERS, parseRich, type Sticker } from "@/lib/stickers";
-import { _get, _set } from "@/lib/social";
-import { uuid } from "@/lib/uuid";
-
-type Gif = { id: string; url: string; w: number; h: number };
-
-async function searchGifs(q: string): Promise<Gif[]> {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  const r = await fetch(`/api/gif?q=${encodeURIComponent(q)}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-  const body = (await r.json().catch(() => null)) as Gif[] | { error?: string } | null;
-  if (!r.ok || !Array.isArray(body))
-    throw new Error(
-      (body as { error?: string } | null)?.error ?? "GIFs aren't available right now.",
-    );
-  return body;
-}
+import { searchGifs, sendRichToFriend, type Gif } from "@/lib/chatExtras";
+export { sendRichToFriend };
 
 export function StickerArt({ sticker, size = 1 }: { sticker: Sticker; size?: number }) {
   return (
@@ -72,27 +55,6 @@ export function RichBubble({ value }: { value?: string | null }) {
 export const isRich = (ref?: string | null) => !!parseRich(ref);
 export const richLabel = (ref?: string | null) =>
   ref?.startsWith("gif:") ? "GIF" : ref?.startsWith("sticker:") ? "Sticker" : null;
-
-/** Send a GIF or sticker to a friend. */
-export async function sendRichToFriend(friendId: string, ref: string) {
-  const s = _get();
-  const id = uuid();
-  _set((st) => ({
-    ...st,
-    chats: {
-      ...st.chats,
-      [friendId]: [
-        ...(st.chats[friendId] ?? []),
-        { id, from: "me", sharedPostId: ref, at: Date.now(), status: "sent" },
-      ],
-    },
-  }));
-  if (s.mode !== "live" || !s.me) return;
-  const { error } = await supabase
-    .from("messages")
-    .insert({ id, sender: s.me.id, recipient: friendId, body: null, shared_ref: ref });
-  if (error) throw new Error(error.message);
-}
 
 export function GifPicker({
   onPick,

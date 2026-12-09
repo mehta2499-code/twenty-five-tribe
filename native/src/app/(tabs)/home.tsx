@@ -2,19 +2,20 @@
 import { router } from "expo-router";
 import { BarChart3, ChevronRight, MessageCircle, UserPlus, X } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeInDown, FadeOutDown, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ARCADE_META } from "@/lib/arcadeMeta";
 import { gameFor, today, untilMidnight, useDaily } from "@/lib/daily";
 import { myVotesThisWeek, PER_WEEK } from "@/lib/polls";
 import { seatedFriends, useSocial, type Person } from "@/lib/social";
+import { unreadCount, useActivity } from "@/lib/activity";
+import { Bell as BellIcon } from "lucide-react-native";
 import { useFriendsNow } from "@/lib/status";
 import { Avatar, Button, Press, SeatMark, T } from "~/ui/kit";
 import { Table } from "~/ui/Table";
 import { C, color } from "~/ui/theme";
 
-const web = (path: string) => void Linking.openURL(`https://the25.world${path}`);
 
 export default function Home() {
   const inset = useSafeAreaInsets();
@@ -46,6 +47,7 @@ export default function Home() {
               {Math.min(people.length, 25)} of 25 seats filled
             </T>
           </View>
+          <Bell />
           <Press onPress={() => router.push("/profile")} accessibilityLabel="Your profile" style={{ borderRadius: 99 }}>
             <Avatar src={s.me?.avatar} initials={s.me?.initials} size={42} />
           </Press>
@@ -54,7 +56,7 @@ export default function Home() {
         {s.me && !s.me.vibeDone && (
           <Animated.View entering={FadeInDown.delay(200)} style={{ marginHorizontal: 16, marginTop: 14 }}>
             <Press
-              onPress={() => web("/vibe")}
+              onPress={() => router.push("/vibe")}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -81,7 +83,7 @@ export default function Home() {
         {/* The table, with "add people" in the corner. */}
         <View style={{ flex: 1, minHeight: 420, marginTop: 6 }}>
           <Press
-            onPress={() => web("/app/people")}
+            onPress={() => router.push("/people")}
             accessibilityLabel="Add people"
             haptic="medium"
             style={{
@@ -111,7 +113,7 @@ export default function Home() {
         {pollsLeft !== null && pollsLeft > 0 && (
           <Animated.View entering={FadeInDown.delay(300)} style={{ alignItems: "center", marginTop: 16 }}>
             <Press
-              onPress={() => web("/app/polls")}
+              onPress={() => router.push("/polls")}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -172,7 +174,7 @@ function EmptyTable() {
       <T center color={C.ink2} style={{ maxWidth: 280 }}>
         25 seats. Only the people who matter. Add your first few.
       </T>
-      <Button title="Add people" icon={<UserPlus size={20} color={C.onAccent} />} onPress={() => web("/app/people")} />
+      <Button title="Add people" icon={<UserPlus size={20} color={C.onAccent} />} onPress={() => router.push("/people")} />
     </View>
   );
 }
@@ -226,7 +228,7 @@ function TodayTiles() {
         {tiles.map((t, i) => (
           <Animated.View key={t.key} entering={FadeInDown.delay(120 + i * 70).springify().damping(16)} style={{ flex: 1 }}>
             <Press
-              onPress={() => web("/app/games")}
+              onPress={() => router.navigate("/games")}
               style={{
                 minHeight: 118,
                 padding: 12,
@@ -306,10 +308,38 @@ function PickedCard({ person, here, onClose }: { person: Person; here: boolean; 
           style={{ alignSelf: "stretch", marginTop: 6 }}
           onPress={() => {
             onClose();
-            router.push("/chats");
+            if (person.mutual) router.push({ pathname: "/chat/[id]", params: { id: person.id } });
+            else router.push({ pathname: "/seat/[id]", params: { id: person.id } });
+          }}
+        />
+        <Button
+          title="See their page"
+          kind="quiet"
+          style={{ alignSelf: "stretch" }}
+          onPress={() => {
+            onClose();
+            router.push({ pathname: "/seat/[id]", params: { id: person.id } });
           }}
         />
       </Animated.View>
     </>
+  );
+}
+
+/** Activity bell, with how many are new. */
+function Bell() {
+  const st = useActivity();
+  const n = unreadCount(st);
+  return (
+    <Press onPress={() => router.push("/activity")} accessibilityLabel={n ? `Activity, ${n} new` : "Activity"} style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.fill, alignItems: "center", justifyContent: "center" }}>
+      <BellIcon size={20} color={C.ink} />
+      {n > 0 && (
+        <View style={{ position: "absolute", top: -2, right: -2, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.pink, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: C.page }}>
+          <T size={10} weight="black" color={C.onAccent}>
+            {n > 9 ? "9+" : n}
+          </T>
+        </View>
+      )}
+    </Press>
   );
 }

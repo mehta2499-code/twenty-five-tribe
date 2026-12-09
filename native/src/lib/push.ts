@@ -80,7 +80,9 @@ export function routeFor(url?: string): Href | null {
     return post ? { pathname: "/scene/[id]", params: { id: post } } : "/scenes";
   }
   if (path.startsWith("/app/drop")) return "/drop";
-  if (path.startsWith("/app/games") || path.startsWith("/app/play")) return "/games";
+  if (path.startsWith("/app/play") || path.startsWith("/app/arcade"))
+    return { pathname: "/room", params: { path: url } };
+  if (path.startsWith("/app/games")) return "/games";
   if (path.startsWith("/app/profile")) return "/profile";
   if (path.startsWith("/app/home")) return "/home";
   return null;

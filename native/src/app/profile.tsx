@@ -1,4 +1,4 @@
-/** You: photo, name, username. Edit your name or photo, or sign out. */
+/** You: photo, name, username, your song, your link, settings. Edit your name or photo, or sign out. */
 import { router } from "expo-router";
 import { Camera, ChevronLeft, LogOut, Pencil } from "lucide-react-native";
 import { useState } from "react";
@@ -9,6 +9,7 @@ import { useSocial } from "@/lib/social";
 import { choosePhoto, pickPhoto } from "~/lib/photo";
 import { unregisterPush } from "~/lib/push";
 import { Field, FormPage } from "~/ui/form";
+import { ProfileMore } from "~/ui/ProfileMore";
 import { Avatar, Button, buzz, Card, ErrorText, Press, T } from "~/ui/kit";
 import { C } from "~/ui/theme";
 
@@ -141,6 +142,8 @@ export default function Profile() {
           <ErrorText>{error}</ErrorText>
         </Card>
       </Animated.View>
+
+      <ProfileMore />
 
       <View style={{ flex: 1 }} />
       <Button title="Sign out" kind="quiet" icon={<LogOut size={18} color={C.ink} />} onPress={signOut} />
