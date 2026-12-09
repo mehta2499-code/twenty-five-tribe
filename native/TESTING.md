@@ -52,7 +52,9 @@ properly in a real build. Use two or three test accounts that are each other's 2
 - [ ] **Sticker**: send and see it
 - [ ] **Game invite**: tapping it opens the game room in the right game
 - [ ] **Shared scene**: renders and opens the scene
-- [ ] Long-press a message: the menu shows reactions plus actions (copy, reply, delete as offered)
+- [ ] Long-press a message: the menu shows reactions plus actions (reply, copy, forward, delete as offered)
+- [ ] **Forward** a text, a photo, a video, a voice note and a GIF, each to one friend and to several
+      chats including a group. Each arrives as a normal message; the toast says where it went
 - [ ] Double-tap adds ❤️. Reactions show on both phones. Tap again to remove
 - [ ] Keyboard never covers the input (iOS and Android)
 
@@ -66,6 +68,7 @@ properly in a real build. Use two or three test accounts that are each other's 2
 ## 6. Scenes (feed)
 
 - [ ] Post text, a photo (library and camera) and a poll
+- [ ] Post a **video** (library and camera). It previews before posting, uploads, and plays in the feed on both phones
 - [ ] **Game call**: tap Game, pick each game in turn (Ludo, Trivia, Connect 4, Chess, Pen fight)
   - [ ] Spots +/- only shows for Ludo (max 3) and Pen fight (max 5)
   - [ ] Trivia shows this week's topics. The caption defaults to "Trivia duel on …"
@@ -135,6 +138,4 @@ properly in a real build. Use two or three test accounts that are each other's 2
 
 ## Known gaps (not bugs)
 
-- Posting a **video** to Scenes is web-only for now. Photos, polls and game calls work on the phone
-- **Forwarding** a message isn't on the phone yet
 - Games run as the web version inside the app. Anything wrong inside a game is a web bug

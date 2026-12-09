@@ -827,7 +827,7 @@ const demo = {
   addPost(
     image: string,
     caption: string,
-    video?: Blob,
+    video?: Blob | string,
     poll?: { options: string[]; multi: boolean },
     call?: { kind: CallKind; spots: number; pack?: string },
     _roast?: { game?: string },
@@ -839,7 +839,7 @@ const demo = {
       text: !image && !video,
       poll: poll ? { ...poll, counts: poll.options.map(() => 0), mine: [], voters: 0 } : undefined,
       image: video ? "" : image,
-      video: video ? URL.createObjectURL(video) : undefined,
+      video: typeof video === "string" ? video : video ? URL.createObjectURL(video) : undefined,
       caption: caption.trim(),
       at: Date.now(),
       likes: [],

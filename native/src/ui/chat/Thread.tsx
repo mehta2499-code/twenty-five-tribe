@@ -35,6 +35,8 @@ import { clock, dayKey, type Poll } from "@/lib/social";
 import { parseMedia, useMediaUrl } from "~/lib/media";
 import { pickMedia, type Picked } from "~/lib/photo";
 import { parseRich } from "@/lib/stickers";
+import { canForward, ForwardSheet } from "./forward";
+import { useToast } from "../page";
 import { PollBubble } from "./poll";
 import { AttachSheet, GameInvite, GifSheet, MessageMenu, MicButton, ReactionChips, RecordingBar, RichBubble, SharedScene, useVoiceRecorder, VideoBubble, VoiceBubble } from "./extras";
 import { buzz, T } from "../kit";
@@ -115,6 +117,8 @@ export function Thread(p: Props) {
   const [attach, setAttach] = useState(false);
   const [gifs, setGifs] = useState(false);
   const [menu, setMenu] = useState<Msg | null>(null);
+  const [forwarding, setForwarding] = useState<Msg | null>(null);
+  const [toast, say] = useToast();
   const voice = useVoiceRecorder((uri, secs) => {
     p.onVoice(uri, secs).catch((e: unknown) => Alert.alert("Voice note didn't send", e instanceof Error ? e.message : "Try again."));
   });
@@ -157,6 +161,7 @@ export function Thread(p: Props) {
   const menuActions = (m: Msg) => {
     const opts: { label: string; run: () => void; destructive?: boolean }[] = [{ label: "Reply", run: () => reply(m) }];
     if (m.text && !parseMedia(m.ref) && !m.ref?.startsWith("voice:")) opts.push({ label: "Copy", run: () => void Clipboard.setStringAsync(m.text ?? "") });
+    if (canForward(m)) opts.push({ label: "Forward", run: () => setTimeout(() => setForwarding(m), 350) }); // after the menu has closed (iOS can't show two at once)
     if (m.mine) opts.push({ label: "Delete for everyone", destructive: true, run: () => p.onDelete(m.id) });
     return opts;
   };
@@ -354,6 +359,8 @@ export function Thread(p: Props) {
           onClose={() => setMenu(null)}
         />
       )}
+      {forwarding && <ForwardSheet msg={forwarding} onClose={() => setForwarding(null)} onDone={say} />}
+      {toast}
     </KeyboardAvoidingView>
   );
 }

@@ -1,5 +1,6 @@
-/** Post a scene: a thought, a photo, a quick poll or a game call. Only your 25 see it. */
+/** Post a scene: a thought, a photo or video, a quick poll or a game call. Only your 25 see it. */
 import { Image } from "expo-image";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { router } from "expo-router";
 import { BarChart3, Camera, Gamepad2, ImagePlus, Minus, Plus, X } from "lucide-react-native";
 import { useState } from "react";
@@ -11,7 +12,7 @@ import { CALL_GAMES } from "@/lib/gameCalls";
 import { social, useSocial, type CallKind } from "@/lib/social";
 import { track } from "@/lib/track";
 import { thisWeekIds } from "@/lib/triviaWeeks";
-import { pickPhoto } from "~/lib/photo";
+import { pickMedia } from "~/lib/photo";
 import { Avatar, buzz, T } from "~/ui/kit";
 import { C, F } from "~/ui/theme";
 
@@ -20,6 +21,7 @@ export default function NewScene() {
   const s = useSocial();
   const [text, setText] = useState("");
   const [image, setImage] = useState<string | null>(null);
+  const [video, setVideo] = useState<string | null>(null);
   const [poll, setPoll] = useState<string[] | null>(null);
   const [call, setCall] = useState<{ kind: CallKind; spots: number; pack?: string } | null>(null);
   const pickGame = (kind: CallKind) =>
@@ -30,23 +32,24 @@ export default function NewScene() {
   };
 
   const options = poll?.map((o) => o.trim()).filter(Boolean) ?? [];
-  const canPost = call ? true : poll ? !!text.trim() && options.length >= 2 : !!text.trim() || !!image;
+  const canPost = call ? true : poll ? !!text.trim() && options.length >= 2 : !!text.trim() || !!image || !!video;
   const post = () => {
     if (!canPost) return;
     buzz("success");
     if (call) {
       track("game_call_posted", { game: call.kind, spots: call.spots });
       social.addPost("", text.trim() ? text : callLine(call), undefined, undefined, call);
-    } else social.addPost(poll ? "" : (image ?? ""), text, undefined, poll ? { options, multi: false } : undefined);
+    } else if (video && !poll) social.addPost("", text, video);
+    else social.addPost(poll ? "" : (image ?? ""), text, undefined, poll ? { options, multi: false } : undefined);
     router.back();
   };
   const addPhoto = async (from: "library" | "camera") => {
-    const uri = await pickPhoto(from, false);
-    if (uri) {
-      setPoll(null);
-      setCall(null);
-      setImage(uri);
-    }
+    const m = await pickMedia(from);
+    if (!m) return;
+    setPoll(null);
+    setCall(null);
+    setImage(m.kind === "img" ? m.uri : null);
+    setVideo(m.kind === "vid" ? m.uri : null);
   };
 
   return (
@@ -75,7 +78,7 @@ export default function NewScene() {
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder={call ? callLine(call) : poll ? "Ask your 25…" : image ? "Say something about it…" : "What’s happening?"}
+            placeholder={call ? callLine(call) : poll ? "Ask your 25…" : image || video ? "Say something about it…" : "What’s happening?"}
             placeholderTextColor="rgba(245,241,250,0.4)"
             keyboardAppearance="dark"
             selectionColor={C.lime}
@@ -98,6 +101,8 @@ export default function NewScene() {
             </Pressable>
           </Animated.View>
         )}
+
+        {video && <PickedVideo uri={video} onRemove={() => setVideo(null)} />}
 
         {poll && (
           <Animated.View entering={FadeInDown} style={{ marginLeft: 54, gap: 8 }}>
@@ -206,13 +211,14 @@ export default function NewScene() {
       </ScrollView>
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(inset.bottom, 12), borderTopWidth: 1, borderTopColor: C.glassLine }}>
-        <Tool icon={<ImagePlus size={20} color={C.ink} />} label="Photo" onPress={() => void addPhoto("library")} />
+        <Tool icon={<ImagePlus size={20} color={C.ink} />} label="Photo/video" onPress={() => void addPhoto("library")} />
         {Platform.OS !== "web" && <Tool icon={<Camera size={20} color={C.ink} />} label="Camera" onPress={() => void addPhoto("camera")} />}
         <Tool
           icon={<BarChart3 size={20} color={poll ? C.lime : C.ink} />}
           label="Poll"
           onPress={() => {
             setImage(null);
+            setVideo(null);
             setCall(null);
             setPoll(poll ? null : ["", ""]);
           }}
@@ -222,6 +228,7 @@ export default function NewScene() {
           label="Game"
           onPress={() => {
             setImage(null);
+            setVideo(null);
             setPoll(null);
             if (call) setCall(null);
             else pickGame("ludo");
@@ -247,5 +254,25 @@ function Tool({ icon, label, onPress }: { icon: React.ReactNode; label: string; 
         {label}
       </T>
     </Pressable>
+  );
+}
+
+function PickedVideo({ uri, onRemove }: { uri: string; onRemove: () => void }) {
+  const player = useVideoPlayer(uri, (p) => {
+    p.loop = true;
+    p.muted = true;
+    p.play();
+  });
+  return (
+    <Animated.View entering={ZoomIn.springify().damping(16)} style={{ marginLeft: 54 }}>
+      <VideoView player={player} style={{ width: "100%", aspectRatio: 4 / 5, borderRadius: 18, overflow: "hidden" }} contentFit="cover" nativeControls={false} />
+      <Pressable
+        onPress={onRemove}
+        accessibilityLabel="Remove video"
+        style={{ position: "absolute", top: 10, right: 10, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(0,0,0,0.6)", alignItems: "center", justifyContent: "center" }}
+      >
+        <X size={18} color="#fff" />
+      </Pressable>
+    </Animated.View>
   );
 }

@@ -1557,7 +1557,8 @@ registerLive({
   addPost(
     image: string,
     caption: string,
-    video?: Blob,
+    /** A recorded file, or (on the phone) the video's file path. */
+    video?: Blob | string,
     poll?: { options: string[]; multi: boolean },
     call?: { kind: CallKind; spots: number; pack?: string },
     roast?: { game?: string },
@@ -1567,7 +1568,14 @@ registerLive({
     track("post_created", { video: !!video, text: textOnly });
     const me = myId;
     const id = newId();
-    const preview = video ? URL.createObjectURL(video) : undefined;
+    const preview =
+      typeof video === "string" ? video : video ? URL.createObjectURL(video) : undefined;
+    const videoExt =
+      typeof video === "string"
+        ? (/\.(\w+)(?:\?|$)/.exec(video)?.[1]?.toLowerCase() ?? "mp4")
+        : video?.type.includes("quicktime")
+          ? "mov"
+          : "mp4";
     patch((s) => ({
       ...s,
       posts: [
@@ -1595,7 +1603,7 @@ registerLive({
         const media_path = textOnly
           ? null
           : video
-            ? await upload("media", video, video.type.includes("quicktime") ? "mov" : "mp4")
+            ? await upload("media", video, videoExt)
             : await upload("media", image, "jpg");
         await run(
           supabase
