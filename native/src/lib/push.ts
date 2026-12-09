@@ -80,6 +80,12 @@ export function routeFor(url?: string): Href | null {
     return post ? { pathname: "/scene/[id]", params: { id: post } } : "/scenes";
   }
   if (path.startsWith("/app/drop")) return "/drop";
+  const seat = m(/^\/app\/seat\/([\w-]+)/);
+  if (seat) return { pathname: "/seat/[id]", params: { id: seat } };
+  const card = m(/^\/app\/card\/([\w-]+)/);
+  if (card) return { pathname: "/card/[id]", params: { id: card } };
+  for (const p of ["people", "polls", "activity", "recap", "privacy"] as const)
+    if (path.startsWith(`/app/${p}`)) return `/${p}`;
   if (path.startsWith("/app/play") || path.startsWith("/app/arcade"))
     return { pathname: "/room", params: { path: url } };
   if (path.startsWith("/app/games")) return "/games";
