@@ -33,7 +33,20 @@ bunx expo export --platform android
 
 ## What's in so far
 
-Phase 1: sign in, sign up with the email code, password reset, profile setup
-(photo, name, username), the Table (seats, dice roll, today's games, Weekly
-Polls), profile (edit name/photo, sign out), and the tab bar. Scenes, Drop,
-Chats and Games open the web app for now.
+- Phase 1: sign in, sign up with the email code, password reset, profile
+  setup, the Table (seats, dice roll, today's games, Weekly Polls), profile
+  and the tab bar.
+- Phase 2: Chats (private and groups: swipe a message to reply, long-press
+  to copy or delete, photos), Scenes (feed, polls, answered questions,
+  replies, posting text/photo/poll), the Drop (countdown, locked teasers,
+  the native camera, likes with double-tap, comments, second Drop) and push
+  notifications.
+- Games open the web app for now.
+
+## Push notifications
+
+The app registers an Expo push token (`src/lib/push.ts`) and the database's
+`push_to()` sends to it through Expo's push service, next to Web Push. Tokens
+need the EAS project id: once the Expo account exists, run `bunx eas init`
+in `native/` (it adds `extra.eas.projectId` to app.json). Until then the app
+skips registering, and nothing else changes.

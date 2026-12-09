@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { _get, fileToImage, mutualFriends } from "@/lib/social";
 import { calendarDay as today } from "@/lib/daily";
 import { signedMedia, uploadMedia } from "@/lib/live";
+import { files } from "@/lib/files";
 
 export const WINDOW_MIN = 10;
 /** Longest video Drop, in seconds. */
@@ -111,6 +112,7 @@ export type DropTeaser = {
  * to them blurred (a blur on screen could be undone).
  */
 export async function makeBlur(image: string): Promise<string | undefined> {
+  if (files.blur) return files.blur(image).catch(() => undefined);
   try {
     const img = new Image();
     img.src = image;

@@ -36,6 +36,13 @@ if (Platform.OS !== "web") {
     const res = await fetch(source);
     return { body: await res.arrayBuffer(), type: res.headers.get("content-type") ?? undefined };
   };
+  // Drop teasers: a 24px-wide copy; stretched back up, it's a soft blur.
+  files.blur = async (image) => {
+    const img = await ImageManipulator.manipulate(image).resize({ width: 24 }).renderAsync();
+    const out = await img.saveAsync({ base64: true, compress: 0.5, format: SaveFormat.JPEG });
+    const url = `data:image/jpeg;base64,${out.base64 ?? ""}`;
+    return out.base64 && url.length <= 4000 ? url : undefined;
+  };
   files.thumb = async (source, px) => {
     if (typeof source !== "string") throw new Error("thumb needs a file");
     return jpeg(source, px, 0.82, true);

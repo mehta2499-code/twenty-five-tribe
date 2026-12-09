@@ -1762,11 +1762,12 @@ registerLive({
 export const uploadMedia = (source: string | Blob, ext = "jpg") => upload("media", source, ext);
 export const signedMedia = (paths: string[]) => signed("media", paths);
 /** Upload into your media folder, optionally under a subfolder (e.g. "g/<group id>"). */
-export async function uploadMediaAt(sub: string, blob: Blob, ext: string) {
+export async function uploadMediaAt(sub: string, source: string | Blob, ext: string) {
+  const { body, type } = await files.read(source);
   const path = `${myId}/${sub ? `${sub}/` : ""}${newId()}.${ext}`;
   const { error } = await supabase.storage
     .from("media")
-    .upload(path, blob, { contentType: blob.type || undefined, cacheControl: "31536000" });
+    .upload(path, body, { contentType: type, cacheControl: "31536000" });
   if (error) throw error;
   return path;
 }

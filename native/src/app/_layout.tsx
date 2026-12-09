@@ -69,6 +69,11 @@ export default function Root() {
           </Stack.Protected>
           <Stack.Protected guard={inside}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="chat/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="group/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="scene/[id]" options={{ animation: "slide_from_right" }} />
+            <Stack.Screen name="drop/camera" options={{ presentation: "fullScreenModal", animation: "slide_from_bottom", gestureEnabled: false }} />
+            <Stack.Screen name="scene/new" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
             <Stack.Screen
               name="profile"
               options={{ animation: "slide_from_right", gestureEnabled: true }}

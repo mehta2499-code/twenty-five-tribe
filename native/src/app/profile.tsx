@@ -7,6 +7,7 @@ import Animated, { FadeIn, FadeInDown, LinearTransition } from "react-native-rea
 import { account } from "@/lib/live";
 import { useSocial } from "@/lib/social";
 import { choosePhoto, pickPhoto } from "~/lib/photo";
+import { unregisterPush } from "~/lib/push";
 import { Field, FormPage } from "~/ui/form";
 import { Avatar, Button, buzz, Card, ErrorText, Press, T } from "~/ui/kit";
 import { C } from "~/ui/theme";
@@ -43,7 +44,7 @@ export default function Profile() {
     else choosePhoto(use);
   };
   const signOut = () => {
-    const go = () => void account.signOut();
+    const go = () => void unregisterPush().finally(() => void account.signOut());
     if (Platform.OS === "web") return go();
     Alert.alert("Sign out?", "You can sign back in any time.", [
       { text: "Cancel", style: "cancel" },

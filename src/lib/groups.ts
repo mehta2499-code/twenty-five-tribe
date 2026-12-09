@@ -11,6 +11,7 @@ import {
   type Poll,
 } from "@/lib/social";
 import { signedMedia, uploadMediaAt } from "@/lib/live";
+import { prepareMedia } from "@/lib/chatMedia";
 import { uuid } from "@/lib/uuid";
 
 export type GMsg = {
@@ -572,19 +573,23 @@ export async function deleteGroup(groupId: string) {
 
 /** Send a photo or video to a group. */
 export async function sendGroupMedia(groupId: string, file: File) {
-  const { prepareMedia } = await import("@/components/ChatExtras");
   const { blob, kind, ext } = await prepareMedia(file);
+  await sendGroupMediaFrom(groupId, blob, kind, ext, URL.createObjectURL(blob));
+}
+
+/** Send a photo or video from any source (a Blob on the web, a file on the phone). */
+export async function sendGroupMediaFrom(
+  groupId: string,
+  source: string | Blob,
+  kind: "img" | "vid",
+  ext: string,
+  preview: string,
+) {
   const id = uuid();
   const label = kind === "vid" ? "Video" : "Photo";
-  pushLocal(groupId, {
-    id,
-    from: "me",
-    text: label,
-    ref: `${kind}:${URL.createObjectURL(blob)}`,
-    at: Date.now(),
-  });
+  pushLocal(groupId, { id, from: "me", text: label, ref: `${kind}:${preview}`, at: Date.now() });
   if (!mine()) return;
-  const path = await uploadMediaAt(`g/${groupId}`, blob, ext);
+  const path = await uploadMediaAt(`g/${groupId}`, source, ext);
   const { error } = await supabase.from("group_messages").insert({
     id,
     group_id: groupId,
@@ -683,7 +688,6 @@ export async function sendGroupRich(groupId: string, ref: string) {
 
 /** Set the group's photo (any member can). */
 export async function setGroupPhoto(groupId: string, file: File) {
-  const { prepareMedia } = await import("@/components/ChatExtras");
   const { blob, kind, ext } = await prepareMedia(file);
   if (kind !== "img") throw new Error("Pick a photo, not a video.");
   const local = URL.createObjectURL(blob);

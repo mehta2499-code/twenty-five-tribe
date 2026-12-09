@@ -2,11 +2,11 @@
 import * as ImagePicker from "expo-image-picker";
 import { Alert } from "react-native";
 
-export async function pickPhoto(from: "library" | "camera" = "library"): Promise<string | null> {
+export async function pickPhoto(from: "library" | "camera" = "library", square = true): Promise<string | null> {
   const opts: ImagePicker.ImagePickerOptions = {
     mediaTypes: ["images"],
-    allowsEditing: true,
-    aspect: [1, 1],
+    allowsEditing: square,
+    aspect: square ? [1, 1] : undefined,
     quality: 0.9,
   };
   if (from === "camera") {

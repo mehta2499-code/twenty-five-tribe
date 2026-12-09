@@ -7,6 +7,8 @@ import { Mic, Pause, Play, Square, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { _get, _set, fileToImage, useSocial } from "@/lib/social";
 import { signedMedia, uploadMediaAt } from "@/lib/live";
+import { MAX_CHAT_VIDEO_MB, prepareMedia, sendMediaTo } from "@/lib/chatMedia";
+export { prepareMedia };
 import { uuid } from "@/lib/uuid";
 import { buzz } from "@/components/SocialUI";
 
@@ -478,7 +480,7 @@ export async function sendVoice(friendId: string, blob: Blob, secs: number) {
 /** iPhones show a black box until a video plays; asking for 0.1s in shows the first frame. */
 export const firstFrame = (url: string) => (url.includes("#") ? url : `${url}#t=0.1`);
 
-export const MAX_CHAT_VIDEO_MB = 50;
+export { MAX_CHAT_VIDEO_MB } from "@/lib/chatMedia";
 /** "img:<path or url>" / "vid:<path or url>" */
 export function parseMedia(ref?: string) {
   if (!ref) return null;
@@ -535,53 +537,10 @@ export function MediaBubble({ value }: { value: string }) {
   );
 }
 
-/** Read a picked file: photos are downscaled, videos checked for size. */
-export async function prepareMedia(
-  file: File,
-): Promise<{ blob: Blob; kind: "img" | "vid"; ext: string }> {
-  if (file.type.startsWith("video/")) {
-    if (file.size > MAX_CHAT_VIDEO_MB * 1024 * 1024)
-      throw new Error(`Videos can be up to ${MAX_CHAT_VIDEO_MB} MB.`);
-    return { blob: file, kind: "vid", ext: file.type.includes("quicktime") ? "mov" : "mp4" };
-  }
-  const dataUrl = await fileToImage(file, 1600);
-  const blob = await (await fetch(dataUrl)).blob();
-  return { blob, kind: "img", ext: "jpg" };
-}
-
 /** Send a photo or video in a 1:1 chat. */
 export async function sendMedia(friendId: string, file: File) {
   const { blob, kind, ext } = await prepareMedia(file);
-  const s = _get();
-  const id = uuid();
-  const label = kind === "vid" ? "Video" : "Photo";
-  _set((st) => ({
-    ...st,
-    chats: {
-      ...st.chats,
-      [friendId]: [
-        ...(st.chats[friendId] ?? []),
-        {
-          id,
-          from: "me",
-          text: label,
-          sharedPostId: `${kind}:${URL.createObjectURL(blob)}`,
-          at: Date.now(),
-          status: "sent",
-        },
-      ],
-    },
-  }));
-  if (s.mode !== "live" || !s.me) return;
-  const path = await uploadMediaAt("", blob, ext);
-  const { error } = await supabase.from("messages").insert({
-    id,
-    sender: s.me.id,
-    recipient: friendId,
-    body: label,
-    shared_ref: `${kind}:${path}`,
-  });
-  if (error) throw new Error(error.message);
+  await sendMediaTo(friendId, blob, kind, ext, URL.createObjectURL(blob));
 }
 
 /**

@@ -43,6 +43,28 @@
       [
         "expo-font",
         {}
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "25 uses your camera to take your Drop and photos you send to your 25.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "25 lets you pick photos to share with your 25.",
+          "cameraPermission": "25 uses your camera to take photos you share with your 25.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#c1ef62"
+        }
       ]
     ],
     "experiments": {
