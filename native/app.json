@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "25",
+    "slug": "twentyfive",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "../assets/icon.png",
+    "scheme": "twentyfive",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#17151f",
+    "ios": {
+      "bundleIdentifier": "app.twentyfive.social",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.twentyfive.social",
+      "adaptiveIcon": {
+        "backgroundColor": "#121019",
+        "foregroundImage": "../assets/icon-foreground.png",
+        "backgroundImage": "../assets/icon-background.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#121019",
+          "image": "../assets/icon-only.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-font",
+        {}
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

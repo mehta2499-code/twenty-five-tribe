@@ -2,6 +2,7 @@
  * Live layer: the same actions the screens already call, backed by Supabase.
  * Signed out, the app keeps running on demo data (see social.ts).
  */
+import { files } from "@/lib/files";
 import type { RealtimeChannel, Session } from "@supabase/supabase-js";
 import { track } from "@/lib/track";
 import { isNetworkError } from "@/lib/vibes";
@@ -211,11 +212,11 @@ async function run<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promi
 
 // ---------- Files ----------
 async function upload(bucket: "media" | "snaps" | "avatars", source: string | Blob, ext: string) {
-  const blob = typeof source === "string" ? await (await fetch(source)).blob() : source;
+  const { body, type } = await files.read(source);
   const path = `${myId}/${newId()}.${ext}`;
   const { error } = await supabase.storage
     .from(bucket)
-    .upload(path, blob, { contentType: blob.type || undefined, cacheControl: "31536000" });
+    .upload(path, body, { contentType: type, cacheControl: "31536000" });
   if (error) throw error;
   return path;
 }
@@ -262,10 +263,10 @@ async function makeThumb(source: string | Blob): Promise<Blob> {
 /** Save the small copy of an avatar (quietly; the full photo still works without it). */
 async function uploadThumb(path: string, source: string | Blob) {
   try {
-    const blob = await makeThumb(source);
+    const body = files.thumb ? (await files.thumb(source, THUMB_PX)).body : await makeThumb(source);
     await supabase.storage
       .from("avatars")
-      .upload(thumbOf(path), blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+      .upload(thumbOf(path), body, { contentType: "image/jpeg", cacheControl: "31536000" });
     noThumb.delete(path);
   } catch {
     // ignore
