@@ -1,4 +1,5 @@
 /** Pick a square photo from the library or camera. Returns a local file URI. */
+import { offInSettings } from "~/lib/permission";
 import * as ImagePicker from "expo-image-picker";
 import { Alert } from "react-native";
 
@@ -12,7 +13,7 @@ export async function pickPhoto(from: "library" | "camera" = "library", square =
   if (from === "camera") {
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) {
-      Alert.alert("Camera is off", "Turn on camera access for 25 in Settings to take a photo.");
+      offInSettings("Camera is off", "Turn on camera access for 25 in Settings to take a photo.");
       return null;
     }
   }
@@ -44,7 +45,7 @@ export async function pickMedia(from: "library" | "camera" = "library"): Promise
   if (from === "camera") {
     const p = await ImagePicker.requestCameraPermissionsAsync();
     if (!p.granted) {
-      Alert.alert("Camera is off", "Turn on camera access for 25 in Settings.");
+      offInSettings("Camera is off", "Turn on camera access for 25 in Settings.");
       return null;
     }
   }

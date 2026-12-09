@@ -3,13 +3,14 @@
  * videos, game invites, shared Scenes, and emoji reactions. The data side is
  * shared with the web app (src/lib/chatExtras.ts).
  */
+import { offInSettings } from "~/lib/permission";
 import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { Gamepad2, Mic, Pause, Play, Search, Send, Trash2, X } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, TextInput, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { REACTIONS, parseVoice, searchGifs, type Gif } from "@/lib/chatExtras";
@@ -78,7 +79,7 @@ export function useVoiceRecorder(onDone: (uri: string, secs: number) => void) {
   const start = async () => {
     const p = await requestRecordingPermissionsAsync();
     if (!p.granted) {
-      Alert.alert("Microphone is off", "Turn on microphone access for 25 in Settings to send voice notes.");
+      offInSettings("Microphone is off", "Turn on microphone access for 25 in Settings to send voice notes.");
       return;
     }
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
