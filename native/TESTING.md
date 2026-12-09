@@ -8,10 +8,11 @@ properly in a real build. Use two or three test accounts that are each other's 2
 
 - [ ] Web is deployed with the latest `main`. The games room needs embed mode:
       `sudo bash /opt/twentyfive-src/deploy/deploy-on-server.sh`
-- [ ] `bunx eas init` has run, so app.json has `extra.eas.projectId` (push needs it)
-- [ ] iOS: push key set with `bunx eas credentials` (Apple developer account)
-- [ ] Android: Firebase project made, `google-services.json` added, FCM key in `eas credentials`
-- [ ] Build both: `bunx eas build -p ios --profile preview` and `-p android`
+- [ ] Push keys on the server: Apple `.p8` + `APNS_KEY_ID` / `APNS_TEAM_ID`, and the Firebase
+      service account (steps in `deploy/README.md`, section 7). Deploy again afterwards
+- [ ] Android: `google-services.json` from Firebase is in `native/` before building
+- [ ] Build both (on EAS, or locally: `bunx expo run:ios --configuration Release` on a Mac,
+      `bunx expo run:android --variant release`)
 - [ ] Install both. App opens to "Claim your seat." with no red error screen
 
 ## 1. Sign in and first run
@@ -118,6 +119,9 @@ properly in a real build. Use two or three test accounts that are each other's 2
 - [ ] With the app **open**: the in-app banner shows, no duplicate system push
 - [ ] Drop streak reminder arrives (evening, if no Drop that day)
 - [ ] Sign out: pushes stop for that account on that phone
+- [ ] Uninstall the app, then send it a push: the server forgets that phone (row gone from
+      `device_push_tokens`)
+- [ ] iPhone built from Xcode (debug) still gets pushes (the server retries Apple's sandbox)
 
 ## 11. iOS vs Android differences to check
 

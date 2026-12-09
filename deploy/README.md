@@ -56,6 +56,31 @@ Supabase → **Authentication → URL Configuration**:
 
 Without this, sign-in links from the email open the old address.
 
+### 7. Push notifications for the iPhone and Android apps
+The server sends these straight to Apple and Google. Nothing else is in between.
+Each part is optional: without its keys, that platform just gets no pushes.
+
+**iPhone** (needs the Apple Developer account):
+1. developer.apple.com → Certificates, IDs & Profiles → **Keys** → **+**. Tick
+   **Apple Push Notifications service (APNs)** and download the `.p8` file. Note
+   its **Key ID**, and your **Team ID** (shown at the top right).
+2. Copy the key to the server: `scp AuthKey_XXXX.p8 root@IP:/etc/twentyfive/apns.p8`
+3. Add to `/etc/twentyfive/app.env`:
+   ```
+   APNS_KEY_ID=XXXXXXXXXX
+   APNS_TEAM_ID=YYYYYYYYYY
+   ```
+
+**Android** (free):
+1. console.firebase.google.com → **Add project** (Analytics not needed).
+2. **Add app → Android**, package `app.twentyfive.social`. Download
+   `google-services.json` and put it in `native/` before building the app.
+3. Project settings → **Service accounts** → **Generate new private key**.
+   Copy that file to the server: `scp key.json root@IP:/etc/twentyfive/firebase.json`
+
+Then deploy again (it sets the file permissions and restarts the app).
+Never commit the `.p8` or the service-account file.
+
 ## Day to day
 - **Deploys:** automatic on push to `main`. Each deploy keeps the last 5 versions on the server.
 - **Is it running?** `ssh root@IP` then `systemctl status twentyfive`

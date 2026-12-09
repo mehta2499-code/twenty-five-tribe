@@ -1,12 +1,9 @@
 /**
- * Phone notifications: ask once, register this device's Expo push token with
- * the server (it moves with whoever is signed in), and open the right screen
- * when a notification is tapped.
- *
- * Tokens need the app's EAS project id (set once the Expo account exists);
- * until then this quietly does nothing.
+ * Phone notifications: ask once, register this phone's own push token
+ * (Apple's on iPhone, Google's on Android) with the server, which sends to
+ * Apple / Google directly. The token moves with whoever is signed in. Tapping
+ * a notification opens the right screen.
  */
-import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { router, type Href } from "expo-router";
 import { Linking, Platform } from "react-native";
@@ -27,16 +24,20 @@ if (Platform.OS !== "web") {
   });
 }
 
-function projectId(): string | undefined {
-  const extra = Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined;
-  return extra?.eas?.projectId ?? Constants.easConfig?.projectId ?? undefined;
+async function save(t: string) {
+  token = t;
+  await supabase.rpc("register_device_token" as never, { p_token: t, p_platform: Platform.OS } as never);
 }
+
+// Apple / Google can change a phone's token; keep the server's copy current.
+if (Platform.OS !== "web")
+  Notifications.addPushTokenListener((t) => {
+    if (token && typeof t.data === "string") void save(t.data).catch(() => undefined);
+  });
 
 /** Ask for permission (once) and register this device. Safe to call on every launch. */
 export async function registerPush(ask = true) {
   if (Platform.OS === "web") return;
-  const id = projectId();
-  if (!id) return;
   try {
     if (Platform.OS === "android")
       await Notifications.setNotificationChannelAsync("default", {
@@ -47,11 +48,10 @@ export async function registerPush(ask = true) {
     let perm = await Notifications.getPermissionsAsync();
     if (!perm.granted && perm.canAskAgain && ask) perm = await Notifications.requestPermissionsAsync();
     if (!perm.granted) return;
-    const t = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
-    token = t;
-    await supabase.rpc("register_expo_token" as never, { p_token: t, p_platform: Platform.OS } as never);
+    const t = (await Notifications.getDevicePushTokenAsync()).data;
+    if (typeof t === "string") await save(t);
   } catch {
-    // No network or no project yet: try again next launch.
+    // No network (or, on Android, no Firebase set up in this build): try again next launch.
   }
 }
 
@@ -59,7 +59,7 @@ export async function registerPush(ask = true) {
 export async function unregisterPush() {
   if (!token) return;
   try {
-    await supabase.rpc("unregister_expo_token" as never, { p_token: token } as never);
+    await supabase.rpc("unregister_device_token" as never, { p_token: token } as never);
   } catch {
     // ignore
   }

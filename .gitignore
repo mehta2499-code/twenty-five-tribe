@@ -37,3 +37,8 @@ android/.gradle
 android/build
 ios/App/build
 ios/DerivedData
+
+# Push keys (server only)
+*.p8
+firebase.json
+native/google-services.json

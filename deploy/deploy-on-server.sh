@@ -66,6 +66,11 @@ fi
 chown root:deploy "$APP_ENV"
 chmod 640 "$APP_ENV"
 printf '[Service]\nEnvironmentFile=-%s\n' "$APP_ENV" > "/etc/systemd/system/$SERVICE.service.d/app.conf"
+# Phone push keys, if they've been put there (see deploy/README.md):
+# Apple's .p8 key and Firebase's service-account JSON. Same access rule.
+for KEY in /etc/twentyfive/apns.p8 /etc/twentyfive/firebase.json; do
+  if [[ -f "$KEY" ]]; then chown root:deploy "$KEY"; chmod 640 "$KEY"; fi
+done
 systemctl daemon-reload
 
 echo "==> Switch to the new version"
