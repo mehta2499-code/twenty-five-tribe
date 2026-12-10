@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { BottomNav } from "@/components/BottomNav";
 import { InAppBanner } from "@/components/InAppBanner";
 import { WhatsNew, shouldShowWhatsNew } from "@/components/WhatsNew";
+import { ChampionPopup } from "@/components/ChampionPopup";
+import { useChampions } from "@/lib/champion";
 import { SeatMark } from "@/components/Logo";
 import { Toast } from "@/components/SocialUI";
 import { catchUpMessages, initLive } from "@/lib/live";
@@ -49,6 +51,14 @@ function AppLayout() {
       return () => clearTimeout(t);
     }
   }, [pathname]);
+
+  // A season just ended: bow to the champion of your 25 (main tabs only, after any "what's new").
+  const [champs, champsDone] = useChampions();
+  const champOn =
+    !embedded &&
+    !news &&
+    !!champs &&
+    ["/app/home", "/app/games", "/app/chats", "/app/feed"].includes(pathname);
 
   // Tab change: the page settles in with a short slide (no fade, no remount, so no flash).
   const columnRef = useRef<HTMLDivElement>(null);
@@ -301,6 +311,7 @@ function AppLayout() {
       </div>
       {!embedded && <InAppBanner />}
       {news && <WhatsNew onClose={() => setNews(false)} />}
+      {champOn && champs && <ChampionPopup data={champs} onClose={champsDone} />}
       {s.error && <Toast text={s.error} onDone={() => clearError()} />}
       {!s.error && s.notice && <Toast text={s.notice} onDone={() => clearNotice()} />}
     </div>

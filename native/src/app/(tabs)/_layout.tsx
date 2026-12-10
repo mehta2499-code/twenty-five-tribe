@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useRef } from "react";
 import { useSocial } from "@/lib/social";
 import { listenForTaps, registerPush } from "~/lib/push";
+import { ChampionPopup } from "~/ui/ChampionPopup";
 import { TabBar } from "~/ui/TabBar";
 import { C } from "~/ui/theme";
 
@@ -23,6 +24,7 @@ export default function TabsLayout() {
     }
   }, [s.me, s.loading]);
   return (
+    <>
     <Tabs
       tabBar={(p) => <TabBar {...p} />}
       screenOptions={{
@@ -37,5 +39,8 @@ export default function TabsLayout() {
       <Tabs.Screen name="chats" />
       <Tabs.Screen name="games" />
     </Tabs>
+    {/* A season just ended: bow to the champion of your 25 (after the vibe check). */}
+    {s.me?.vibeDone && <ChampionPopup />}
+    </>
   );
 }

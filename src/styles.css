@@ -2505,3 +2505,53 @@ a,
     animation-duration: 1ms;
   }
 }
+
+/* Season champion pop-up: a floating crown, a gold glow, and a bow. */
+@keyframes champ-crown {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(4deg);
+  }
+}
+.champ-crown {
+  animation: champ-crown 2.4s ease-in-out infinite;
+}
+@keyframes champ-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 22px rgba(247, 201, 72, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 44px rgba(247, 201, 72, 0.7);
+  }
+}
+.champ-glow {
+  display: inline-block;
+  animation: champ-glow 2.4s ease-in-out infinite;
+}
+@keyframes champ-bowed {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.champ-bowed {
+  animation:
+    champ-bowed 600ms cubic-bezier(0.3, 1.6, 0.5, 1),
+    champ-glow 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .champ-crown,
+  .champ-glow,
+  .champ-bowed {
+    animation: none;
+  }
+}
