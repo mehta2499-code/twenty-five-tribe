@@ -45,7 +45,8 @@ export type Reason =
 const START = "rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR";
 export const FILES = "abcdefgh";
 export const sqName = (i: number) => `${FILES[i % 8]}${8 - Math.floor(i / 8)}`;
-export const colorOf = (p: string): Color | null => (p === "." ? null : p === p.toUpperCase() ? "w" : "b");
+export const colorOf = (p: string): Color | null =>
+  p === "." ? null : p === p.toUpperCase() ? "w" : "b";
 const other = (c: Color): Color => (c === "w" ? "b" : "w");
 const fileOf = (i: number) => i % 8;
 const rankOf = (i: number) => Math.floor(i / 8); // 0 = rank 8
@@ -92,8 +93,13 @@ export function claimTimeout(s: ChessState, now = Date.now()): ChessState | null
   const left = s.board.replace(/[.]/g, "");
   const winner = other(s.turn);
   // A flag fall against a lone king (or king + one minor) is a draw.
-  const theirs = left.split("").filter((p) => colorOf(p) === winner).join("").toLowerCase();
-  const draw = theirs === "k" || theirs === "kn" || theirs === "kb" || theirs === "nk" || theirs === "bk";
+  const theirs = left
+    .split("")
+    .filter((p) => colorOf(p) === winner)
+    .join("")
+    .toLowerCase();
+  const draw =
+    theirs === "k" || theirs === "kn" || theirs === "kb" || theirs === "nk" || theirs === "bk";
   return {
     ...s,
     clock: { ...s.clock, [s.turn]: 0 },
@@ -344,9 +350,7 @@ function san(s: ChessState, m: Move, all: Move[]): string {
       if (m.promo) out += `=${m.promo.toUpperCase()}`;
     } else {
       // Disambiguate when two of the same piece can reach the square.
-      const twins = all.filter(
-        (o) => o.to === m.to && o.from !== m.from && s.board[o.from] === p,
-      );
+      const twins = all.filter((o) => o.to === m.to && o.from !== m.from && s.board[o.from] === p);
       let dis = "";
       if (twins.length) {
         const sameFile = twins.some((o) => fileOf(o.from) === fileOf(m.from));
@@ -376,7 +380,8 @@ export function makeMove(s: ChessState, m: Move, now = Date.now()): ChessState |
   if (s.result) return null;
   const all = legalMoves(s);
   const legal = all.find(
-    (o) => o.from === m.from && o.to === m.to && (o.promo ?? "") === (m.promo ?? (o.promo ? "q" : "")),
+    (o) =>
+      o.from === m.from && o.to === m.to && (o.promo ?? "") === (m.promo ?? (o.promo ? "q" : "")),
   );
   if (!legal) return null;
   const note = san(s, legal, all);
@@ -457,13 +462,13 @@ const PST: Record<string, number[]> = {
   ],
   r: [
     0, 0, 0, 0, 0, 0, 0, 0, 5, 10, 10, 10, 10, 10, 10, 5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0,
-    0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0,
-    0, 5, 5, 0, 0, 0,
+    0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0, 0,
+    5, 5, 0, 0, 0,
   ],
   q: [
     -20, -10, -10, -5, -5, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 5, 5, 5, 0, -10,
-    -5, 0, 5, 5, 5, 5, 0, -5, 0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0, 5, 0,
-    0, 0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20,
+    -5, 0, 5, 5, 5, 5, 0, -5, 0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10, -10, 0, 5, 0, 0,
+    0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20,
   ],
   k: [
     -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40,
@@ -490,8 +495,11 @@ function evaluate(board: string) {
 function order(s: ChessState, moves: Move[]) {
   const score = (m: Move) => {
     const victim = s.board[m.to];
-    return (victim !== "." ? PIECE[victim.toLowerCase()] * 10 - PIECE[s.board[m.from].toLowerCase()] : 0) +
-      (m.promo === "q" ? 800 : 0);
+    return (
+      (victim !== "."
+        ? PIECE[victim.toLowerCase()] * 10 - PIECE[s.board[m.from].toLowerCase()]
+        : 0) + (m.promo === "q" ? 800 : 0)
+    );
   };
   return moves.sort((a, b) => score(b) - score(a));
 }
@@ -515,10 +523,13 @@ export function botMove(s: ChessState, level: 1 | 2 | 3 = 2): Move | null {
   const depth = level === 1 ? 1 : level === 2 ? 2 : 3;
   let best: Move[] = [];
   let bestV = -Infinity;
+  // Moves can't win by more than the random nudge, so anything that can't
+  // come within it of the best so far is cut short (same choices, much faster).
+  const noise = level === 1 ? 120 : 8;
   for (const m of order(s, moves)) {
-    let v = -search(play(s, m), depth - 1, -Infinity, Infinity);
-    if (level === 1) v += Math.random() * 120; // easy: makes human mistakes
-    else v += Math.random() * 8; // a little variety
+    const floor = bestV === -Infinity ? -Infinity : bestV - noise;
+    let v = -search(play(s, m), depth - 1, -Infinity, -floor);
+    v += Math.random() * noise; // level 1 makes human mistakes; others get a little variety
     if (v > bestV + 0.0001) {
       bestV = v;
       best = [m];

@@ -3,6 +3,7 @@
  * Tap a piece to see where it can go, tap a square to move. The board turns
  * for whoever is playing black.
  */
+import { botMoveAsync } from "@/lib/bots";
 import { ChessPiece } from "@/components/ChessPieces";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -22,7 +23,6 @@ import { GameOverBoard, type LeaderRow } from "@/components/Leaderboard";
 import { SoundToggle } from "@/components/SoundToggle";
 import { sfx, useGameMusic } from "@/lib/sfx";
 import {
-  botMove,
   captured,
   claimTimeout,
   positionAt,
@@ -703,12 +703,21 @@ export function LocalChess({
   useEffect(() => {
     if (state.result || state.turn === color) return;
     setThinking(true);
-    const t = setTimeout(() => {
-      const m = botMove(state, level);
-      setThinking(false);
-      if (m) setState((s) => makeMove(s, m) ?? s);
-    }, 450);
-    return () => clearTimeout(t);
+    let alive = true;
+    const started = Date.now();
+    // Thinks in the background (the board and clock keep moving), and takes
+    // at least a moment so it feels like a move.
+    void botMoveAsync(state, level).then((m) => {
+      const wait = Math.max(0, 450 - (Date.now() - started));
+      setTimeout(() => {
+        if (!alive) return;
+        setThinking(false);
+        if (m) setState((s) => (s === state ? (makeMove(s, m) ?? s) : s));
+      }, wait);
+    });
+    return () => {
+      alive = false;
+    };
   }, [state, color, level]);
   return (
     <ChessTable

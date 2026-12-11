@@ -371,9 +371,11 @@ export function TriviaDuel({
         <div
           className="h-full rounded-full"
           style={{
-            width: `${revealed ? 0 : (msLeft / (Q_SECONDS * 1000)) * 100}%`,
+            // Scaled, not resized: smooth on any phone, no page re-layout.
+            transform: `scaleX(${revealed ? 0 : msLeft / (Q_SECONDS * 1000)})`,
+            transformOrigin: "left",
             background: msLeft < 3000 ? "var(--pink)" : "var(--lime)",
-            transition: "width 100ms linear",
+            transition: "transform 100ms linear",
           }}
         />
       </div>

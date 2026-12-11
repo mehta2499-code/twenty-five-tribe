@@ -168,7 +168,9 @@ export function botColumn(s: C4State, level: 1 | 2 | 3): number {
   let best = open[0];
   let bestV = -Infinity;
   for (const c of open) {
-    const v = minimax(dropDisc(s, c)!, depth - 1, -Infinity, Infinity, me) + Math.random() * 0.5;
+    // Columns that can't come within the random nudge of the best are cut short.
+    const floor = bestV === -Infinity ? -Infinity : bestV - 0.5;
+    const v = minimax(dropDisc(s, c)!, depth - 1, floor, Infinity, me) + Math.random() * 0.5;
     if (v > bestV) {
       bestV = v;
       best = c;

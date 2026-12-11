@@ -5,6 +5,7 @@
  * pen only falls once its middle goes past the edge. Last pen on the table
  * wins. The table (one of four) is picked at random, and grows with players.
  */
+import { botShotAsync } from "@/lib/bots";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bot, Flag, Minus, MoreHorizontal, Plus, RotateCw, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
@@ -21,7 +22,6 @@ import {
   PEN,
   TABLES,
   applyShot,
-  botShot,
   canPlace,
   markReady,
   newPenFight,
@@ -1199,15 +1199,22 @@ export function LocalPenFight({
           tableOf(state),
         ).frames.length
       : 0;
+    // Aims in the background while the last flick plays out (no frozen frames).
+    const aim = botShotAsync(state, level);
+    let alive = true;
     const t = setTimeout(
-      () => {
-        const shot = botShot(state, level);
-        setThinking(false);
-        setState((s) => (s.turn !== 0 && s.winner === undefined ? applyShot(s, shot) : s));
-      },
+      () =>
+        void aim.then((shot) => {
+          if (!alive) return;
+          setThinking(false);
+          setState((s) => (s.turn !== 0 && s.winner === undefined ? applyShot(s, shot) : s));
+        }),
       (lastFrames / 60) * 1000 + (state.shots === 0 ? 2400 : 700),
     );
-    return () => clearTimeout(t);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
   }, [state, level]);
   const sides: PenSide[] = [
     { id: "me", name: me.name, avatar: me.avatar, initials: me.initials },

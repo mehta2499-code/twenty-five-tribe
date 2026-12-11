@@ -199,10 +199,17 @@ function useClock(seconds: number, running: boolean, onEnd: () => void) {
   const [left, setLeft] = useState(seconds);
   const end = useRef<number | null>(null);
   const ended = useRef(false);
+  const shown = useRef(seconds);
   useLoop(running, () => {
     if (end.current === null) end.current = performance.now() + seconds * 1000;
     const l = Math.max(0, (end.current - performance.now()) / 1000);
-    setLeft(l);
+    // Redraw 10 times a second, not every frame (it's shown in whole
+    // seconds and a bar): the game itself gets the frames.
+    const tenths = Math.ceil(l * 10) / 10;
+    if (tenths !== shown.current) {
+      shown.current = tenths;
+      setLeft(tenths);
+    }
     if (l <= 0 && !ended.current) {
       ended.current = true;
       onEnd();
@@ -411,7 +418,9 @@ export function TileDash({ onFinish, onClose }: RoundProps) {
                     style={{
                       left: `${l * 25}%`,
                       width: "25%",
-                      bottom,
+                      bottom: 0,
+                      transform: `translate3d(0, ${-bottom}px, 0)`,
+                      willChange: "transform",
                       height: rowH,
                       padding: 3,
                     }}
@@ -443,7 +452,8 @@ export function TileDash({ onFinish, onClose }: RoundProps) {
                 style={{
                   left: `${miss.lane * 25}%`,
                   width: "25%",
-                  bottom: (miss.row - pos.current) * rowH,
+                  bottom: 0,
+                  transform: `translate3d(0, ${-(miss.row - pos.current) * rowH}px, 0)`,
                   height: rowH,
                   padding: 3,
                 }}
@@ -600,7 +610,9 @@ export function StackUp({ onFinish, onClose }: RoundProps) {
               <div
                 className="absolute rounded-md"
                 style={{
-                  left: mover.current.x,
+                  left: 0,
+                  transform: `translate3d(${mover.current.x}px, 0, 0)`,
+                  willChange: "transform",
                   width: mover.current.w,
                   bottom: n * BLOCK_H - lift,
                   height: BLOCK_H - 2,
@@ -615,13 +627,14 @@ export function StackUp({ onFinish, onClose }: RoundProps) {
                 key={i}
                 className="absolute rounded-md"
                 style={{
-                  left: c.x + c.dir * c.t * 40,
+                  left: 0,
                   width: c.w,
-                  bottom: c.level * BLOCK_H - lift - c.t * c.t * 600,
+                  bottom: c.level * BLOCK_H - lift,
                   height: BLOCK_H - 2,
                   background: hue(c.level),
                   opacity: Math.max(0, 1 - c.t),
-                  transform: `rotate(${c.dir * c.t * 50}deg)`,
+                  transform: `translate3d(${c.x + c.dir * c.t * 40}px, ${c.t * c.t * 600}px, 0) rotate(${c.dir * c.t * 50}deg)`,
+                  willChange: "transform, opacity",
                 }}
               />
             ))}
@@ -730,7 +743,12 @@ export function ArrowSwipe({ onFinish, onClose }: RoundProps) {
             >
               <div
                 className="h-full rounded-full"
-                style={{ width: `${(left / 30) * 100}%`, background: left <= 5 ? PINK : LIME }}
+                style={{
+                  transform: `scaleX(${left / 30})`,
+                  transformOrigin: "left",
+                  transition: "transform 100ms linear",
+                  background: left <= 5 ? PINK : LIME,
+                }}
               />
             </div>
             {phase === "over" && <Over text="Time! ⏰" sub={`${score} right`} />}
@@ -992,8 +1010,10 @@ export function RickshawRun({ onFinish, onClose }: RoundProps) {
                   key={o.id}
                   className="absolute flex items-center justify-center"
                   style={{
-                    left: o.lane * S + S / 2 - item / 2,
-                    top: o.y - item / 2,
+                    left: 0,
+                    top: 0,
+                    transform: `translate3d(${o.lane * S + S / 2 - item / 2}px, ${o.y - item / 2}px, 0)`,
+                    willChange: "transform",
                     width: item,
                     height: item,
                     fontSize: item * 0.82,
@@ -1156,8 +1176,10 @@ export function ChaiCatch({ onFinish, onClose }: RoundProps) {
                 key={it.id}
                 className="absolute"
                 style={{
-                  left: it.x * size.w - 20,
-                  top: it.y - 20,
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${it.x * size.w - 20}px, ${it.y - 20}px, 0)`,
+                  willChange: "transform",
                   fontSize: 36,
                   lineHeight: 1,
                   filter: "drop-shadow(0 6px 8px rgba(0,0,0,0.4))",
@@ -1171,8 +1193,10 @@ export function ChaiCatch({ onFinish, onClose }: RoundProps) {
                 key={p.id}
                 className="absolute font-black"
                 style={{
-                  left: p.x - 16,
-                  top: p.y - p.t * 60,
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${p.x - 16}px, ${p.y - p.t * 60}px, 0)`,
+                  willChange: "transform, opacity",
                   opacity: 1 - p.t / 0.7,
                   color: p.good ? LIME : PINK,
                   fontSize: 22,
@@ -1185,8 +1209,10 @@ export function ChaiCatch({ onFinish, onClose }: RoundProps) {
               <span
                 className="absolute"
                 style={{
-                  left: cup.current * size.w - 34,
-                  top: cupY - 30,
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${cup.current * size.w - 34}px, ${cupY - 30}px, 0)`,
+                  willChange: "transform",
                   fontSize: 62,
                   lineHeight: 1,
                   filter: "drop-shadow(0 10px 12px rgba(0,0,0,0.5))",

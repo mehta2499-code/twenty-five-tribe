@@ -974,9 +974,10 @@ function LiveTimer({
         <div
           className="h-full rounded-full"
           style={{
-            width: `${pct * 100}%`,
+            transform: `scaleX(${pct})`,
+            transformOrigin: "left",
             background: low ? "#FF5A6E" : label ? "rgba(255,255,255,0.4)" : tone,
-            transition: "width 250ms linear",
+            transition: "transform 250ms linear",
           }}
         />
       </div>
