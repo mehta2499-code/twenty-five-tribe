@@ -1,4 +1,5 @@
 import { BlockedList } from "@/components/Safety";
+import { YourData } from "@/components/YourData";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -95,6 +96,7 @@ function Privacy() {
           the app loses focus.
         </p>
       </section>
+      <YourData />
       <BlockedList />
       <p className="meta text-center px-8 mt-10" style={{ fontSize: 11.5, lineHeight: 1.5 }}>
         3D art: table props made for 25 in Blender. Other emoji art from Microsoft Fluent Emoji (MIT

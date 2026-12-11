@@ -1,4 +1,5 @@
 import { peekPendingPath } from "@/lib/pending";
+import { latestAdultBirthday } from "@/lib/privacy";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { SeatMark } from "@/components/Logo";
 import { useEffect, useState } from "react";
@@ -135,7 +136,7 @@ function VibeCheck() {
           id="bday"
           type="date"
           value={birthday}
-          max={new Date().toISOString().slice(0, 10)}
+          max={latestAdultBirthday()}
           onChange={(e) => setBirthday(e.target.value)}
           className="input mt-6 text-lg font-bold"
         />

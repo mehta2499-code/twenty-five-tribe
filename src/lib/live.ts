@@ -7,6 +7,7 @@ import type { RealtimeChannel, Session } from "@supabase/supabase-js";
 import { track } from "@/lib/track";
 import { isNetworkError } from "@/lib/vibes";
 import { uuid } from "@/lib/uuid";
+import { PRIVACY_VERSION, birthdayProblem } from "@/lib/privacy";
 import { supabase } from "@/integrations/supabase/client";
 import {
   _get,
@@ -190,6 +191,7 @@ function friendly(e: unknown) {
   if (isNetworkError(e))
     return "Connection dropped for a second. Check your internet and try again.";
   if (/seats taken/i.test(msg)) return msg;
+  if (/18 or older/i.test(msg)) return "25 is for people 18 and older.";
   if (/duplicate key.*username|profiles_username_key|username.*unique/i.test(msg))
     return "That username is taken. Try another.";
   if (/password/i.test(msg) && !/invalid login/i.test(msg)) return passwordProblem(msg);
@@ -1020,13 +1022,20 @@ export const account = {
    * Sign up with email + password. Supabase emails a 6-digit code to confirm the
    * email (needsCode); if email confirmation is switched off, you're in right away.
    */
-  async signUp(email: string, password: string): Promise<{ needsCode: boolean }> {
+  async signUp(email: string, password: string, birthday: string): Promise<{ needsCode: boolean }> {
     if (password.length < 8 || password.length > 128)
       throw new Error("Use a password between 8 and 128 characters.");
+    const tooYoung = birthdayProblem(birthday);
+    if (tooYoung) throw new Error(tooYoung);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: `${window.location.origin}/login` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/login`,
+        // The sign-up form shows the privacy notice and the 18+ rule; this
+        // records that they agreed (the server refuses a birthday under 18).
+        data: { birthday, privacy_version: PRIVACY_VERSION, agreed_at: new Date().toISOString() },
+      },
     });
     if (error) throw new Error(friendly(error));
     if (data.user && (data.user.identities ?? []).length === 0)

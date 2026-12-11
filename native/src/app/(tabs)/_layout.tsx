@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSocial } from "@/lib/social";
 import { listenForTaps, registerPush } from "~/lib/push";
 import { ChampionPopup } from "~/ui/ChampionPopup";
+import { PrivacyGate } from "~/ui/consent";
 import { TabBar } from "~/ui/TabBar";
 import { C } from "~/ui/theme";
 
@@ -41,6 +42,7 @@ export default function TabsLayout() {
     </Tabs>
     {/* A season just ended: bow to the champion of your 25 (after the vibe check). */}
     {s.me?.vibeDone && <ChampionPopup />}
+    <PrivacyGate />
     </>
   );
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as WalkthroughRouteImport } from './routes/walkthrough'
 import { Route as VibeRouteImport } from './routes/vibe'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as PrivacyNoticeRouteImport } from './routes/privacy-notice'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -57,6 +58,11 @@ const VibeRoute = VibeRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyNoticeRoute = PrivacyNoticeRouteImport.update({
+  id: '/privacy-notice',
+  path: '/privacy-notice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/privacy-notice': typeof PrivacyNoticeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/vibe': typeof VibeRoute
   '/walkthrough': typeof WalkthroughRoute
@@ -255,6 +262,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
+  '/privacy-notice': typeof PrivacyNoticeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/vibe': typeof VibeRoute
   '/walkthrough': typeof WalkthroughRoute
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/privacy-notice': typeof PrivacyNoticeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/vibe': typeof VibeRoute
   '/walkthrough': typeof WalkthroughRoute
@@ -330,6 +339,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/login'
+    | '/privacy-notice'
     | '/reset-password'
     | '/vibe'
     | '/walkthrough'
@@ -365,6 +375,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/login'
+    | '/privacy-notice'
     | '/reset-password'
     | '/vibe'
     | '/walkthrough'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/login'
+    | '/privacy-notice'
     | '/reset-password'
     | '/vibe'
     | '/walkthrough'
@@ -438,6 +450,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PrivacyNoticeRoute: typeof PrivacyNoticeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   VibeRoute: typeof VibeRoute
   WalkthroughRoute: typeof WalkthroughRoute
@@ -472,6 +485,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-notice': {
+      id: '/privacy-notice'
+      path: '/privacy-notice'
+      fullPath: '/privacy-notice'
+      preLoaderRoute: typeof PrivacyNoticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -745,6 +765,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  PrivacyNoticeRoute: PrivacyNoticeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   VibeRoute: VibeRoute,
   WalkthroughRoute: WalkthroughRoute,

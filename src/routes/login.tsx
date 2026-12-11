@@ -2,6 +2,7 @@ import { takePendingPath } from "@/lib/pending";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { SeatMark } from "@/components/Logo";
 import { useEffect, useRef, useState } from "react";
+import { birthdayProblem, latestAdultBirthday } from "@/lib/privacy";
 import { ArrowLeft, ImagePlus } from "lucide-react";
 import { account, initLive, passwordProblem } from "@/lib/live";
 import { fileToImage, useSocial } from "@/lib/social";
@@ -39,6 +40,8 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [birthday, setBirthday] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
@@ -126,7 +129,10 @@ function Login() {
       if (isSignup) {
         if (password.length < 8) throw new Error("Use at least 8 characters for your password.");
         if (password !== confirmPassword) throw new Error("Those passwords don’t match yet.");
-        const { needsCode } = await account.signUp(normalizedEmail, password);
+        const tooYoung = birthdayProblem(birthday);
+        if (tooYoung) throw new Error(tooYoung);
+        if (!agreed) throw new Error("Tick the box to agree to the privacy notice.");
+        const { needsCode } = await account.signUp(normalizedEmail, password, birthday);
         setPasswordSet(true);
         if (needsCode) {
           setCode("");
@@ -250,6 +256,7 @@ function Login() {
 
         {step === "email" && (
           <form
+            noValidate
             className="mt-8 flex flex-col gap-4 animate-soft-in"
             onSubmit={(e) => {
               e.preventDefault();
@@ -305,12 +312,51 @@ function Login() {
             {isSignup && password.length > 0 && (
               <PasswordChecks password={password} confirm={confirmPassword} />
             )}
+            {isSignup && (
+              <>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-sm font-semibold text-white/90">Date of birth</span>
+                  <input
+                    type="date"
+                    value={birthday}
+                    max={latestAdultBirthday()}
+                    min="1900-01-01"
+                    onChange={(e) => setBirthday(e.target.value)}
+                    className={field}
+                    required
+                  />
+                  <span className="text-xs text-white/70">25 is for people 18 and older.</span>
+                </label>
+                <label className="flex items-start gap-3 text-left text-sm text-white/85 leading-snug">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--lime)]"
+                  />
+                  <span>
+                    I'm 18 or older and I agree to the{" "}
+                    <a
+                      href="/privacy-notice"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-4 font-semibold text-white"
+                    >
+                      privacy notice
+                    </a>
+                    .
+                  </span>
+                </label>
+              </>
+            )}
             <button
               type="submit"
               disabled={
                 busy ||
                 !email ||
-                (isSignup ? password.length < 8 || password !== confirmPassword : !password)
+                (isSignup
+                  ? password.length < 8 || password !== confirmPassword || !birthday || !agreed
+                  : !password)
               }
               className={primary}
             >

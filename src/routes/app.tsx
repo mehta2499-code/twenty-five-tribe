@@ -9,6 +9,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { InAppBanner } from "@/components/InAppBanner";
 import { WhatsNew, shouldShowWhatsNew } from "@/components/WhatsNew";
 import { ChampionPopup } from "@/components/ChampionPopup";
+import { PrivacyGate } from "@/components/PrivacyGate";
 import { useChampions } from "@/lib/champion";
 import { SeatMark } from "@/components/Logo";
 import { Toast } from "@/components/SocialUI";
@@ -312,6 +313,7 @@ function AppLayout() {
       {!embedded && <InAppBanner />}
       {news && <WhatsNew onClose={() => setNews(false)} />}
       {champOn && champs && <ChampionPopup data={champs} onClose={champsDone} />}
+      {!embedded && <PrivacyGate />}
       {s.error && <Toast text={s.error} onDone={() => clearError()} />}
       {!s.error && s.notice && <Toast text={s.notice} onDone={() => clearNotice()} />}
     </div>

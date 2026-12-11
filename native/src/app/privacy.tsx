@@ -1,4 +1,4 @@
-/** Privacy: screenshots on or off, and the people you've blocked. Phone version of app.privacy.tsx. */
+/** Privacy: screenshots on or off, your data (download, nominee, contact), and the people you've blocked. Phone version of app.privacy.tsx. */
 import { useEffect, useState } from "react";
 import { Switch, View } from "react-native";
 import { account } from "@/lib/live";
@@ -6,6 +6,7 @@ import { useSocial } from "@/lib/social";
 import { allowScreenshots, setAllowScreenshots } from "~/lib/privacy";
 import { Avatar, Button, Card, T } from "~/ui/kit";
 import { Page, SectionTitle, useToast } from "~/ui/page";
+import { YourData } from "~/ui/consent";
 import { C } from "~/ui/theme";
 
 type Blocked = { id: string; name: string; username: string };
@@ -41,6 +42,10 @@ export default function Privacy() {
               accessibilityLabel="Allow screenshots"
             />
           </Card>
+        </View>
+        <SectionTitle sub="Download it, name a nominee, or ask us anything.">Your data</SectionTitle>
+        <View style={{ paddingHorizontal: 20 }}>
+          <YourData say={say} />
         </View>
         <SectionTitle sub="They can't find you or seat you. They aren't told.">Blocked</SectionTitle>
         <View style={{ paddingHorizontal: 20, gap: 10 }}>

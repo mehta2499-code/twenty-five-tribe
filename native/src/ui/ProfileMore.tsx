@@ -225,7 +225,7 @@ function SongPicker({ onClose }: { onClose: () => void }) {
   );
 }
 
-function DeleteAccount() {
+export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);

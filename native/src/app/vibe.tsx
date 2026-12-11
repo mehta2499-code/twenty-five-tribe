@@ -10,6 +10,7 @@ import { Platform, Pressable, View } from "react-native";
 import Animated, { FadeInRight, useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleReload } from "@/lib/live";
+import { latestAdultBirthday } from "@/lib/privacy";
 import { useSocial } from "@/lib/social";
 import { MONTHS, VIBE_QUESTIONS, myVibe, saveVibe, type Choice } from "@/lib/vibes";
 import { Button, buzz, ErrorText, Press, T } from "~/ui/kit";
@@ -132,7 +133,7 @@ export default function Vibe() {
                 value={birthday ? new Date(`${birthday}T12:00:00`) : new Date(2000, 0, 1)}
                 mode="date"
                 display={Platform.OS === "ios" ? "spinner" : "default"}
-                maximumDate={new Date()}
+                maximumDate={new Date(`${latestAdultBirthday()}T12:00:00`)}
                 themeVariant="dark"
                 onChange={(e, d) => {
                   if (Platform.OS !== "ios") setShowPicker(false);

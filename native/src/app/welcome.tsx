@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, View, type TextInputInstance } from "react-native";
 import Animated, { FadeInDown, FadeOutUp, LinearTransition } from "react-native-reanimated";
 import { account, passwordProblem } from "@/lib/live";
+import { birthdayProblem } from "@/lib/privacy";
+import { AgreeRow, BirthdayField } from "~/ui/consent";
 import { supabase } from "@/integrations/supabase/client";
 import { holdGate } from "~/lib/gate";
 import { CodeBoxes, Field, FormPage, Notice } from "~/ui/form";
@@ -21,6 +23,8 @@ export default function Welcome() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [birthday, setBirthday] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [code, setCode] = useState("");
   const [resetSent, setResetSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -63,7 +67,10 @@ export default function Welcome() {
       if (signup) {
         if (password.length < 8) throw new Error("Use at least 8 characters for your password.");
         if (password !== confirm) throw new Error("Those passwords don’t match yet.");
-        const { needsCode } = await account.signUp(mail(), password);
+        const tooYoung = birthdayProblem(birthday);
+        if (tooYoung) throw new Error(tooYoung);
+        if (!agreed) throw new Error("Tick the box to agree to the privacy notice.");
+        const { needsCode } = await account.signUp(mail(), password, birthday);
         if (needsCode) {
           setCode("");
           setNotice("We emailed you a 6-digit code. Enter it to claim your seat.");
@@ -191,6 +198,12 @@ export default function Welcome() {
                 onSubmitEditing={() => void submit()}
                 accessibilityLabel="Confirm password"
               />
+            </Animated.View>
+          )}
+          {signup && (
+            <Animated.View entering={enter} layout={LinearTransition} style={{ gap: 16 }}>
+              <BirthdayField value={birthday} onChange={setBirthday} />
+              <AgreeRow value={agreed} onChange={setAgreed} />
             </Animated.View>
           )}
           <ErrorText>{error}</ErrorText>
