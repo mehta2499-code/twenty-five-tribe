@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "build:node": "NITRO_PRESET=node-server vite build",
-    "start": "node .output/server/index.mjs"
+    "start": "node .output/server/index.mjs",
+    "trivia:topics": "bun scripts/trivia-topics.ts && prettier --write src/lib/trivia/topics.ts"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",

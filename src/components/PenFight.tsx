@@ -562,29 +562,38 @@ export function PenTable({
       table,
     );
     sfx.knock();
+    // Play at the simulation's 60 steps a second, whatever the screen's refresh
+    // rate (120 Hz phones would otherwise play it double speed, slow ones drag).
+    const STEP_MS = 1000 / 60;
     let i = 0;
     let raf = 0;
+    let t0 = 0;
     const falling = new Set<number>();
-    const tick = () => {
+    const tick = (now: number) => {
+      if (!t0) t0 = now;
+      const upTo = Math.min(frames.length, Math.floor((now - t0) / STEP_MS) + 1);
       if (i >= frames.length) {
         setAnim(null);
         return;
       }
-      const f = frames[i++];
-      f.fall.forEach((v, k) => {
-        if (v > 0 && v < FALL_FRAMES && !falling.has(k) && !(last.outBefore ?? [])[k]) {
-          falling.add(k);
-          sfx.capture();
-          buzz(30);
-          shake();
-          const who = k === mySeat ? "You're" : `${nameOf(k)}'s`;
-          setCallout({
-            text: k === last.seat && k !== mySeat ? `${nameOf(k)} flew off! 🫠` : `💥 ${who} off!`,
-            key: Date.now() + k,
-          });
-        }
-      });
-      setAnim(f);
+      // Check every frame we pass (a slow phone may skip some on screen).
+      for (; i < upTo; i++) {
+        frames[i].fall.forEach((v, k) => {
+          if (v > 0 && v < FALL_FRAMES && !falling.has(k) && !(last.outBefore ?? [])[k]) {
+            falling.add(k);
+            sfx.capture();
+            buzz(30);
+            shake();
+            const who = k === mySeat ? "You're" : `${nameOf(k)}'s`;
+            setCallout({
+              text:
+                k === last.seat && k !== mySeat ? `${nameOf(k)} flew off! 🫠` : `💥 ${who} off!`,
+              key: Date.now() + k,
+            });
+          }
+        });
+      }
+      setAnim(frames[Math.max(0, i - 1)]);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);

@@ -4,7 +4,7 @@ import { shuffle } from "@/lib/utils";
 import { sfx, useGameMusic } from "@/lib/sfx";
 import { SoundToggle } from "@/components/SoundToggle";
 import { Glyph3D } from "@/components/Glyph3D";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   Brain,
   Calculator,
@@ -25,18 +25,30 @@ import {
   Thermometer,
   AudioWaveform,
 } from "lucide-react";
-import {
-  ArrowSwipe,
-  ChaiCatch,
-  HotOrCold,
-  OneTo25,
-  RickshawRun,
-  StackUp,
-  TileDash,
-  PerfectPitch,
-  oneTo25Time,
-  pitchShow,
-} from "@/components/DailyMore";
+import { oneTo25Time, pitchShow } from "@/lib/arcadeScore";
+
+// The bigger games load when one is opened, so pages that only list the games
+// (Home, a seat, results) stay light.
+const more = () => import("@/components/DailyMore");
+const later = (
+  name:
+    | "TileDash"
+    | "StackUp"
+    | "ArrowSwipe"
+    | "OneTo25"
+    | "RickshawRun"
+    | "ChaiCatch"
+    | "HotOrCold"
+    | "PerfectPitch",
+) => lazy(() => more().then((m) => ({ default: m[name] })));
+const TileDash = later("TileDash");
+const StackUp = later("StackUp");
+const ArrowSwipe = later("ArrowSwipe");
+const OneTo25 = later("OneTo25");
+const RickshawRun = later("RickshawRun");
+const ChaiCatch = later("ChaiCatch");
+const HotOrCold = later("HotOrCold");
+const PerfectPitch = later("PerfectPitch");
 import { Sec25Round, secOff } from "@/components/Sec25";
 import { BeginTry, useBeginTry } from "@/lib/beginTry";
 import { Confetti, FriendPicker, Toast, buzz } from "@/components/SocialUI";
@@ -69,7 +81,7 @@ export const GAMES: Record<
     show?: (score: number) => string;
     /** Has its own Start (or "tap to start"): the try counts from there, not from Play. */
     ownStart?: true;
-    Round: (p: RoundProps) => React.ReactElement;
+    Round: React.ComponentType<RoundProps>;
   }
 > = {
   "tap-rush": {
@@ -221,19 +233,25 @@ function GameFrame({
 function useCountdown(seconds: number, running: boolean, onEnd: () => void) {
   const [left, setLeft] = useState(seconds);
   const ended = useRef(false);
+  // Counted against the clock, not ticks: no drift, and leaving the app
+  // doesn't pause it (no extra thinking time).
+  const endAt = useRef(0);
   useEffect(() => {
-    if (!running) return;
-    if (left <= 0) {
-      if (!ended.current) {
+    if (!running || ended.current) return;
+    if (!endAt.current) endAt.current = Date.now() + seconds * 1000;
+    const tick = () => {
+      const n = Math.max(0, Math.ceil((endAt.current - Date.now()) / 1000));
+      setLeft(n);
+      if (n <= 0 && !ended.current) {
         ended.current = true;
         onEnd();
       }
-      return;
-    }
-    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
-    return () => clearTimeout(t);
+    };
+    tick();
+    const t = setInterval(tick, 200);
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [left, running]);
+  }, [running]);
   return left;
 }
 
@@ -817,8 +835,15 @@ function Reflex({ onFinish, onClose }: RoundProps) {
     setPhase("wait");
     timer.current = setTimeout(
       () => {
-        goAt.current = performance.now();
+        goAt.current = 0;
         setPhase("go");
+        // Start the clock when green is actually on screen (after the next
+        // paint), not when it's asked for: fair on every phone.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (!goAt.current) goAt.current = performance.now();
+          }),
+        );
       },
       1200 + Math.random() * 2600,
     );
@@ -838,6 +863,8 @@ function Reflex({ onFinish, onClose }: RoundProps) {
       return;
     }
     if (phase === "go") {
+      // Tapped in the same instant green was painted: count from now.
+      if (!goAt.current) goAt.current = performance.now();
       const ms = Math.round(performance.now() - goAt.current);
       buzz(10);
       sfx.good();
@@ -883,7 +910,8 @@ function Reflex({ onFinish, onClose }: RoundProps) {
           border: "var(--bd)",
           boxShadow: "var(--pop)",
           color: phase === "go" || phase === "early" ? "var(--on-accent)" : "var(--ink)",
-          transition: "background-color 60ms",
+          // Green appears at once (a fade would add to everyone's time).
+          transition: phase === "go" ? "none" : "background-color 60ms",
         }}
       >
         <span className="display" style={{ fontSize: phase === "go" ? 64 : 24 }}>
@@ -900,6 +928,8 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
   const d = useDaily();
   const g = GAMES[game];
   useDoing({ doing: "game", detail: g.name, ref: `daily:${game}` });
+  // Fetch the game while the intro shows, so Play starts at once.
+  useEffect(() => void more().catch(() => undefined), []);
   const day = today();
   const tries = d.board[day]?.me ?? [];
   const left = TRIES - tries.length;
@@ -989,7 +1019,11 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
     const R = g.Round;
     return (
       <BeginTry.Provider value={onBegin}>
-        <R key={round} onFinish={finish} onClose={onClose} />
+        <Suspense
+          fallback={<div className="fixed inset-0 z-[80]" style={{ background: "var(--page)" }} />}
+        >
+          <R key={round} onFinish={finish} onClose={onClose} />
+        </Suspense>
       </BeginTry.Provider>
     );
   }

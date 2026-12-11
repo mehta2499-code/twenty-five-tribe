@@ -28,7 +28,7 @@ import { TriviaGame } from "@/components/TriviaGame";
 import { PackIcon } from "@/components/PackIcon";
 import { TRIVIA_PACKS, thisWeeksPacks, type TriviaPack } from "@/lib/data";
 import { switchesIn } from "@/lib/triviaWeeks";
-import { bankSize } from "@/lib/trivia";
+import { PACK_SIZES } from "@/lib/trivia/topics";
 import {
   botSeats,
   listMyGames,
@@ -903,7 +903,7 @@ export function GamesScreen({ mode }: { mode: "home" | "more" }) {
                   <span className="flex-1 min-w-0">
                     <span className="block font-bold text-cream">{p.name}</span>
                     <span className="block meta truncate">
-                      {bankSize(p.id)} questions · {p.tagline}
+                      {PACK_SIZES[p.id] ?? p.questions} questions · {p.tagline}
                     </span>
                   </span>
                 </button>

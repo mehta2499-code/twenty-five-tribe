@@ -2,17 +2,10 @@
  * Weekly trivia: 5 new topics every week, switching every Friday at 9 PM
  * India time (with a push). After week 8 it loops back to week 1.
  */
-import week1 from "@/lib/trivia/week1";
-import week2 from "@/lib/trivia/week2";
-import week3 from "@/lib/trivia/week3";
-import week4 from "@/lib/trivia/week4";
-import week5 from "@/lib/trivia/week5";
-import week6 from "@/lib/trivia/week6";
-import week7 from "@/lib/trivia/week7";
-import week8 from "@/lib/trivia/week8";
-import type { WeekPack } from "@/lib/trivia/types";
+import { WEEK_TOPICS } from "@/lib/trivia/topics";
 
-export const WEEKS: WeekPack[][] = [week1, week2, week3, week4, week5, week6, week7, week8];
+/** How many weeks the rotation has (the questions live in trivia/weeks.ts). */
+const WEEK_COUNT = WEEK_TOPICS.length;
 
 /**
  * Topics switch every Friday at 9 PM India time. Week 1 counts from Friday
@@ -24,11 +17,11 @@ const WEEK_MS = 7 * 24 * 3600_000;
 /** Which week of the rotation it is (0-7). */
 export function weekIndex(now = Date.now()) {
   const n = Math.floor((now - ANCHOR) / WEEK_MS);
-  return ((n % WEEKS.length) + WEEKS.length) % WEEKS.length;
+  return ((n % WEEK_COUNT) + WEEK_COUNT) % WEEK_COUNT;
 }
 
 /** This week's pack ids. */
-export const thisWeekIds = (now = Date.now()) => WEEKS[weekIndex(now)].map((p) => p.id);
+export const thisWeekIds = (now = Date.now()) => WEEK_TOPICS[weekIndex(now)].map((p) => p.id);
 
 /** When the topics change next. */
 export function nextSwitch(now = Date.now()) {

@@ -10,6 +10,7 @@ import { SoundToggle } from "@/components/SoundToggle";
 import { buzz } from "@/components/SocialUI";
 import { sfx, useGameMusic } from "@/lib/sfx";
 import { useBeginTry } from "@/lib/beginTry";
+export { oneTo25Time, pitchShow } from "@/lib/arcadeScore";
 
 type RoundProps = { onFinish: (score: number) => void; onClose: () => void };
 const LIME = "#B8F25C";
@@ -745,8 +746,6 @@ export function ArrowSwipe({ onFinish, onClose }: RoundProps) {
 // a second. Score = 1000 − tenths of a second taken.
 // =====================================================================
 
-export const oneTo25Time = (score: number) => `${((1000 - score) / 10).toFixed(1)}s`;
-
 export function OneTo25({ onFinish, onClose }: RoundProps) {
   useGameMusic();
   const [phase, setPhase] = useState<"intro" | "count" | "play" | "over">("intro");
@@ -1340,8 +1339,6 @@ const posOf = (f: number) => Math.log(f / LOW) / Math.log(HIGH / LOW);
 const centsOff = (a: number, b: number) => 1200 * Math.log2(a / b);
 /** 1000 when spot on, about 780 a quarter-tone off, 600 a semitone off. */
 export const pitchScore = (cents: number) => Math.round(1000 * Math.exp(-Math.abs(cents) / 200));
-/** How a Perfect Pitch score reads: "94.2% match". */
-export const pitchShow = (score: number) => `${(score / 10).toFixed(1)}% match`;
 
 /** One soft, steady tone you can move while it plays. */
 function useTone() {

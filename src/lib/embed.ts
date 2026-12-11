@@ -4,8 +4,7 @@
  * phone app is in charge: it keeps the sign-in fresh, shows its own tab bar and
  * notifications, and opens chats and Scenes natively.
  *
- * The phone app sets window.__25embed before the page loads. `?embed=1` works
- * too (for trying it in a browser).
+ * The phone app sets window.__25embed before the page loads.
  */
 type Bridge = { postMessage: (s: string) => void };
 
@@ -18,9 +17,14 @@ declare global {
 
 export const embedded: boolean = (() => {
   if (typeof window === "undefined") return false;
+  // Only inside the phone app (it provides the ReactNativeWebView bridge), so
+  // a shared link can't switch a browser into this mode. `?embed=1` is for
+  // trying it in a browser during development only.
+  const tryingIt =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).get("embed") === "1";
+  if (!window.ReactNativeWebView && !tryingIt) return false;
   try {
-    if (window.__25embed) return true;
-    if (new URLSearchParams(window.location.search).get("embed") === "1") {
+    if (window.__25embed || tryingIt) {
       sessionStorage.setItem("25.embed", "1");
       return true;
     }

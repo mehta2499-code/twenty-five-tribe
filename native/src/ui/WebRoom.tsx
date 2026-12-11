@@ -21,6 +21,9 @@ import { C } from "./theme";
 const WV = WebView as unknown as React.ComponentType<WebViewProps & { ref?: React.Ref<WebView> }>;
 
 export const WEB = "https://the25.world";
+
+/** Exactly our site (not a look-alike such as the25.world.example.com). */
+const ours = (url?: string) => !!url && (url === WEB || url.startsWith(`${WEB}/`) || url.startsWith(`${WEB}?`));
 const KEY = `sb-${new URL(SUPABASE_URL).hostname.split(".")[0]}-auth-token`;
 
 type Msg = { type: "open"; url: string } | { type: "close" } | { type: "ready"; path: string };
@@ -82,14 +85,16 @@ export function WebRoom({
     () =>
       session === null
         ? ""
-        : `window.__25embed=true;
+        : // Only ever on our own site: the sign-in never reaches another page.
+          `if(location.origin===${JSON.stringify(WEB)}){window.__25embed=true;
 try{sessionStorage.setItem("25.embed","1");${session ? `localStorage.setItem(${JSON.stringify(KEY)},${JSON.stringify(session)});` : ""}}catch(e){}
-try{document.documentElement.style.setProperty("--embed-bottom","${bottom}px");}catch(e){}
+try{document.documentElement.style.setProperty("--embed-bottom","${bottom}px");}catch(e){}}
 true;`,
     [session, bottom],
   );
 
   const onMessage = (e: WebViewMessageEvent) => {
+    if (!ours(e.nativeEvent.url)) return;
     let m: Msg;
     try {
       m = JSON.parse(e.nativeEvent.data) as Msg;
@@ -154,9 +159,11 @@ true;`,
         onHttpError={(e) => e.nativeEvent.statusCode >= 500 && setFailed(true)}
         // Anything outside 25 (Spotify, a shared link) opens in the browser.
         onShouldStartLoadWithRequest={(r) => {
-          if (r.url.startsWith(WEB) || r.url.startsWith("about:") || r.url.startsWith("blob:") || r.url.startsWith("data:")) return true;
-          if (r.isTopFrame === false) return true;
-          void Linking.openURL(r.url);
+          if (ours(r.url) || r.url === "about:blank") return true;
+          // Embedded players (Spotify) load inside the page.
+          if (r.isTopFrame === false) return /^(https:|about:|blob:|data:)/.test(r.url);
+          // Only real web links leave the app, never other apps' schemes.
+          if (/^https?:\/\//.test(r.url)) void Linking.openURL(r.url);
           return false;
         }}
       />

@@ -1,4 +1,5 @@
-import { WEEKS, thisWeekIds } from "@/lib/triviaWeeks";
+import { thisWeekIds } from "@/lib/triviaWeeks";
+import { WEEK_TOPICS } from "@/lib/trivia/topics";
 export type Friend = {
   id: string;
   name: string;
@@ -356,13 +357,13 @@ export const TRIVIA_PACKS: TriviaPack[] = [
     gradient: "linear-gradient(135deg,#9a3412,#FFD9A8)",
   },
   // Weekly topics (5 a week, see triviaWeeks.ts).
-  ...WEEKS.flat().map(
+  ...WEEK_TOPICS.flat().map(
     (p, i): TriviaPack => ({
       id: p.id,
       emoji: p.emoji,
       name: p.name,
       tagline: p.tagline,
-      questions: p.qs.length,
+      questions: p.count,
       difficulty: p.difficulty,
       price: "Free",
       gradient: PACK_GRADIENTS[i % PACK_GRADIENTS.length],

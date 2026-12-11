@@ -55,6 +55,13 @@ const deadReport = (fn: string, args: object) =>
     body: JSON.stringify(args),
   }).catch(() => undefined);
 
+/** Compare in constant time, so the secret can't be guessed from response timing. */
+async function sameSecret(given: string, secret: string) {
+  const { createHash, timingSafeEqual } = await import("node:crypto");
+  const h = (x: string) => createHash("sha256").update(x).digest();
+  return timingSafeEqual(h(given), h(secret));
+}
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 
@@ -66,7 +73,7 @@ export const Route = createFileRoute("/api/push")({
       POST: async ({ request }) => {
         const secret = process.env.PUSH_SECRET;
         if (!secret) return json({ error: "push not configured" }, 503);
-        if (request.headers.get("x-push-secret") !== secret)
+        if (!(await sameSecret(request.headers.get("x-push-secret") ?? "", secret)))
           return json({ error: "forbidden" }, 403);
 
         const msg = (await request.json()) as {

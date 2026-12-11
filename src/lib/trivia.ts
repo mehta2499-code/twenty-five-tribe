@@ -4,7 +4,8 @@
  * games look the same. Challenges share a seed so both friends get the same round.
  */
 import type { Raw } from "@/lib/trivia/types";
-import { WEEKS } from "@/lib/triviaWeeks";
+import { WEEKS } from "@/lib/trivia/weeks";
+import { PACK_SIZES } from "@/lib/trivia/topics";
 
 export type TriviaQ = { q: string; options: string[]; answer: number };
 
@@ -729,7 +730,16 @@ const BANK: Record<string, Raw[]> = {
 };
 
 export const ROUND = 10;
+
+// The light topic list (trivia/topics.ts) is generated from these questions.
+if (import.meta.env.DEV)
+  for (const [id, qs] of Object.entries(BANK))
+    if (PACK_SIZES[id] !== qs.length)
+      console.warn(`trivia/topics.ts is out of date (${id}). Run: bun run trivia:topics`);
 export const bankSize = (pack: string) => (BANK[pack] ?? []).length;
+/** Every pack's question count (for scripts/trivia-topics.ts). */
+export const bankSizes = () =>
+  Object.fromEntries(Object.entries(BANK).map(([id, qs]) => [id, qs.length]));
 
 function rng(seed: number) {
   let a = seed >>> 0;
