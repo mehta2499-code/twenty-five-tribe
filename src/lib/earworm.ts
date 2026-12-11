@@ -202,6 +202,22 @@ function recentIds(cat: EarCat): string[] {
     return [];
   }
 }
+const titleKey = (title: string) => `t:${norm(title)}`;
+/**
+ * A pool in the order to pick from: songs you haven't had lately first
+ * (shuffled), then, only if those run out, the ones you had longest ago.
+ * (Before, a short fresh list meant picking from everything at random, so
+ * last game's songs could come straight back.)
+ */
+function freshFirst(pool: EarSong[], recent: string[]): EarSong[] {
+  const when = new Map<string, number>();
+  recent.forEach((k, i) => when.has(k) || when.set(k, i));
+  const age = (s: EarSong) =>
+    Math.min(when.get(s.id) ?? Infinity, when.get(titleKey(s.title)) ?? Infinity);
+  const fresh = pool.filter((s) => age(s) === Infinity);
+  const stale = pool.filter((s) => age(s) !== Infinity).sort((a, b) => age(b) - age(a));
+  return [...shuffle(fresh), ...stale];
+}
 /**
  * Remember a game's songs (also for games a friend picked): on this phone, and
  * on your account so other phones and your friends' games skip them too.
@@ -243,9 +259,11 @@ async function heardBy(players: string[]): Promise<Set<string>> {
 function remember(cat: EarCat, songs: EarSong[]) {
   try {
     const mine = JSON.parse(localStorage.getItem(recentKey(cat)) ?? "[]");
-    const ids = songs.map((s) => s.id);
+    // By id and by title: the same song can come back under another Deezer id
+    // (another release of it) or as a backup-list entry.
+    const ids = songs.flatMap((s) => [s.id, titleKey(s.title)]);
     const rest = (Array.isArray(mine) ? mine : []).filter((id: string) => !ids.includes(id));
-    localStorage.setItem(recentKey(cat), JSON.stringify([...ids, ...rest].slice(0, 400)));
+    localStorage.setItem(recentKey(cat), JSON.stringify([...ids, ...rest].slice(0, 1200)));
   } catch {
     // ignore
   }
@@ -315,9 +333,7 @@ function savedPicks(cat: EarCat): EarSong[] {
 function pickOnPhone(cat: EarCat, n: number, heard: Set<string> = new Set()): EarSong[] | null {
   const picks = savedPicks(cat);
   if (picks.length < n * 6) return null;
-  const recent = new Set([...recentIds(cat), ...heard]);
-  const fresh = picks.filter((s) => !recent.has(s.id));
-  const from = shuffle(fresh.length >= n * 3 ? fresh : picks);
+  const from = freshFirst(picks, [...recentIds(cat), ...heard]);
   const titles = new Set<string>();
   const artists = new Set<string>();
   const out: EarSong[] = [];
@@ -347,14 +363,15 @@ async function fetchGameSongs(
     try {
       const skip = recent
         .filter((id) => /^\d+$/.test(id))
-        .slice(0, 300)
+        .slice(0, 400)
         .join(",");
       const r = await fetch(`/api/song?game=${cat}&n=${n}&skip=${skip}`, {
         headers: await authHeader(),
         signal: within(4000),
       });
       if (r.ok) {
-        const songs = asSongs(await r.json());
+        const had = new Set(recent);
+        const songs = asSongs(await r.json()).filter((s) => !had.has(titleKey(s.title)));
         if (songs.length >= n) {
           remember(cat, songs);
           return songs;
@@ -370,8 +387,7 @@ async function fetchGameSongs(
   void loadNames(cat).catch(() => []);
   const big = savedPicks(cat);
   for (const pool of [big, backupFor(cat)]) {
-    const fresh = pool.filter((s) => !recent.includes(s.id));
-    const from = shuffle(fresh.length >= n * 3 ? fresh : pool);
+    const from = freshFirst(pool, recent);
     const seen = new Set<string>();
     const out: EarSong[] = [];
     for (const s of from) {
@@ -684,8 +700,11 @@ export async function ensurePlayable(
   const out = [...songs];
   const used = new Set([...skip, ...songs.map((s) => s.id)]);
   const titles = new Set(songs.map((s) => norm(s.title)));
-  const spare = shuffle([...savedPicks(cat), ...backupFor(cat)]).filter(
-    (s) => !used.has(s.id) && !titles.has(norm(s.title)),
+  const spare = freshFirst(
+    [...savedPicks(cat), ...backupFor(cat)].filter(
+      (s) => !used.has(s.id) && !titles.has(norm(s.title)),
+    ),
+    recentIds(cat),
   );
   for (let i = 0; i < out.length; i++) {
     if (ok[i]) continue;

@@ -262,9 +262,21 @@ export async function gameSongs(cat: string, n: number, skip: Set<string>): Prom
   }
   // Every song equally likely (not every artist), never one you had recently,
   // no artist or title twice in a game.
-  const fresh = pool.filter((s) => !skip.has(s.id));
-  if (fresh.length >= n * 3) pool = fresh;
-  pool.sort(() => Math.random() - 0.5);
+  // `skip` comes newest first: if the fresh ones run out, take the ones heard
+  // longest ago, never a random pick from everything (that brought back last
+  // game's songs).
+  // A duet is in both singers' lists under different ids: go by title too.
+  const order = new Map([...skip].map((id, i) => [id, i]));
+  const heardAt = new Map<string, number>();
+  for (const s of pool) {
+    const i = order.get(s.id);
+    const k = norm(s.title);
+    if (i !== undefined && !(heardAt.get(k)! <= i)) heardAt.set(k, i);
+  }
+  const age = (s: PoolSong) => heardAt.get(norm(s.title));
+  const fresh = pool.filter((s) => age(s) === undefined).sort(() => Math.random() - 0.5);
+  const stale = pool.filter((s) => age(s) !== undefined).sort((a, b) => age(b)! - age(a)!);
+  pool = [...fresh, ...stale];
   const out: PoolSong[] = [];
   const artists = new Set<number>();
   const titles = new Set<string>();
@@ -288,7 +300,7 @@ const namesRun = new Map<string, Promise<PoolSong[]>>();
 async function buildNames(cat: string): Promise<PoolSong[]> {
   const ids = ARTISTS[cat] ?? [];
   const out: (PoolSong & { rank: number; g?: 1 })[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   // Gently: 5 artists every 1.5 s, leaving room under Deezer's limit for games.
   for (let i = 0; i < ids.length; i += 5) {
     const lists = await Promise.all(ids.slice(i, i + 5).map((id) => artistTop(id).catch(() => [])));
@@ -298,9 +310,15 @@ async function buildNames(cat: string): Promise<PoolSong[]> {
       const pickable = new Set(gamePicks(cat, songs).map((s) => s.id));
       for (const s of songs) {
         const k = norm(s.title);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        out.push(pickable.has(s.id) ? { ...s, g: 1 } : s);
+        const at = seen.get(k);
+        if (at === undefined) {
+          seen.set(k, out.length);
+          out.push(pickable.has(s.id) ? { ...s, g: 1 } : s);
+        } else if (pickable.has(s.id) && !out[at].g) {
+          // Seen first as someone else's feature: this artist's own hit is the
+          // game pick. (Keeping the first copy lost ~30% of the picks.)
+          out[at] = { ...s, g: 1 };
+        }
       }
     }
     if (i + 5 < ids.length) await new Promise((r) => setTimeout(r, 1500));
@@ -413,7 +431,7 @@ export const Route = createFileRoute("/api/song")({
           if (!ARTISTS[game]) return json({ error: "Unknown category." }, 400, "no-store");
           const n = Math.min(10, Math.max(1, Number(u.searchParams.get("n")) || 5));
           const skip = new Set(
-            (u.searchParams.get("skip") ?? "").split(",").filter(Boolean).slice(0, 300),
+            (u.searchParams.get("skip") ?? "").split(",").filter(Boolean).slice(0, 400),
           );
           const songs = await gameSongs(game, n, skip);
           return json(songs, 200, "no-store");
