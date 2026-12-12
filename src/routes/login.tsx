@@ -325,7 +325,7 @@ function Login() {
                     className={field}
                     required
                   />
-                  <span className="text-xs text-white/70">25 is for people 18 and older.</span>
+                  <span className="text-xs text-white/70">25 is for people 13 and older.</span>
                 </label>
                 <label className="flex items-start gap-3 text-left text-sm text-white/85 leading-snug">
                   <input
@@ -335,7 +335,7 @@ function Login() {
                     className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--lime)]"
                   />
                   <span>
-                    I'm 18 or older and I agree to the{" "}
+                    I'm 13 or older and I agree to the{" "}
                     <a
                       href="/privacy-notice"
                       target="_blank"

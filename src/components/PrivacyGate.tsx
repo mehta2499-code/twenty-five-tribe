@@ -1,6 +1,6 @@
 /**
  * Before using 25: agree to the privacy notice (once, and again when it
- * changes), with your date of birth if 25 doesn't know it. Anyone under 18
+ * changes), with your date of birth if 25 doesn't know it. Anyone under 13
  * can't carry on (they can delete their account or sign out).
  */
 import { useEffect, useState } from "react";

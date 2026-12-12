@@ -1,6 +1,6 @@
 /**
  * Privacy pieces for the phone app (India's DPDP Rules): a date-of-birth
- * picker for sign-up (18+ only), the "agree to the privacy notice" tick, the
+ * picker for sign-up (13+ only), the "agree to the privacy notice" tick, the
  * gate that asks existing people to agree (and stops under-18s), and the
  * "Your data" section: download, nominee, contact, notice.
  */
@@ -41,7 +41,7 @@ const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const openNotice = () => void Linking.openURL(NOTICE_URL);
 
-/** Date of birth: a button that opens the picker (inline spinner on iPhone). Latest date allowed is 18 years ago. */
+/** Date of birth: a button that opens the picker (inline spinner on iPhone). Latest date allowed is 13 years ago. */
 export function BirthdayField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false);
   const latest = new Date(`${latestAdultBirthday()}T12:00:00`);
@@ -76,7 +76,7 @@ export function BirthdayField({ value, onChange }: { value: string; onChange: (v
   );
 }
 
-/** "I'm 18 or older and I agree to the privacy notice." */
+/** "I'm 13 or older and I agree to the privacy notice." */
 export function AgreeRow({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>

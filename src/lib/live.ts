@@ -191,7 +191,7 @@ function friendly(e: unknown) {
   if (isNetworkError(e))
     return "Connection dropped for a second. Check your internet and try again.";
   if (/seats taken/i.test(msg)) return msg;
-  if (/18 or older/i.test(msg)) return "25 is for people 18 and older.";
+  if (/13 or older|18 or older/i.test(msg)) return "25 is for people 13 and older.";
   if (/duplicate key.*username|profiles_username_key|username.*unique/i.test(msg))
     return "That username is taken. Try another.";
   if (/password/i.test(msg) && !/invalid login/i.test(msg)) return passwordProblem(msg);
@@ -1032,8 +1032,8 @@ export const account = {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/login`,
-        // The sign-up form shows the privacy notice and the 18+ rule; this
-        // records that they agreed (the server refuses a birthday under 18).
+        // The sign-up form shows the privacy notice and the 13+ rule; this
+        // records that they agreed (the server refuses a birthday under 13).
         data: { birthday, privacy_version: PRIVACY_VERSION, agreed_at: new Date().toISOString() },
       },
     });

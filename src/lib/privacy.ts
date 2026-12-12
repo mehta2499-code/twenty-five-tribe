@@ -1,16 +1,18 @@
 /**
- * Privacy under India's DPDP Rules 2025: 25 is 18+ only, everyone agrees to
+ * Privacy under India's DPDP Rules 2025: 25 is 13+, everyone agrees to
  * the privacy notice (and again when it changes), can download their data,
  * and can name a nominee. Shared by the website and the phone app.
  */
 import { supabase } from "@/integrations/supabase/client";
 
 /** Bump when the notice changes in a way people should agree to again. */
-export const PRIVACY_VERSION = "2026-12-11";
+export const PRIVACY_VERSION = "2026-12-12";
 /** Where privacy questions and grievances go (shown in the app and the notice). */
 export const PRIVACY_EMAIL = "privacy@the25.world";
 export const NOTICE_URL = "https://the25.world/privacy-notice";
-export const MIN_AGE = 18;
+export const MIN_AGE = 13;
+/** Under this, the DPDP Act counts you as a child (no usage analytics is kept). */
+export const ADULT_AGE = 18;
 
 /** Whole years old on `today`, from a YYYY-MM-DD birthday (null if it isn't one). */
 export function ageOn(birthday: string, today = new Date()): number | null {
@@ -43,18 +45,26 @@ export type PrivacyStatus = {
   agreed: boolean;
   /** 25 knows a birthday for this account. */
   birthdayKnown: boolean;
-  /** null when no birthday is known yet. */
+  /** Old enough to use 25 (13+); null when no birthday is known yet. */
   adult: boolean | null;
+  /** Under 18; null when no birthday is known yet. */
+  minor: boolean | null;
 };
 
 export async function myPrivacyStatus(): Promise<PrivacyStatus> {
   const { data, error } = await supabase.rpc("my_privacy_status" as never);
   if (error) throw new Error(error.message);
-  const s = data as { versions?: string[]; birthday_known?: boolean; adult?: boolean | null };
+  const s = data as {
+    versions?: string[];
+    birthday_known?: boolean;
+    adult?: boolean | null;
+    minor?: boolean | null;
+  };
   return {
     agreed: (s.versions ?? []).includes(PRIVACY_VERSION),
     birthdayKnown: !!s.birthday_known,
     adult: s.adult ?? null,
+    minor: s.minor ?? null,
   };
 }
 
@@ -135,7 +145,7 @@ export const DATA_WE_USE: { what: string; why: string }[] = [
   { what: "Name, username and photo", why: "So your friends can find and recognise you." },
   {
     what: "Date of birth",
-    why: "To check you're 18 or older, and for birthday cards and the vibe check.",
+    why: "To check you're 13 or older, and for birthday cards and the vibe check.",
   },
   { what: "Vibe-check answers", why: "For the quiz friends take to get a seat at your table." },
   { what: "Your friends and seats", why: "To make your 25." },
@@ -150,7 +160,7 @@ export const DATA_WE_USE: { what: string; why: string }[] = [
   { what: "Device notification token", why: "To send the notifications you allow." },
   {
     what: "How you use the app (screens and features, never message content)",
-    why: "To fix bugs and make 25 better.",
+    why: "To fix bugs and make 25 better. Not kept for anyone under 18.",
   },
   { what: "Reports and blocks", why: "To keep people safe." },
   {

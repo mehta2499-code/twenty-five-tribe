@@ -5,7 +5,7 @@
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SeatMark } from "@/components/Logo";
-import { DATA_WE_USE, MIN_AGE, PRIVACY_EMAIL, PRIVACY_VERSION } from "@/lib/privacy";
+import { ADULT_AGE, DATA_WE_USE, MIN_AGE, PRIVACY_EMAIL, PRIVACY_VERSION } from "@/lib/privacy";
 
 export const Route = createFileRoute("/privacy-notice")({
   head: () => ({
@@ -69,11 +69,16 @@ function Notice() {
           India's Digital Personal Data Protection Act, 2023 and the DPDP Rules, 2025.
         </P>
 
-        <H>18 and older only</H>
+        <H>{MIN_AGE} and older only</H>
         <P>
           25 is for people {MIN_AGE} and older. We ask for your date of birth when you sign up and
           don't let anyone younger in. If we learn that an account belongs to someone under{" "}
           {MIN_AGE}, we close it and delete its data.
+        </P>
+        <P>
+          If you're under {ADULT_AGE}, the law treats you as a child. We don't record how you use
+          the app (no usage analytics), we don't show you ads, and we don't track you across other
+          apps or websites.
         </P>
 
         <H>What we use, and why</H>
