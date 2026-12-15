@@ -86,7 +86,7 @@ export function routeFor(url?: string): Href | null {
   if (card) return { pathname: "/card/[id]", params: { id: card } };
   for (const p of ["people", "polls", "activity", "recap", "privacy"] as const)
     if (path.startsWith(`/app/${p}`)) return `/${p}`;
-  if (path.startsWith("/app/play") || path.startsWith("/app/arcade"))
+  if (path.startsWith("/app/play") || path.startsWith("/app/arcade") || path.startsWith("/app/today"))
     return { pathname: "/room", params: { path: url } };
   if (path.startsWith("/app/games")) return "/games";
   if (path.startsWith("/app/profile")) return "/profile";
