@@ -1,13 +1,13 @@
-import { CabinSketch_700Bold } from "@expo-google-fonts/cabin-sketch";
-import {
-  Inter_400Regular,
-  Inter_500Medium,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  Inter_800ExtraBold,
-  Inter_900Black,
-  useFonts,
-} from "@expo-google-fonts/inter";
+import { CabinSketch_700Bold } from "@expo-google-fonts/cabin-sketch/700Bold";
+// One file per weight, so only the weights we use go into the app.
+import { HankenGrotesk_400Regular } from "@expo-google-fonts/hanken-grotesk/400Regular";
+import { HankenGrotesk_500Medium } from "@expo-google-fonts/hanken-grotesk/500Medium";
+import { HankenGrotesk_600SemiBold } from "@expo-google-fonts/hanken-grotesk/600SemiBold";
+import { HankenGrotesk_700Bold } from "@expo-google-fonts/hanken-grotesk/700Bold";
+import { Inter_900Black } from "@expo-google-fonts/inter/900Black";
+import { Syne_700Bold } from "@expo-google-fonts/syne/700Bold";
+import { Syne_800ExtraBold } from "@expo-google-fonts/syne/800ExtraBold";
+import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -30,11 +30,12 @@ export const unstable_settings = { anchor: "index" };
 
 export default function Root() {
   const [fonts] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-    Inter_800ExtraBold,
+    HankenGrotesk_400Regular,
+    HankenGrotesk_500Medium,
+    HankenGrotesk_600SemiBold,
+    HankenGrotesk_700Bold,
+    Syne_700Bold,
+    Syne_800ExtraBold,
     Inter_900Black,
     CabinSketch_700Bold,
   });

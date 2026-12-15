@@ -38,13 +38,12 @@
   --color-tag-milestone: var(--tag-milestone);
   --color-tag-mood: var(--tag-mood);
   --color-tag-thought: var(--tag-thought);
-  /* SF Pro on iPhone/Mac (built in), Inter elsewhere. */
+  /* Hanken Grotesk for reading; Syne for headings, names, numbers and buttons. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui,
-    "Segoe UI", Roboto, sans-serif;
+    "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI",
+    Roboto, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto,
-    sans-serif;
+    "Syne", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-chalk: "Cabin Sketch", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Gochi Hand", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -2554,4 +2553,34 @@ a,
   .champ-bowed {
     animation: none;
   }
+}
+
+/* ============================================================
+   Syne: the 25 voice. Headings, names, ranks and buttons use it; body text
+   stays in Hanken Grotesk. Syne is wide, so it runs at 700 with tight
+   spacing, tighter still on big titles, to keep text from being cut off.
+   ============================================================ */
+.font-extrabold,
+.font-black,
+h1,
+h2,
+h3,
+.display,
+.title,
+.heading {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+}
+h1,
+.display,
+.title {
+  letter-spacing: -0.035em;
+}
+/* Page titles ("Games", "Chats", "Weekly Polls") get Syne's heaviest cut. */
+.chalk-title {
+  font-weight: 800 !important;
+  font-size: min(32px, 8.2vw) !important;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
 }

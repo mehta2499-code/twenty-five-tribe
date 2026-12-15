@@ -39,7 +39,14 @@ export function T({ size = 15, weight = "medium", color = C.ink, center, style, 
           fontSize: size,
           color,
           textAlign: center ? "center" : undefined,
-          letterSpacing: size >= 26 ? -0.03 * size : size >= 18 ? -0.01 * size : 0,
+          letterSpacing:
+            weight === "extrabold" || weight === "black"
+              ? -0.025 * size
+              : size >= 26
+                ? -0.03 * size
+                : size >= 18
+                  ? -0.01 * size
+                  : 0,
         },
         style,
       ]}
@@ -267,7 +274,7 @@ export function SeatMark({ filled = 25, size = 48 }: { filled?: number; size?: n
           />
         );
       })}
-      <SvgText x={32} y={39.5} textAnchor="middle" fontFamily={F.black} fontWeight="900" fontSize={20} fill={C.ink} letterSpacing={-1}>
+      <SvgText x={32} y={39.5} textAnchor="middle" fontFamily={F.logo} fontWeight="900" fontSize={20} fill={C.ink} letterSpacing={-1}>
         25
       </SvgText>
     </Svg>

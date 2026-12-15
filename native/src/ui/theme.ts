@@ -35,14 +35,21 @@ export function color(c: string | undefined, fallback = C.fill2) {
   return m ? (VARS[m[1]] ?? fallback) : c;
 }
 
+/**
+ * Hanken Grotesk for reading; Syne (the 25 voice) for headings, names,
+ * numbers and buttons. Syne is wide, so it runs at 700, and 800 only for
+ * the heaviest text.
+ */
 export const F = {
-  regular: "Inter_400Regular",
-  medium: "Inter_500Medium",
-  semibold: "Inter_600SemiBold",
-  bold: "Inter_700Bold",
-  extrabold: "Inter_800ExtraBold",
-  black: "Inter_900Black",
+  regular: "HankenGrotesk_400Regular",
+  medium: "HankenGrotesk_500Medium",
+  semibold: "HankenGrotesk_600SemiBold",
+  bold: "HankenGrotesk_700Bold",
+  extrabold: "Syne_700Bold",
+  black: "Syne_800ExtraBold",
   chalk: "CabinSketch_700Bold",
+  /** The "25" in the logo keeps its original shape. */
+  logo: "Inter_900Black",
 };
 
 export const R = { sm: 12, md: 16, lg: 20, xl: 24 };
