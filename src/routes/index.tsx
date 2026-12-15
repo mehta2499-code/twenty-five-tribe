@@ -372,7 +372,7 @@ function Landing() {
               {
                 icon: "◆",
                 tag: "Games",
-                line: "Three daily games, a season leaderboard, and game nights with your 25.",
+                line: "Four daily games, a season leaderboard, and game nights with your 25.",
               },
             ].map((f, i) => (
               <Reveal key={f.tag} delay={i * 90}>

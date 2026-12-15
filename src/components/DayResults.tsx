@@ -2,8 +2,8 @@
  * Scores → Daily: one day at a time (flip back through the last 2 weeks).
  * A big card per daily game, like a game show: the game's art, a mini podium,
  * "Best player" (only when there's one winner), then the top 3 and your own
- * spot in bright ranked pills. Three daily games: the mini game, Word Up and
- * Name That Tune.
+ * spot in bright ranked pills. Four daily games: the mini game, Word Up,
+ * Name That Tune and Deep Cut.
  */
 import { Fragment, useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Crown, Play, RotateCw } from "lucide-react";
@@ -19,6 +19,7 @@ import { tuneOf } from "@/lib/earworm";
 import {
   TRIES,
   tuneRanking,
+  cutRanking,
   addDays,
   dayRanking,
   gameFor,
@@ -27,6 +28,7 @@ import {
   today,
   untilMidnight,
   useDaily,
+  type DailyKind,
   type WordResult,
 } from "@/lib/daily";
 
@@ -320,8 +322,7 @@ function RankPill({ r, unit }: { r: Row; unit: string }) {
   );
 }
 
-// ---------- Games home: Today (three compact rows) + each game's board ----------
-type DailyKind = "daily" | "word" | "tune";
+// ---------- Games home: Today (four compact rows) + each game's board ----------
 const TUNE_CATS: Record<string, string> = {
   bollywood: "Bollywood",
   punjabi: "Punjabi",
@@ -367,6 +368,12 @@ function dayBoards(d: ReturnType<typeof useDaily>, day: string) {
     points: r.points,
   }));
   const tuneCat = TUNE_CATS[tuneOf(day).cat];
+  const cut: Row[] = cutRanking(d, day).map((r) => ({
+    id: r.id,
+    rank: r.rank,
+    score: r.score == null ? "✗" : `${r.score}`,
+    points: r.points,
+  }));
 
   return {
     daily: {
@@ -398,21 +405,32 @@ function dayBoards(d: ReturnType<typeof useDaily>, day: string) {
       tries: d.tunes[day]?.me ? 1 : 0,
       extra: tuneCat,
     },
+    cut: {
+      art: "deepcut" as const,
+      name: "Deep Cut",
+      bg: "linear-gradient(140deg, #7C5CE0, #1E1A3A 130%)",
+      rows: cut,
+      unit: "pts",
+      tries: d.cuts[day]?.me ? 1 : 0,
+      extra: "5 prompts",
+    },
   };
 }
 
 /**
- * Today: the three daily games as compact rows. Tap a row to play (or, once
+ * Today: the four daily games as compact rows. Tap a row to play (or, once
  * you've played, to see its board); your rank on the right opens the board too.
  */
 export function TodaySection({
   onPlayDaily,
   onPlayWord,
   onPlayTune,
+  onPlayCut,
 }: {
   onPlayDaily?: () => void;
   onPlayWord?: () => void;
   onPlayTune?: () => void;
+  onPlayCut?: () => void;
 }) {
   const d = useDaily();
   const day = today();
@@ -427,6 +445,7 @@ export function TodaySection({
     { kind: "daily", max: TRIES, onPlay: onPlayDaily },
     { kind: "word", max: 1, onPlay: onPlayWord },
     { kind: "tune", max: 1, onPlay: onPlayTune },
+    { kind: "cut", max: 1, onPlay: onPlayCut },
   ];
   return (
     <section className="px-5 mt-6" aria-label="Today's games">

@@ -1,7 +1,7 @@
 /**
  * The season on the Games page: a summary card (top 3, your place, the gap)
- * and the full board. Points come from the three daily games only; live games
- * with your 25 don't count.
+ * and the full board. Points come from the daily games only (from Season 2, the
+ * arcade game and Deep Cut); live games with your 25 don't count.
  */
 import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
@@ -17,6 +17,7 @@ import {
   seasonOf,
   today,
   tuneRanking,
+  cutRanking,
   useDaily,
 } from "@/lib/daily";
 import { Avatar } from "@/components/Avatar";
@@ -120,7 +121,7 @@ function SeasonBanner({
       <p className="meta mt-2.5" style={{ fontSize: 13 }}>
         {season.left === 0
           ? "Last day. Whoever's on top at midnight takes the title."
-          : `${season.left} day${season.left === 1 ? "" : "s"} left. Top of your 25 wins the Season ${season.n} title.${season.n >= 2 ? " Only the arcade game counts. Word Up and Name That Tune earn gems." : ""}`}
+          : `${season.left} day${season.left === 1 ? "" : "s"} left. Top of your 25 wins the Season ${season.n} title.${season.n >= 2 ? " The arcade game and Deep Cut count. Word Up and Name That Tune earn gems." : ""}`}
       </p>
       {champs.length > 0 && (
         <div className="mt-3 flex items-center gap-2.5">
@@ -149,7 +150,7 @@ function SeasonBanner({
   );
 }
 
-/** This season's standings among you and your 25 (arcade game; all three in Season 1). */
+/** This season's standings among you and your 25 (arcade game and Deep Cut; all games in Season 1). */
 function useSeasonRows() {
   const d = useDaily();
   const day = today();
@@ -158,8 +159,9 @@ function useSeasonRows() {
   const add = (id: string, n: number) => (totals[id] = (totals[id] ?? 0) + n);
   for (let k = season.start; k <= day; k = addDays(k, 1)) {
     for (const r of dayRanking(d, k)) add(r.id, r.points);
-    // Season 1 counted all three daily games; from Season 2 only the arcade
-    // game does. Word Up and Name That Tune still earn gems.
+    for (const r of cutRanking(d, k)) add(r.id, r.points);
+    // Season 1 counted every daily game; from Season 2 only the arcade game
+    // and Deep Cut do. Word Up and Name That Tune still earn gems.
     if (season.n < 2) {
       for (const [id, w] of Object.entries(wordDay(d.words[k], d.points?.[k]?.word)))
         add(id, w.points);
@@ -297,7 +299,7 @@ export function SeasonCard() {
               </p>
             )}
             <p className="text-center meta mt-4 pb-4">
-              Points from all three daily games. Only your mutual 25 see your scores.
+              Points from today's game and Deep Cut. Only your mutual 25 see your scores.
             </p>
           </Sheet>
         </div>

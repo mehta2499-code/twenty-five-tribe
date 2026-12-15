@@ -38,6 +38,7 @@ import { Route as ApiSongRouteImport } from './routes/api.song'
 import { Route as ApiPushRouteImport } from './routes/api.push'
 import { Route as ApiNowRouteImport } from './routes/api.now'
 import { Route as ApiGifRouteImport } from './routes/api.gif'
+import { Route as AppTodayKindRouteImport } from './routes/app.today.$kind'
 import { Route as AppSeatIdRouteImport } from './routes/app.seat.$id'
 import { Route as AppScenesNewRouteImport } from './routes/app.scenes.new'
 import { Route as AppPlayIdRouteImport } from './routes/app.play.$id'
@@ -190,6 +191,11 @@ const ApiGifRoute = ApiGifRouteImport.update({
   path: '/api/gif',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppTodayKindRoute = AppTodayKindRouteImport.update({
+  id: '/today/$kind',
+  path: '/today/$kind',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSeatIdRoute = AppSeatIdRouteImport.update({
   id: '/seat/$id',
   path: '/seat/$id',
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/app/play/$id': typeof AppPlayIdRoute
   '/app/scenes/new': typeof AppScenesNewRoute
   '/app/seat/$id': typeof AppSeatIdRoute
+  '/app/today/$kind': typeof AppTodayKindRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -293,6 +300,7 @@ export interface FileRoutesByTo {
   '/app/play/$id': typeof AppPlayIdRoute
   '/app/scenes/new': typeof AppScenesNewRoute
   '/app/seat/$id': typeof AppSeatIdRoute
+  '/app/today/$kind': typeof AppTodayKindRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -331,6 +339,7 @@ export interface FileRoutesById {
   '/app/play/$id': typeof AppPlayIdRoute
   '/app/scenes/new': typeof AppScenesNewRoute
   '/app/seat/$id': typeof AppSeatIdRoute
+  '/app/today/$kind': typeof AppTodayKindRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -370,6 +379,7 @@ export interface FileRouteTypes {
     | '/app/play/$id'
     | '/app/scenes/new'
     | '/app/seat/$id'
+    | '/app/today/$kind'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
     | '/app/play/$id'
     | '/app/scenes/new'
     | '/app/seat/$id'
+    | '/app/today/$kind'
   id:
     | '__root__'
     | '/'
@@ -443,6 +454,7 @@ export interface FileRouteTypes {
     | '/app/play/$id'
     | '/app/scenes/new'
     | '/app/seat/$id'
+    | '/app/today/$kind'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -669,6 +681,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGifRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/today/$kind': {
+      id: '/app/today/$kind'
+      path: '/today/$kind'
+      fullPath: '/app/today/$kind'
+      preLoaderRoute: typeof AppTodayKindRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/seat/$id': {
       id: '/app/seat/$id'
       path: '/seat/$id'
@@ -734,6 +753,7 @@ interface AppRouteChildren {
   AppPlayIdRoute: typeof AppPlayIdRoute
   AppScenesNewRoute: typeof AppScenesNewRoute
   AppSeatIdRoute: typeof AppSeatIdRoute
+  AppTodayKindRoute: typeof AppTodayKindRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -756,6 +776,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlayIdRoute: AppPlayIdRoute,
   AppScenesNewRoute: AppScenesNewRoute,
   AppSeatIdRoute: AppSeatIdRoute,
+  AppTodayKindRoute: AppTodayKindRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

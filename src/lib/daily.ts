@@ -8,6 +8,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { track } from "@/lib/track";
 import { supabase } from "@/integrations/supabase/client";
 import { _get, dayKey, mutualFriends, useSocial, weekKey } from "@/lib/social";
+import { answersFor, cutScore, promptsFor, TIER_POINTS } from "@/lib/deepcut";
 
 export type DailyId =
   | "tap-rush"
@@ -112,20 +113,27 @@ export const best = (tries: number[]) => (tries.length ? Math.max(0, ...tries) :
 export type WordResult = { guesses: number; grid: string };
 /** Daily Name That Tune: how long it took to name it (ms), or null if missed. */
 export type TuneResult = { ms: number | null; stage: number | null };
-type DailyState = {
+/**
+ * Daily Deep Cut: the answer id for each prompt ('' = none), the tier points,
+ * and (live) the full score with the "One of 25" bonus, worked out on the server.
+ */
+export type CutResult = { picks: string[]; base: number; score?: number };
+export type DailyKind = "daily" | "word" | "tune" | "cut";
+export type DailyState = {
   /** day -> person id ("me" for you) -> tries */
   board: Record<string, Record<string, number[]>>;
   words: Record<string, Record<string, WordResult>>;
   tunes: Record<string, Record<string, TuneResult>>;
+  cuts: Record<string, Record<string, CutResult>>;
   /**
    * Live: each day's points, worked out on the server against everyone who
    * played (the same wherever someone appears). day -> game -> id -> points.
    */
-  points?: Record<string, Partial<Record<"daily" | "word" | "tune", Record<string, number>>>>;
+  points?: Record<string, Partial<Record<DailyKind, Record<string, number>>>>;
   loaded: boolean;
 };
 
-let store: DailyState = { board: {}, words: {}, tunes: {}, loaded: false };
+let store: DailyState = { board: {}, words: {}, tunes: {}, cuts: {}, loaded: false };
 const listeners = new Set<() => void>();
 function setStore(fn: (s: DailyState) => DailyState) {
   store = fn(store);
@@ -161,6 +169,7 @@ function hash(s: string) {
 function demoBoard() {
   const board: DailyState["board"] = {};
   const words: DailyState["words"] = {};
+  const cuts: DailyState["cuts"] = {};
   const t = today();
   const people = mutualFriends().slice(0, 12);
   for (const day of [...weekDays(lastWeek()), ...weekDays(thisWeek())]) {
@@ -168,6 +177,8 @@ function demoBoard() {
     const [lo, hi] = SCALE[gameFor(day)];
     board[day] = {};
     words[day] = {};
+    cuts[day] = {};
+    const prompts = promptsFor(day);
     for (const f of people) {
       const h = hash(f.id + day);
       // Not everyone plays every day; today, fewer have played yet.
@@ -181,26 +192,44 @@ function demoBoard() {
         const g = 2 + (h % 6);
         words[day][f.id] = { guesses: g, grid: "" };
       }
+      if (h % 3 !== 1) {
+        // Mostly the well-known answers, sometimes a deeper one.
+        const picks = prompts.map((p, i) => {
+          const all = answersFor(p);
+          const r = hash(f.id + day + "cut" + i);
+          if (r % 7 === 0) return "";
+          const pool = r % 5 === 0 ? all : all.filter((a) => a.tier === "common");
+          return pool[r % pool.length].key;
+        });
+        const base = picks.reduce((n, k, i) => n + (k ? cutPoints(prompts[i], k) : 0), 0);
+        cuts[day][f.id] = { picks, base };
+      }
     }
   }
-  return { board, words };
+  return { board, words, cuts };
 }
+const cutPoints = (p: ReturnType<typeof promptsFor>[number], key: string) => {
+  const a = answersFor(p).find((x) => x.key === key);
+  return a ? TIER_POINTS[a.tier] : 0;
+};
 function loadDemo() {
-  const { board, words } = demoBoard();
+  const { board, words, cuts } = demoBoard();
   const tunes: DailyState["tunes"] = {};
   try {
     const mine = JSON.parse(localStorage.getItem(DEMO_KEY) ?? "{}") as {
       board?: Record<string, number[]>;
       words?: Record<string, WordResult>;
       tunes?: Record<string, TuneResult>;
+      cuts?: Record<string, CutResult>;
     };
     for (const [day, tries] of Object.entries(mine.board ?? {})) (board[day] ??= {}).me = tries;
     for (const [day, w] of Object.entries(mine.words ?? {})) (words[day] ??= {}).me = w;
     for (const [day, t] of Object.entries(mine.tunes ?? {})) (tunes[day] ??= {}).me = t;
+    for (const [day, c] of Object.entries(mine.cuts ?? {})) (cuts[day] ??= {}).me = c;
   } catch {
     // Unreadable; start fresh.
   }
-  store = { board, words, tunes, loaded: true };
+  store = { board, words, tunes, cuts, loaded: true };
   listeners.forEach((l) => l());
 }
 function saveDemo() {
@@ -211,7 +240,9 @@ function saveDemo() {
     for (const [d, r] of Object.entries(store.words)) if (r.me) words[d] = r.me;
     const tunes: Record<string, TuneResult> = {};
     for (const [d, r] of Object.entries(store.tunes)) if (r.me) tunes[d] = r.me;
-    localStorage.setItem(DEMO_KEY, JSON.stringify({ board, words, tunes }));
+    const cuts: Record<string, CutResult> = {};
+    for (const [d, r] of Object.entries(store.cuts)) if (r.me) cuts[d] = r.me;
+    localStorage.setItem(DEMO_KEY, JSON.stringify({ board, words, tunes, cuts }));
   } catch {
     // ignore
   }
@@ -225,7 +256,7 @@ let reloadTimer: ReturnType<typeof setTimeout> | null = null;
 async function loadLive(me: string) {
   // Back to the start of the season (or last week, whichever is earlier).
   const since = [lastWeek(), seasonOf().start].sort()[0];
-  const [scores, words, tunes, pts] = await Promise.all([
+  const [scores, words, tunes, pts, cutRows, cutNow, cutPrev] = await Promise.all([
     supabase.from("daily_scores").select("user_id,day,tries").gte("day", since),
     supabase.from("word_results").select("user_id,day,guesses,grid").gte("day", since),
     supabase
@@ -233,6 +264,12 @@ async function loadLive(me: string) {
       .select("user_id,day,ms,stage")
       .gte("day" as never, since as never),
     supabase.rpc("my_points" as never, { p_from: since, p_to: today() } as never),
+    supabase
+      .from("cut_results" as never)
+      .select("user_id,day,picks,base")
+      .gte("day" as never, since as never),
+    supabase.rpc("my_cut_scores" as never, { p_day: today() } as never),
+    supabase.rpc("my_cut_scores" as never, { p_day: addDays(today(), -1) } as never),
   ]);
   const who = (id: string) => (id === me ? "me" : id);
   const board: DailyState["board"] = {};
@@ -254,16 +291,39 @@ async function loadLive(me: string) {
     stage: number | null;
   }[])
     (t[r.day] ??= {})[who(r.user_id)] = { ms: r.ms, stage: r.stage };
+  const c: DailyState["cuts"] = {};
+  for (const r of (cutRows.data ?? []) as unknown as {
+    user_id: string;
+    day: string;
+    picks: string[];
+    base: number;
+  }[])
+    (c[r.day] ??= {})[who(r.user_id)] = { picks: r.picks, base: r.base };
+  for (const [day, res] of [
+    [today(), cutNow],
+    [addDays(today(), -1), cutPrev],
+  ] as const)
+    for (const r of (res.data ?? []) as { user_id: string; score: number }[]) {
+      const x = c[day]?.[who(r.user_id)];
+      if (x) x.score = r.score;
+    }
   const points: DailyState["points"] = {};
   for (const r of (pts.data ?? []) as {
     user_id: string;
     day: string;
-    kind: "daily" | "word" | "tune";
+    kind: DailyKind;
     points: number;
   }[])
     ((points[r.day] ??= {})[r.kind] ??= {})[who(r.user_id)] = r.points;
   if (liveFor !== me) return;
-  store = { board, words: w, tunes: t, points: pts.error ? undefined : points, loaded: true };
+  store = {
+    board,
+    words: w,
+    tunes: t,
+    cuts: c,
+    points: pts.error ? undefined : points,
+    loaded: true,
+  };
   listeners.forEach((l) => l());
 }
 
@@ -284,6 +344,7 @@ function ensureLoaded() {
       .on("postgres_changes", { event: "*", schema: "public", table: "daily_scores" }, reload)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "word_results" }, reload)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "tune_results" }, reload)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "cut_results" }, reload)
       .subscribe();
   } else if (s.mode === "demo" && (liveFor !== "demo" || !store.loaded)) {
     liveFor = "demo";
@@ -364,6 +425,63 @@ export async function saveTune(day: string, result: TuneResult) {
       .insert({ user_id: me, day, ms: result.ms, stage: result.stage } as never);
     if (error && !/duplicate/i.test(error.message)) throw new Error(error.message);
   }
+}
+
+/**
+ * Save your Deep Cut (one go a day). misses: answers that weren't recognised,
+ * as "prompt index|text", so the answer lists can grow.
+ */
+export async function saveCut(day: string, result: CutResult, misses: string[] = []) {
+  setStore((s) => ({ ...s, cuts: { ...s.cuts, [day]: { ...s.cuts[day], me: result } } }));
+  if (_get().mode === "live") {
+    const { error } = await supabase.rpc(
+      "save_cut" as never,
+      { p_day: day, p_picks: result.picks, p_base: result.base, p_misses: misses } as never,
+    );
+    if (error) throw new Error(error.message);
+    if (liveFor) void loadLive(liveFor);
+  }
+}
+
+/**
+ * Deep Cut score: the server's (with the "One of 25" bonus) when there is
+ * one, else worked out from the answers we can see.
+ */
+export function cutScoreOf(d: DailyState, day: string, id: string) {
+  const r = d.cuts[day]?.[id];
+  if (!r) return null;
+  if (r.score != null) return r.score;
+  const others = Object.entries(d.cuts[day] ?? {})
+    .filter(([k]) => k !== id)
+    .map(([, x]) => x.picks);
+  return cutScore(r, others);
+}
+
+/** Daily Deep Cut: highest score first; no answers at all = 2 points for playing. */
+export function cutRanking(d: DailyState, day: string) {
+  const list = Object.keys(d.cuts[day] ?? {}).map((id) => ({
+    id,
+    score: cutScoreOf(d, day, id) ?? 0,
+    miss: !(d.cuts[day][id].picks ?? []).some(Boolean),
+  }));
+  const played = list.filter((r) => !r.miss).sort((a, b) => b.score - a.score);
+  let rank = 0;
+  const out = played.map((r, i) => {
+    if (i === 0 || r.score !== played[i - 1].score) rank = i + 1;
+    return {
+      id: r.id,
+      score: r.score as number | null,
+      rank,
+      points: d.points?.[day]?.cut?.[r.id] ?? POINTS[rank - 1] ?? PLAYED_POINTS,
+    };
+  });
+  const last = played.length + 1;
+  return [
+    ...out,
+    ...list
+      .filter((r) => r.miss)
+      .map((r) => ({ id: r.id, score: null as number | null, rank: last, points: PLAYED_POINTS })),
+  ];
 }
 
 /**

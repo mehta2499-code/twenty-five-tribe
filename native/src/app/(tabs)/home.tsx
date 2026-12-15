@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeInDown, FadeOutDown, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ARCADE_META } from "@/lib/arcadeMeta";
-import { gameFor, today, untilMidnight, useDaily } from "@/lib/daily";
+import { cutScoreOf, gameFor, today, untilMidnight, useDaily } from "@/lib/daily";
 import { myVotesThisWeek, PER_WEEK } from "@/lib/polls";
 import { seatedFriends, useSocial, type Person } from "@/lib/social";
 import { unreadCount, useActivity } from "@/lib/activity";
@@ -179,7 +179,7 @@ function EmptyTable() {
   );
 }
 
-/** Today's three games, as tiles under the table. */
+/** Today's four games, as a 2×2 grid under the table. Each opens full screen. */
 function TodayTiles() {
   const d = useDaily();
   const day = today();
@@ -188,6 +188,7 @@ function TodayTiles() {
   const tries = d.board[day]?.me ?? [];
   const word = d.words[day]?.me;
   const tune = d.tunes[day]?.me;
+  const cut = d.cuts[day]?.me;
   const tiles = [
     {
       key: "daily",
@@ -213,6 +214,14 @@ function TodayTiles() {
       tone: C.sky,
       done: !!tune,
     },
+    {
+      key: "cut",
+      emoji: "💎",
+      title: "Deep Cut",
+      sub: cut ? `${cutScoreOf(d, day, "me") ?? cut.base} points` : "Rarer answers score more",
+      tone: "#b79cf2",
+      done: !!cut,
+    },
   ];
   return (
     <View style={{ paddingHorizontal: 16, marginTop: 4 }}>
@@ -224,13 +233,17 @@ function TodayTiles() {
           New games in {untilMidnight()}
         </T>
       </View>
-      <View style={{ flexDirection: "row", gap: 10 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
         {tiles.map((t, i) => (
-          <Animated.View key={t.key} entering={FadeInDown.delay(120 + i * 70).springify().damping(16)} style={{ flex: 1 }}>
+          <Animated.View
+            key={t.key}
+            entering={FadeInDown.delay(120 + i * 70).springify().damping(16)}
+            style={{ width: "46%", flexGrow: 1 }}
+          >
             <Press
-              onPress={() => router.navigate("/games")}
+              onPress={() => router.push({ pathname: "/room", params: { path: `/app/today/${t.key}` } })}
               style={{
-                minHeight: 118,
+                minHeight: 108,
                 padding: 12,
                 borderRadius: 20,
                 backgroundColor: C.surface,

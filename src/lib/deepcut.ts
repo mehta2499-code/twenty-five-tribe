@@ -1,0 +1,191 @@
+/**
+ * Deep Cut: the fourth daily game. Five open prompts a day ("Name a Shah Rukh
+ * Khan movie"), 20 seconds each, the same for everyone. Rarer answers score
+ * more, and an answer nobody else in your 25 gave earns a bonus.
+ *
+ * Matching is forgiving on purpose: case, accents, punctuation and spaces
+ * don't matter, the usual Hindi spelling swaps (kh/k, aa/a, ee/i, w/v, z/j,
+ * doubled letters) count as the same, and a typo or two is fine on longer
+ * answers. An answer that isn't recognised can be retried while time is left.
+ */
+import { BANK, type Prompt } from "@/lib/deepcutBank";
+export type { Prompt };
+
+export const CUT_PROMPTS = 5;
+export const CUT_SECONDS = 20;
+/** Points by tier. The "One of 25" bonus (nobody in your 25 said it) is added on the server. */
+export const TIER_POINTS = { common: 10, rare: 40, epic: 70 } as const;
+export const UNIQUE_BONUS = 30;
+export type Tier = keyof typeof TIER_POINTS;
+
+export type CutAnswer = {
+  /** The answer as shown ("Kabhi Khushi Kabhie Gham"). */
+  name: string;
+  /** Stable id for comparing with friends' answers. */
+  key: string;
+  tier: Tier;
+};
+
+// ---------- Normalising ----------
+/** Lowercase, no accents, no punctuation, "&" → "and", single spaces. */
+export function clean(s: string) {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[''`´]/g, "")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const NUMBERS: Record<string, string> = {
+  one: "1",
+  two: "2",
+  three: "3",
+  four: "4",
+  five: "5",
+  six: "6",
+  seven: "7",
+  eight: "8",
+  nine: "9",
+  ten: "10",
+};
+
+/**
+ * The loose key two spellings share: no spaces, number words as digits,
+ * leading "the" dropped, and Hindi/Punjabi transliteration swaps folded.
+ */
+export function loose(s: string) {
+  let t = clean(s)
+    .split(" ")
+    .map((w) => NUMBERS[w] ?? w)
+    .join(" ")
+    .replace(/^the /, "");
+  t = t.replace(/ /g, "");
+  return t
+    .replace(/ph/g, "f")
+    .replace(/kh/g, "k")
+    .replace(/gh/g, "g")
+    .replace(/bh/g, "b")
+    .replace(/dh/g, "d")
+    .replace(/th/g, "t")
+    .replace(/jh/g, "j")
+    .replace(/sh/g, "s")
+    .replace(/ch/g, "c")
+    .replace(/q/g, "k")
+    .replace(/ck/g, "k")
+    .replace(/w/g, "v")
+    .replace(/z/g, "j")
+    .replace(/ee/g, "i")
+    .replace(/oo/g, "u")
+    .replace(/ou/g, "u")
+    .replace(/y/g, "i")
+    .replace(/(.)\1+/g, "$1")
+    .replace(/h$/g, "");
+}
+
+/** Edit distance with swaps (Damerau-Levenshtein, optimal string alignment). */
+export function distance(a: string, b: string, max = 9): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let rowMin = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, d[i - 2][j - 2] + 1);
+      d[i][j] = v;
+      rowMin = Math.min(rowMin, v);
+    }
+    if (rowMin > max) return max + 1;
+  }
+  return d[a.length][b.length];
+}
+
+/** How many typos an answer of this length forgives. */
+const allowed = (len: number) => (len <= 4 ? 0 : len <= 7 ? 1 : len <= 12 ? 2 : 3);
+
+// ---------- Prompts ----------
+type Entry = CutAnswer & { keys: string[]; plain: string[] };
+const bare = (s: string) => clean(s).replace(/ /g, "");
+const cache = new Map<string, Entry[]>();
+function entries(p: Prompt): Entry[] {
+  const hit = cache.get(p.q);
+  if (hit) return hit;
+  const out: Entry[] = [];
+  for (const tier of ["common", "rare", "epic"] as const) {
+    for (const item of p[tier].split(";")) {
+      const names = item
+        .split("/")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      if (!names.length) continue;
+      const keys = [...new Set(names.map(loose).filter(Boolean))];
+      // Plain spellings too, so short forms like "KKHH" that fold to almost
+      // nothing still match exactly.
+      const plain = names.map(bare);
+      out.push({ name: names[0], key: keys[0], tier, keys, plain });
+    }
+  }
+  cache.set(p.q, out);
+  return out;
+}
+
+/** What an answer matched, or null if it isn't on the list. */
+export function match(p: Prompt, input: string): CutAnswer | null {
+  const b = bare(input);
+  if (!b) return null;
+  const exact = entries(p).find((e) => e.plain.includes(b));
+  if (exact) return { name: exact.name, key: exact.key, tier: exact.tier };
+  const k = loose(input);
+  if (k.length < 2) return null;
+  let best: { e: Entry; d: number } | null = null;
+  for (const e of entries(p)) {
+    for (const key of e.keys) {
+      if (key === k) return { name: e.name, key: e.key, tier: e.tier };
+      const tol = Math.min(allowed(key.length), allowed(k.length));
+      // Typos are forgiven in the middle: the first letter has to be right, and
+      // on short answers the last one too, so "Gambia" never passes for "Gambit".
+      if (!tol || key[0] !== k[0] || (key.length <= 7 && key.at(-1) !== k.at(-1))) continue;
+      const d = distance(k, key, tol);
+      if (d <= tol && (!best || d < best.d)) best = { e, d };
+    }
+  }
+  return best ? { name: best.e.name, key: best.e.key, tier: best.e.tier } : null;
+}
+
+/** Every answer on a prompt's list. */
+export function answersFor(p: Prompt): CutAnswer[] {
+  return entries(p).map(({ name, key, tier }) => ({ name, key, tier }));
+}
+
+/** A result's score: tier points, plus the bonus for each answer nobody else here gave. */
+export function cutScore(r: { picks: string[]; base: number }, others: string[][]) {
+  return r.picks.reduce(
+    (n, k, i) => n + (k && !others.some((o) => o[i] === k) ? UNIQUE_BONUS : 0),
+    r.base,
+  );
+}
+
+// ---------- The day's prompts ----------
+const START = "2026-12-15";
+const DAY = 86_400_000;
+/** Today's five prompts: a fixed walk through the bank, so everyone gets the same ones. */
+export function promptsFor(day: string): Prompt[] {
+  const n = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${START}T00:00:00Z`)) / DAY);
+  const days = Math.floor(BANK.length / CUT_PROMPTS);
+  const i = ((n % days) + days) % days;
+  return BANK.slice(i * CUT_PROMPTS, i * CUT_PROMPTS + CUT_PROMPTS);
+}
+
+export const TIER_LOOK: Record<Tier | "unique" | "miss", { label: string; color: string }> = {
+  common: { label: "Common", color: "#9A93AD" },
+  rare: { label: "Rare", color: "#77B9E8" },
+  epic: { label: "Epic", color: "#B79CF2" },
+  unique: { label: "One of 25", color: "#F4C96B" },
+  miss: { label: "No answer", color: "#5A5468" },
+};

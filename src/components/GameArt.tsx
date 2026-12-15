@@ -11,6 +11,7 @@ export type ArtKind =
   | "chess"
   | "poker"
   | "earworm"
+  | "deepcut"
   | "tap-rush"
   | "quick-math"
   | "colour-clash"
@@ -48,6 +49,7 @@ export function GameArt({ kind, size = 64 }: { kind: ArtKind; size?: number }) {
       {kind === "chess" && <ChessArt />}
       {kind === "poker" && <PokerArt />}
       {kind === "earworm" && <EarArt />}
+      {kind === "deepcut" && <DeepCutArt />}
       {kind === "tap-rush" && <Target />}
       {kind === "quick-math" && <MathTiles />}
       {kind === "colour-clash" && <PaletteArt />}
@@ -614,6 +616,25 @@ function PokerArt() {
         <ellipse cx="9" cy="2" rx="11" ry="5" fill="#F4C96B" stroke={EDGE} strokeWidth="2" />
         <ellipse cx="9" cy="2" rx="5" ry="2.2" fill="none" stroke="#FFF8EC" strokeWidth="1.5" />
       </g>
+    </g>
+  );
+}
+
+function DeepCutArt() {
+  // A cut gem with a sparkle: the rare answer.
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d="M14 24 L22 12 H42 L50 24 L32 54 Z" fill="#B79CF2" stroke={EDGE} strokeWidth="2.5" />
+      <path d="M14 24 H50 L32 54 Z" fill="#8C6BE8" stroke={EDGE} strokeWidth="2.5" />
+      <path d="M22 12 L26 24 L32 12 L38 24 L42 12" fill="none" stroke={EDGE} strokeWidth="2" />
+      <path d="M26 24 L32 54 L38 24" fill="none" stroke={EDGE} strokeWidth="2" />
+      <path d="M24 15 L26.5 22 L20 22 Z" fill="#E9DEFF" />
+      <path
+        d="M52 6 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z"
+        fill="#F4C96B"
+        stroke={EDGE}
+        strokeWidth="1.8"
+      />
     </g>
   );
 }

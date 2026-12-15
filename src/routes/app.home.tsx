@@ -45,6 +45,7 @@ import { DailyRunner, GAMES } from "@/components/ArcadeGames";
 import { TodaySection } from "@/components/DayResults";
 import { WordDaily } from "@/components/WordUp";
 import { DailyTune } from "@/components/Earworm";
+import { DeepCutDaily } from "@/components/DeepCut";
 import { DropGlyph } from "@/components/Brand";
 import {
   TRIES,
@@ -1835,7 +1836,7 @@ function Home() {
   const [picked, setPicked] = useState<Person | null>(null);
   const [pickSong, setPickSong] = useState(false);
   // Today's games, played right here under the table.
-  const [playing, setPlaying] = useState<"daily" | "word" | "tune" | null>(null);
+  const [playing, setPlaying] = useState<"daily" | "word" | "tune" | "cut" | null>(null);
   // New here (or still nearly empty): "Set your table" first, before any tips.
   const [fillOpen, closeFill] = useFillTable();
   // Songs your 25 shared since you last looked (clears when you open it).
@@ -1987,6 +1988,7 @@ function Home() {
           onPlayDaily={() => setPlaying("daily")}
           onPlayWord={() => setPlaying("word")}
           onPlayTune={() => setPlaying("tune")}
+          onPlayCut={() => setPlaying("cut")}
         />
       </div>
 
@@ -2007,8 +2009,8 @@ function Home() {
             },
             {
               at: 'section[aria-label="Today\'s games"]',
-              title: "Three games a day",
-              body: "Today's mini game, Word Up and Name That Tune, same for your whole 25. Tap Play; tap your rank for its board.",
+              title: "Four games a day",
+              body: "Today's mini game, Word Up, Name That Tune and Deep Cut, same for your whole 25. Tap Play; tap your rank for its board.",
             },
             {
               at: 'a[aria-label="Add people"]',
@@ -2034,6 +2036,7 @@ function Home() {
       )}
       {playing === "word" && <WordDaily onClose={() => setPlaying(null)} />}
       {playing === "tune" && <DailyTune onClose={() => setPlaying(null)} />}
+      {playing === "cut" && <DeepCutDaily onClose={() => setPlaying(null)} />}
       <Confetti fire={confetti} />
       <BirthdayPop />
       {!fillOpen && <PollsPop />}
