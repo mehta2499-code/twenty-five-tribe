@@ -16,16 +16,19 @@ begin
   for r in select key, sent_at from public.one_off_pushes order by sent_at loop
     out := out || format('one-off %s at %s; ', r.key, r.sent_at);
   end loop;
-  select count(*), count(distinct user_id) into n, m from public.cut_results;
-  out := out || format('cut_results %s rows/%s people; ', n, m);
+  for r in select created_at from public.cut_results order by created_at loop
+    out := out || format('cut at %s; ', r.created_at);
+  end loop;
+  select count(*) into n from public.presence where active_at > timestamptz '2026-12-15 16:41:45+00' and active_at < timestamptz '2026-12-15 16:44:00+00';
+  out := out || format('present around then %s; ', n);
   begin
     for r in
-      select id, status_code, left(coalesce(content, ''), 160) as content,
+      select id, status_code, left(coalesce(content, ''), 300) as content,
              left(coalesce(error_msg, ''), 160) as err, created
         from net._http_response
-       where created > now() - interval '4 hours'
-       order by created desc
-       limit 12
+       where created between timestamptz '2026-12-15 16:40:00+00' and timestamptz '2026-12-15 16:47:00+00'
+       order by created
+       limit 20
     loop
       out := out || format(E'\n  http %s %s -> %s %s %s', r.id, r.created, r.status_code, r.content, r.err);
     end loop;
