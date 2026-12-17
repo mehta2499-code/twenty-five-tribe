@@ -21,6 +21,7 @@ import {
   answersFor,
   match,
   promptsFor,
+  suggest,
   type CutAnswer,
 } from "@/lib/deepcut";
 
@@ -236,10 +237,12 @@ function Round({
   }, []);
   useEffect(() => input.current?.focus(), []);
 
-  const submit = () => {
+  // Close answers to what's typed so far; tap one to answer with it.
+  const hints = useMemo(() => (got ? [] : suggest(prompt, text)), [prompt, text, got]);
+  const submit = (chosen?: CutAnswer) => {
     const s = text.trim();
-    if (!s || locked.current) return;
-    const a = match(prompt, s);
+    if ((!s && !chosen) || locked.current) return;
+    const a = chosen ?? match(prompt, s);
     if (a) {
       locked.current = true;
       setGot(a);
@@ -251,7 +254,8 @@ function Round({
       buzz(40);
       setNope(s);
       if (misses.current.length < 5) misses.current.push(`${n}|${s.slice(0, 80)}`);
-      setText("");
+      // Keep the text when there are close answers to pick from; else clear it.
+      if (!suggest(prompt, s).length) setText("");
       input.current?.focus();
     }
   };
@@ -355,8 +359,35 @@ function Round({
             style={{ fontSize: 13.5, color: "#FF8A98" }}
             aria-live="polite"
           >
-            {nope ? `"${nope}" isn't on our list. Try another.` : ""}
+            {nope
+              ? hints.length
+                ? `"${nope}" isn't on our list. Did you mean one of these?`
+                : `"${nope}" isn't on our list. Try another.`
+              : ""}
           </p>
+          {hints.length > 0 && (
+            <ul className="flex flex-wrap gap-2 mt-1" aria-label="Suggestions">
+              {hints.map((h) => (
+                <li key={h.key}>
+                  <button
+                    type="button"
+                    // Keep the keyboard up: pick without the box losing focus first.
+                    onPointerDown={(e) => e.preventDefault()}
+                    onClick={() => submit(h)}
+                    className="rounded-full px-3.5 py-2 font-bold text-left active:opacity-80"
+                    style={{
+                      fontSize: 14.5,
+                      color: "#fff",
+                      background: "rgba(183,156,242,0.16)",
+                      border: "1.5px solid rgba(183,156,242,0.55)",
+                    }}
+                  >
+                    {h.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <button
             type="button"
             onClick={() => {

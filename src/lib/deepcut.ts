@@ -110,7 +110,7 @@ export function distance(a: string, b: string, max = 9): number {
 const allowed = (len: number) => (len <= 4 ? 0 : len <= 7 ? 1 : len <= 12 ? 2 : 3);
 
 // ---------- Prompts ----------
-type Entry = CutAnswer & { keys: string[]; plain: string[] };
+type Entry = CutAnswer & { keys: string[]; plain: string[]; names: string[] };
 const bare = (s: string) => clean(s).replace(/ /g, "");
 const cache = new Map<string, Entry[]>();
 function entries(p: Prompt): Entry[] {
@@ -128,7 +128,7 @@ function entries(p: Prompt): Entry[] {
       // Plain spellings too, so short forms like "KKHH" that fold to almost
       // nothing still match exactly.
       const plain = names.map(bare);
-      out.push({ name: names[0], key: keys[0], tier, keys, plain });
+      out.push({ name: names[0], key: keys[0], tier, keys, plain, names });
     }
   }
   cache.set(p.q, out);
@@ -156,6 +156,58 @@ export function match(p: Prompt, input: string): CutAnswer | null {
     }
   }
   return best ? { name: best.e.name, key: best.e.key, tier: best.e.tier } : null;
+}
+
+/** Does this typed word fit this answer word (a start of it, or one slip away)? */
+function wordFits(typed: string, word: string) {
+  if (word.startsWith(typed)) return true;
+  const a = loose(typed);
+  const b = loose(word);
+  if (b.startsWith(a)) return true;
+  return a.length >= 4 && a[0] === b[0] && distance(a, b.slice(0, a.length + 1), 1) <= 1;
+}
+
+/**
+ * Answers close to what's been typed so far, best first (at most `max`), for
+ * the suggestions under the box: "harry met sejal" → Jab Harry Met Sejal,
+ * "chenai" → Chennai Super Kings. Only from 3 letters on, and only answers
+ * that every typed word fits, so it helps you finish an answer you're
+ * thinking of rather than handing out the list. Tiers stay hidden.
+ */
+export function suggest(p: Prompt, input: string, max = 3): CutAnswer[] {
+  const typed = clean(input);
+  if (bare(typed).length < 3) return [];
+  const words = typed.split(" ");
+  const whole = loose(typed);
+  const scored: { e: Entry; s: number }[] = [];
+  for (const e of entries(p)) {
+    let best = 0;
+    for (const name of e.names) {
+      const nw = clean(name).split(" ");
+      const c = clean(name);
+      let s = 0;
+      if (c.startsWith(typed)) s = 4;
+      else if (c.includes(typed)) s = 3;
+      else if (words.every((w) => nw.some((x) => wordFits(w, x)))) s = 2;
+      else if (whole.length >= 4 && e.keys.some((k) => k.includes(whole))) s = 1.5;
+      else if (
+        whole.length >= 5 &&
+        e.keys.some(
+          (k) =>
+            k[0] === whole[0] &&
+            distance(whole, k.slice(0, whole.length), allowed(whole.length)) <=
+              allowed(whole.length),
+        )
+      )
+        s = 1;
+      best = Math.max(best, s);
+    }
+    if (best) scored.push({ e, s: best });
+  }
+  return scored
+    .sort((a, b) => b.s - a.s || a.e.name.length - b.e.name.length)
+    .slice(0, max)
+    .map(({ e }) => ({ name: e.name, key: e.key, tier: e.tier }));
 }
 
 /** Every answer on a prompt's list. */
