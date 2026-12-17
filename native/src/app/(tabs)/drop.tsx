@@ -24,6 +24,7 @@ import { reloadDrop, useDrop } from "~/lib/dropStore";
 import { personOf } from "~/lib/people";
 import { Avatar, Button, buzz, Press, T } from "~/ui/kit";
 import { C, F } from "~/ui/theme";
+import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "~/ui/CommentPhoto";
 
 function useNow(ms = 1000) {
   const [now, setNow] = useState(Date.now());
@@ -273,10 +274,10 @@ function DropCard({ post }: { post: DropPost }) {
   const burst = () => {
     heart.value = withSequence(withSpring(1, { damping: 9 }), withTiming(0, { duration: 400 }));
   };
-  const send = async () => {
-    const t = text.trim();
+  const send = async (body?: string) => {
+    const t = (body ?? text).trim();
     if (!t || !post.owner) return;
-    setText("");
+    if (!body) setText("");
     setComments((c) => [...c, { id: `${Date.now()}`, by: "me", body: t, at: Date.now() }]);
     buzz("light");
     try {
@@ -356,6 +357,15 @@ function DropCard({ post }: { post: DropPost }) {
         <Animated.View entering={FadeIn} style={{ paddingHorizontal: 14, paddingBottom: 12, gap: 8 }}>
           {comments.map((c) => {
             const by = personOf(c.by);
+            if (isPhotoRef(c.body))
+              return (
+                <View key={c.id}>
+                  <T size={14} weight="bold">
+                    {by.name.split(" ")[0]}
+                  </T>
+                  <CommentPhoto value={c.body} size={150} />
+                </View>
+              );
             return (
               <T key={c.id} size={14}>
                 <T size={14} weight="bold">
@@ -367,6 +377,7 @@ function DropCard({ post }: { post: DropPost }) {
           })}
           {post.owner && (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <CommentPhotoButton size={40} onPicked={(b) => void send(b)} />
               <TextInput
                 value={text}
                 onChangeText={setText}

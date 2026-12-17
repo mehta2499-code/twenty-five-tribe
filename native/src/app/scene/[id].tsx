@@ -10,6 +10,7 @@ import { personOf } from "~/lib/people";
 import { Avatar, Button, buzz, T } from "~/ui/kit";
 import { Scene } from "~/ui/scene/Scene";
 import { C, F } from "~/ui/theme";
+import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "~/ui/CommentPhoto";
 
 export default function SceneThread() {
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
@@ -100,9 +101,13 @@ export default function SceneThread() {
                       · {timeAgo(c.at)}
                     </T>
                   </T>
-                  <T size={15} style={{ marginTop: 2, lineHeight: 21 }}>
-                    {c.text}
-                  </T>
+                  {isPhotoRef(c.text) ? (
+                    <CommentPhoto value={c.text} />
+                  ) : (
+                    <T size={15} style={{ marginTop: 2, lineHeight: 21 }}>
+                      {c.text}
+                    </T>
+                  )}
                 </View>
               </Animated.View>
             );
@@ -112,6 +117,12 @@ export default function SceneThread() {
 
       {!editing && (
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(inset.bottom, 10), borderTopWidth: 1, borderTopColor: C.glassLine }}>
+          <CommentPhotoButton
+            onPicked={(b) => {
+              buzz("light");
+              social.comment("post", post.id, b);
+            }}
+          />
           <TextInput
             value={text}
             onChangeText={setText}

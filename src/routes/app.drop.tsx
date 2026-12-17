@@ -34,6 +34,7 @@ import {
   type DropTeaser,
 } from "@/lib/drop";
 import { personOf } from "@/components/FeedUI";
+import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "@/components/CommentPhoto";
 import { calendarDay as today } from "@/lib/daily";
 import { onShot, refreshDropBadge, takeShot } from "@/lib/dropBadge";
 import { DropCamera } from "@/components/DropCamera";
@@ -800,10 +801,10 @@ function DropView({
     }
   };
 
-  const send = async () => {
-    const t = text.trim();
+  const send = async (body?: string) => {
+    const t = (body ?? text).trim();
     if (!t || !owner) return;
-    setText("");
+    if (!body) setText("");
     setComments((c) => [...c, { id: `tmp-${Date.now()}`, by: "me", body: t, at: Date.now() }]);
     try {
       await commentOnDrop(owner, t);
@@ -933,13 +934,13 @@ function DropView({
               Liked by {likes.map((id) => personOf(id).name.split(" ")[0]).join(", ")}
             </p>
           )}
-          <ul className="mt-3 grid gap-2 max-h-40 overflow-y-auto">
+          <ul className="mt-3 grid gap-2 max-h-64 overflow-y-auto">
             {comments.map((c) => {
               const p = personOf(c.by);
               return (
                 <li key={c.id} className="text-[14px]">
                   <b className="mr-1.5">{p.name.split(" ")[0]}</b>
-                  {c.body}
+                  {isPhotoRef(c.body) ? <CommentPhoto value={c.body} size={160} /> : c.body}
                 </li>
               );
             })}
@@ -955,8 +956,14 @@ function DropView({
             e.preventDefault();
             void send();
           }}
-          className="flex gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          className="flex items-center gap-2 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
+          <CommentPhotoButton
+            className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center"
+            style={{ color: "#fff", background: "rgba(255,255,255,0.12)" }}
+            onPicked={(b) => void send(b)}
+            onError={setErr}
+          />
           <input
             value={text}
             onChange={(e) => setText(e.target.value.slice(0, 300))}

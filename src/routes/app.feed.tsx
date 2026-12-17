@@ -16,6 +16,7 @@ import { EmptyState, PageBand, Sheet, Toast, buzz, clientOnly } from "@/componen
 import { personOf } from "@/components/FeedUI";
 import { LazyVideo } from "@/components/LazyVideo";
 import { GifPicker, RichBubble, isRich } from "@/components/GifPicker";
+import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "@/components/CommentPhoto";
 import { EditSheet, PollView, TagPicker, Tagged, withTag } from "@/components/SceneParts";
 import { meView, social, timeAgo, useSocial, type Post } from "@/lib/social";
 
@@ -192,6 +193,7 @@ function Thread({ post, onClose }: { post: Post; onClose: () => void }) {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [gifOpen, setGifOpen] = useState(false);
+  const [photoErr, setPhotoErr] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLInputElement>(null);
   const label = post.text ? "Reply" : "Comment";
@@ -254,7 +256,13 @@ function Thread({ post, onClose }: { post: Post; onClose: () => void }) {
                           overflowWrap: "anywhere",
                         }}
                       >
-                        {isRich(c.text) ? <RichBubble value={c.text} /> : <Tagged text={c.text} />}
+                        {isPhotoRef(c.text) ? (
+                          <CommentPhoto value={c.text} />
+                        ) : isRich(c.text) ? (
+                          <RichBubble value={c.text} />
+                        ) : (
+                          <Tagged text={c.text} />
+                        )}
                       </p>
                     </div>
                     {canMenu && (
@@ -305,6 +313,14 @@ function Thread({ post, onClose }: { post: Post; onClose: () => void }) {
               GIF
             </span>
           </button>
+          <CommentPhotoButton
+            className="w-9 h-9 -mx-1 shrink-0 rounded-full flex items-center justify-center hover:bg-[var(--fill)]"
+            onPicked={(body) => {
+              buzz(8);
+              social.comment("post", post.id, body);
+            }}
+            onError={setPhotoErr}
+          />
           <label htmlFor="thread-input" className="sr-only">
             {label}
           </label>
@@ -339,11 +355,16 @@ function Thread({ post, onClose }: { post: Post; onClose: () => void }) {
             {label}
           </button>
         </form>
+        {photoErr && (
+          <p className="mt-2 text-center" style={{ fontSize: 13, color: "var(--pink)" }}>
+            {photoErr}
+          </p>
+        )}
       </Sheet>
       {menuC && (
         <Sheet title={`Your ${word(post)}`} onClose={() => setMenuFor(null)}>
           <div className="grid gap-2 pb-1">
-            {menuC.by === "me" && !isRich(menuC.text) && (
+            {menuC.by === "me" && !isRich(menuC.text) && !isPhotoRef(menuC.text) && (
               <button
                 onClick={() => {
                   setMenuFor(null);
