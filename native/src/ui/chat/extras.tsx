@@ -106,7 +106,7 @@ export function useVoiceRecorder(onDone: (uri: string, secs: number) => void) {
   return { on, secs: (st.durationMillis ?? 0) / 1000, start, stop };
 }
 
-export function RecordingBar({ secs, onCancel, onSend }: { secs: number; onCancel: () => void; onSend: () => void }) {
+export function RecordingBar({ secs, onCancel, onSend, sendLabel = "Send voice note" }: { secs: number; onCancel: () => void; onSend: () => void; sendLabel?: string }) {
   const pulse = useSharedValue(1);
   useEffect(() => {
     pulse.value = withRepeat(withTiming(0.3, { duration: 650 }), -1, true);
@@ -124,7 +124,7 @@ export function RecordingBar({ secs, onCancel, onSend }: { secs: number; onCance
           Recording…
         </T>
       </View>
-      <Pressable onPress={onSend} accessibilityLabel="Send voice note">
+      <Pressable onPress={onSend} accessibilityLabel={sendLabel}>
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lime, alignItems: "center", justifyContent: "center" }}>
           <Send size={19} color={C.onAccent} />
         </View>

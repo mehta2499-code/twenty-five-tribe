@@ -17,6 +17,7 @@ import { personOf } from "@/components/FeedUI";
 import { LazyVideo } from "@/components/LazyVideo";
 import { GifPicker, RichBubble, isRich } from "@/components/GifPicker";
 import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "@/components/CommentPhoto";
+import { VoicePlayer } from "@/components/ChatExtras";
 import { EditSheet, PollView, TagPicker, Tagged, withTag } from "@/components/SceneParts";
 import { meView, social, timeAgo, useSocial, type Post } from "@/lib/social";
 
@@ -101,6 +102,14 @@ function SceneRow({
             </p>
           )}
         </button>
+        {post.voice && (
+          <div
+            className="mt-2 rounded-2xl pl-2.5 pr-3 py-1.5 text-cream"
+            style={{ border: "1px solid var(--line)", background: "var(--fill)", maxWidth: 320 }}
+          >
+            <VoicePlayer value={post.voice} mine={false} />
+          </div>
+        )}
         {post.poll && <PollView postId={post.id} poll={post.poll} />}
         {post.call && (
           <GameCallCard postId={post.id} call={post.call} mine={post.by === "me"} at={post.at} />
@@ -157,7 +166,7 @@ function SceneRow({
         <EditSheet
           title={post.text ? "Edit scene" : "Edit caption"}
           initial={post.caption}
-          allowEmpty={!post.text}
+          allowEmpty={!post.text || !!post.voice}
           onSave={(t) => social.editPost(post.id, t)}
           onClose={() => setSheet(null)}
         />
@@ -447,7 +456,7 @@ function Scenes() {
           {
             at: 'button[aria-label="New scene"]',
             title: "Scenes: for your 25 only",
-            body: "Post a thought, a photo or a video. Tag people with @, or everyone with @all. Only the people at your Table see it.",
+            body: "Post a thought, a photo, a video or a voice note. Tag people with @, or everyone with @all. Only the people at your Table see it.",
           },
           {
             at: 'nav[aria-label="Main"]',
@@ -489,7 +498,7 @@ function Scenes() {
         <EmptyState
           icon={MessageCircle}
           title="No scenes yet"
-          body="Share what's happening: a thought, a photo or a video. Only your 25 see it."
+          body="Share what's happening: a thought, a photo, a video or a voice note. Only your 25 see it."
           action={
             <button
               onClick={() => navigate({ to: "/app/scenes/new" })}

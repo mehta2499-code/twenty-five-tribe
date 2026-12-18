@@ -1,11 +1,24 @@
 /**
  * New scene: a full page (not a pop-up) to write a text post, or share a photo
- * or video with an optional caption. Tag people with @, or everyone with @all.
+ * or video (or a voice note) with an optional caption. Tag people with @, or everyone with @all.
  * The text box and tools sit at the top, so the keyboard never covers them.
  */
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { AtSign, BarChart3, Gamepad2, ImagePlus, Minus, Plus, X } from "lucide-react";
+import {
+  AtSign,
+  BarChart3,
+  Gamepad2,
+  ImagePlus,
+  Mic,
+  Minus,
+  Plus,
+  Square,
+  Trash2,
+  X,
+} from "lucide-react";
+import { VoicePlayer, fmtSecs, useWebRecorder } from "@/components/ChatExtras";
+import { voiceRef } from "@/lib/voice";
 import { Avatar } from "@/components/Avatar";
 import { AudienceNote, clientOnly } from "@/components/SocialUI";
 import { MAX_CHARS, TagPicker, withTag } from "@/components/SceneParts";
@@ -52,6 +65,12 @@ function NewScene() {
       : null;
   });
   const [error, setError] = useState<string | null>(null);
+  // A voice note (text scenes only): record, listen back, then post.
+  const [voice, setVoice] = useState<{ blob: Blob; secs: number; url: string } | null>(null);
+  const recorder = useWebRecorder((blob, secs) => {
+    setVoice({ blob, secs, url: URL.createObjectURL(blob) });
+    setError(null);
+  }, setError);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -71,11 +90,13 @@ function NewScene() {
 
   const left = MAX_CHARS - text.length;
   const canPost =
+    !recorder.on &&
     (call
       ? true
       : poll
         ? text.trim().length > 0 && pollReady
-        : text.trim().length > 0 || !!image || !!video) && left >= 0;
+        : text.trim().length > 0 || !!image || !!video || !!voice) &&
+    left >= 0;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col" style={{ background: "var(--page)" }}>
@@ -108,6 +129,8 @@ function NewScene() {
                     }
                   : undefined,
                 call ?? undefined,
+                undefined,
+                voice && !poll && !call ? { source: voice.blob, secs: voice.secs } : undefined,
               );
               try {
                 sessionStorage.setItem("tf.scene.posted", "1");
@@ -145,7 +168,7 @@ function NewScene() {
                     ? callLine(call)
                     : poll
                       ? "Ask a question"
-                      : image || video
+                      : image || video || voice
                         ? "Add a caption (optional)"
                         : "What's happening?"
                 }
@@ -350,6 +373,59 @@ function NewScene() {
                   </button>
                 </div>
               )}
+              {recorder.on && (
+                <div
+                  className="mt-1 mb-2 rounded-2xl px-2 py-2 flex items-center gap-2"
+                  style={{ border: "1px solid var(--line)" }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => recorder.stop(false)}
+                    aria-label="Discard voice note"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-cool"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                  <span
+                    className="flex-1 flex items-center gap-2 font-bold"
+                    style={{ color: "var(--pink)" }}
+                    aria-live="polite"
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full soft-pulse-dot"
+                      style={{ background: "var(--pink)" }}
+                    />
+                    {fmtSecs(recorder.secs)} recording…
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => recorder.stop(true)}
+                    aria-label="Stop recording"
+                    className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center"
+                    style={{ background: "var(--accent)", color: "var(--on-accent)" }}
+                  >
+                    <Square size={16} fill="currentColor" />
+                  </button>
+                </div>
+              )}
+              {voice && !recorder.on && (
+                <div
+                  className="mt-1 mb-2 rounded-2xl pl-3 pr-1.5 py-1.5 flex items-center gap-2 text-cream"
+                  style={{ border: "1px solid var(--line)", background: "var(--fill)" }}
+                >
+                  <div className="flex-1 min-w-0">
+                    <VoicePlayer value={voiceRef(voice.url, voice.secs)} mine={false} />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setVoice(null)}
+                    aria-label="Remove voice note"
+                    className="w-8 h-8 rounded-full flex items-center justify-center text-cool hover:bg-[var(--line)]"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
               {(image || video) && (
                 <div
                   className="relative mt-1 rounded-2xl overflow-hidden"
@@ -428,8 +504,8 @@ function NewScene() {
               type="button"
               onClick={() => fileRef.current?.click()}
               aria-label="Add a photo or video"
-              disabled={!!poll || !!call}
-              className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--fill)]"
+              disabled={!!poll || !!call || !!voice || recorder.on}
+              className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--fill)] disabled:opacity-40"
               style={{ color: "var(--lime)" }}
             >
               <ImagePlus size={21} />
@@ -439,7 +515,28 @@ function NewScene() {
               onClick={() => {
                 setImage(null);
                 setVideo(null);
+                setPoll(null);
                 setCall(null);
+                setVoice(null);
+                void recorder.start();
+              }}
+              aria-label={voice ? "Record the voice note again" : "Record a voice note"}
+              disabled={recorder.on}
+              className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-[var(--fill)] disabled:opacity-40"
+              style={{
+                color: "var(--lime)",
+                background: voice ? "rgba(193,239,98,0.14)" : undefined,
+              }}
+            >
+              <Mic size={21} />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setImage(null);
+                setVideo(null);
+                setCall(null);
+                setVoice(null);
                 setPoll((p) => (p ? null : { options: ["", ""], multi: false }));
               }}
               aria-label={poll ? "Remove poll" : "Add a poll"}
@@ -458,6 +555,7 @@ function NewScene() {
                 setImage(null);
                 setVideo(null);
                 setPoll(null);
+                setVoice(null);
                 setCall((c) => (c ? null : { kind: "ludo", spots: 3 }));
               }}
               aria-label={call ? "Remove game" : "Find people to play a game"}

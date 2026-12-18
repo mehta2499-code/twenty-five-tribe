@@ -1,4 +1,4 @@
-/** One scene in the feed: who, when, words, a photo/video, a poll or an answered question. */
+/** One scene in the feed: who, when, words, a photo/video, a voice note, a poll or an answered question. */
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { MessageCircle, MoreHorizontal } from "lucide-react-native";
@@ -9,6 +9,7 @@ import { social, timeAgo, type Post } from "@/lib/social";
 import { personOf } from "~/lib/people";
 import { Avatar, buzz, T } from "../kit";
 import { GameCallCard } from "./GameCall";
+import { VoiceBubble } from "../chat/extras";
 import { C } from "../theme";
 
 export const Scene = memo(function Scene({ post, onOpen, onEdit }: { post: Post; onOpen: () => void; onEdit: () => void }) {
@@ -70,6 +71,11 @@ export const Scene = memo(function Scene({ post, onOpen, onEdit }: { post: Post;
           )}
         </Pressable>
 
+        {post.voice && (
+          <View style={{ marginTop: 8, maxWidth: 320, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 18, backgroundColor: C.fill }}>
+            <VoiceBubble value={post.voice} mine={false} />
+          </View>
+        )}
         {post.poll && <PollView id={post.id} poll={post.poll} />}
         {post.call && <GameCallCard postId={post.id} call={post.call} mine={post.by === "me"} at={post.at} />}
         {!post.text && <Media post={post} />}

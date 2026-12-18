@@ -240,14 +240,12 @@ export function VoicePlayer({ value, mine }: { value: string; mine: boolean }) {
   );
 }
 
-/** Mic button: tap to record, tap ■ to send, 🗑 to throw away. */
-export function VoiceRecorder({
-  onSend,
-  onUnavailable,
-}: {
-  onSend: (blob: Blob, secs: number) => void;
-  onUnavailable: (why: string) => void;
-}) {
+/** Recording with the browser's microphone. `stop(true)` hands the note to onDone. */
+export function useWebRecorder(
+  onDone: (blob: Blob, secs: number) => void,
+  onUnavailable: (why: string) => void,
+  maxSecs = 120,
+) {
   const [rec, setRec] = useState<MediaRecorder | null>(null);
   const [secs, setSecs] = useState(0);
   const chunks = useRef<Blob[]>([]);
@@ -277,7 +275,7 @@ export function VoiceRecorder({
         stream.getTracks().forEach((t) => t.stop());
         const s = (Date.now() - started.current) / 1000;
         if (keep.current && s >= 0.8)
-          onSend(new Blob(chunks.current, { type: mr.mimeType || "audio/webm" }), s);
+          onDone(new Blob(chunks.current, { type: mr.mimeType || "audio/webm" }), s);
         setRec(null);
         setSecs(0);
       };
@@ -299,10 +297,24 @@ export function VoiceRecorder({
     rec?.stop();
   };
   useEffect(() => {
-    if (rec && secs >= 120) stop(true);
+    if (rec && secs >= maxSecs) stop(true);
   });
+  return { on: !!rec, secs, start, stop };
+}
 
-  if (rec)
+export const fmtSecs = fmt;
+
+/** Mic button: tap to record, tap ■ to send, 🗑 to throw away. */
+export function VoiceRecorder({
+  onSend,
+  onUnavailable,
+}: {
+  onSend: (blob: Blob, secs: number) => void;
+  onUnavailable: (why: string) => void;
+}) {
+  const { on, secs, start, stop } = useWebRecorder(onSend, onUnavailable);
+
+  if (on)
     return (
       <div
         className="absolute inset-0 z-10 flex items-center gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2"

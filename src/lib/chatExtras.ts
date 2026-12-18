@@ -92,23 +92,8 @@ export async function react(msgId: string, emoji: string | null) {
   else await supabase.from("reactions").delete().eq("msg_id", msgId).eq("user_id", s.me.id);
 }
 
-/** "voice:<path or url>|<seconds>" */
-export const voiceRef = (src: string, secs: number) => `voice:${src}|${Math.round(secs)}`;
-export function parseVoice(ref?: string) {
-  if (!ref?.startsWith("voice:")) return null;
-  const [src, secs] = ref.slice(6).split("|");
-  return { src, secs: Number(secs) || 0 };
-}
-
-/** Where a recording goes: a Blob (web) or a file on the phone. */
-const extOf = (source: string | Blob, fallback = "m4a") =>
-  typeof source === "string"
-    ? (/\.(\w+)(?:\?|$)/.exec(source)?.[1] ?? fallback)
-    : source.type.includes("mp4")
-      ? "m4a"
-      : source.type.includes("ogg")
-        ? "ogg"
-        : "webm";
+import { extOf, parseVoice, voiceRef } from "@/lib/voice";
+export { parseVoice, voiceRef };
 
 /** Send a voice note in a 1:1 chat (a recorded Blob, or a file path on the phone). */
 export async function sendVoice(friendId: string, source: string | Blob, secs: number) {

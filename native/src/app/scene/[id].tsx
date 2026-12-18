@@ -65,7 +65,7 @@ export default function SceneThread() {
             <Button
               title="Save"
               style={{ flex: 1 }}
-              disabled={post.text ? !draft.trim() : false}
+              disabled={post.text && !post.voice ? !draft.trim() : false}
               onPress={() => {
                 social.editPost(post.id, draft);
                 buzz("success");

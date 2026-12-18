@@ -1,8 +1,8 @@
-/** Post a scene: a thought, a photo or video, a quick poll or a game call. Only your 25 see it. */
+/** Post a scene: a thought, a photo or video, a voice note, a quick poll or a game call. Only your 25 see it. */
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { router } from "expo-router";
-import { BarChart3, Camera, Gamepad2, ImagePlus, Minus, Plus, X } from "lucide-react-native";
+import { BarChart3, Camera, Gamepad2, ImagePlus, Mic, Minus, Plus, X } from "lucide-react-native";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, ZoomIn } from "react-native-reanimated";
@@ -12,7 +12,9 @@ import { CALL_GAMES } from "@/lib/gameCalls";
 import { social, useSocial, type CallKind } from "@/lib/social";
 import { track } from "@/lib/track";
 import { thisWeekIds } from "@/lib/triviaWeeks";
+import { voiceRef } from "@/lib/voice";
 import { pickMedia } from "~/lib/photo";
+import { RecordingBar, useVoiceRecorder, VoiceBubble } from "~/ui/chat/extras";
 import { Avatar, buzz, T } from "~/ui/kit";
 import { C, F } from "~/ui/theme";
 
@@ -24,6 +26,8 @@ export default function NewScene() {
   const [video, setVideo] = useState<string | null>(null);
   const [poll, setPoll] = useState<string[] | null>(null);
   const [call, setCall] = useState<{ kind: CallKind; spots: number; pack?: string } | null>(null);
+  const [voice, setVoice] = useState<{ uri: string; secs: number } | null>(null);
+  const rec = useVoiceRecorder((uri, secs) => setVoice({ uri, secs }));
   const pickGame = (kind: CallKind) =>
     setCall({ kind, spots: CALL_GAMES[kind].max, pack: kind === "trivia" ? thisWeekIds()[0] : undefined });
   const callLine = (c: { kind: CallKind; pack?: string }) => {
@@ -32,14 +36,15 @@ export default function NewScene() {
   };
 
   const options = poll?.map((o) => o.trim()).filter(Boolean) ?? [];
-  const canPost = call ? true : poll ? !!text.trim() && options.length >= 2 : !!text.trim() || !!image || !!video;
+  const canPost = rec.on ? false : call ? true : poll ? !!text.trim() && options.length >= 2 : !!text.trim() || !!image || !!video || !!voice;
   const post = () => {
     if (!canPost) return;
     buzz("success");
     if (call) {
       track("game_call_posted", { game: call.kind, spots: call.spots });
       social.addPost("", text.trim() ? text : callLine(call), undefined, undefined, call);
-    } else if (video && !poll) social.addPost("", text, video);
+    } else if (voice && !poll) social.addPost("", text, undefined, undefined, undefined, undefined, { source: voice.uri, secs: voice.secs });
+    else if (video && !poll) social.addPost("", text, video);
     else social.addPost(poll ? "" : (image ?? ""), text, undefined, poll ? { options, multi: false } : undefined);
     router.back();
   };
@@ -48,6 +53,7 @@ export default function NewScene() {
     if (!m) return;
     setPoll(null);
     setCall(null);
+    setVoice(null);
     setImage(m.kind === "img" ? m.uri : null);
     setVideo(m.kind === "vid" ? m.uri : null);
   };
@@ -78,7 +84,7 @@ export default function NewScene() {
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder={call ? callLine(call) : poll ? "Ask your 25…" : image || video ? "Say something about it…" : "What’s happening?"}
+            placeholder={call ? callLine(call) : poll ? "Ask your 25…" : image || video || voice ? "Say something about it…" : "What’s happening?"}
             placeholderTextColor="rgba(245,241,250,0.4)"
             keyboardAppearance="dark"
             selectionColor={C.lime}
@@ -103,6 +109,17 @@ export default function NewScene() {
         )}
 
         {video && <PickedVideo uri={video} onRemove={() => setVideo(null)} />}
+
+        {voice && !rec.on && (
+          <Animated.View entering={ZoomIn.springify().damping(16)} style={{ marginLeft: 54, flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 12, paddingRight: 6, paddingVertical: 8, borderRadius: 18, backgroundColor: C.fill }}>
+            <View style={{ flex: 1 }}>
+              <VoiceBubble value={voiceRef(voice.uri, voice.secs)} mine={false} />
+            </View>
+            <Pressable onPress={() => setVoice(null)} accessibilityLabel="Remove voice note" hitSlop={8} style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" }}>
+              <X size={18} color={C.ink2} />
+            </Pressable>
+          </Animated.View>
+        )}
 
         {poll && (
           <Animated.View entering={FadeInDown} style={{ marginLeft: 54, gap: 8 }}>
@@ -210,6 +227,11 @@ export default function NewScene() {
         )}
       </ScrollView>
 
+      {rec.on ? (
+        <View style={{ flexDirection: "row", paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(inset.bottom, 12), borderTopWidth: 1, borderTopColor: C.glassLine }}>
+          <RecordingBar secs={rec.secs} onCancel={() => void rec.stop(false)} onSend={() => void rec.stop(true)} sendLabel="Done recording" />
+        </View>
+      ) : (
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: Math.max(inset.bottom, 12), borderTopWidth: 1, borderTopColor: C.glassLine }}>
         <Tool icon={<ImagePlus size={20} color={C.ink} />} label="Photo/video" onPress={() => void addPhoto("library")} />
         {Platform.OS !== "web" && <Tool icon={<Camera size={20} color={C.ink} />} label="Camera" onPress={() => void addPhoto("camera")} />}
@@ -220,6 +242,7 @@ export default function NewScene() {
             setImage(null);
             setVideo(null);
             setCall(null);
+            setVoice(null);
             setPoll(poll ? null : ["", ""]);
           }}
         />
@@ -230,11 +253,27 @@ export default function NewScene() {
             setImage(null);
             setVideo(null);
             setPoll(null);
+            setVoice(null);
             if (call) setCall(null);
             else pickGame("ludo");
           }}
         />
+        {Platform.OS !== "web" && (
+          <Tool
+            icon={<Mic size={20} color={voice ? C.lime : C.ink} />}
+            label="Voice"
+            onPress={() => {
+              setImage(null);
+              setVideo(null);
+              setPoll(null);
+              setCall(null);
+              setVoice(null);
+              void rec.start();
+            }}
+          />
+        )}
       </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

@@ -2,6 +2,7 @@
  * Live layer: the same actions the screens already call, backed by Supabase.
  * Signed out, the app keeps running on demo data (see social.ts).
  */
+import { extOf as voiceExt, parseVoice, voiceRef } from "@/lib/voice";
 import { files } from "@/lib/files";
 import type { RealtimeChannel, Session } from "@supabase/supabase-js";
 import { track } from "@/lib/track";
@@ -110,6 +111,7 @@ type PostRow = {
   media_path: string | null;
   media_type: "image" | "video" | "text";
   caption: string;
+  voice_ref?: string | null;
   created_at: string;
   edited_at?: string | null;
   poll_options?: string[] | null;
@@ -615,6 +617,8 @@ async function loadAll() {
               ...base,
               image: "",
               text: true,
+              voice: p.voice_ref ?? undefined,
+              mediaPath: p.voice_ref ? parseVoice(p.voice_ref)?.src : undefined,
               poll: pollFor(p),
               call: callFor(p.id),
               ask: p.ask_card
@@ -1474,7 +1478,7 @@ registerLive({
     const post = _get().posts.find((p) => p.id === postId);
     const t = caption.trim();
     if (!post || post.by !== "me") return;
-    if (post.text && !t) return fail("A text scene needs some words.");
+    if (post.text && !post.voice && !t) return fail("A text scene needs some words.");
     patch((s) => ({
       ...s,
       posts: s.posts.map((p) => (p.id === postId ? { ...p, caption: t, edited: true } : p)),
@@ -1571,10 +1575,12 @@ registerLive({
     poll?: { options: string[]; multi: boolean },
     call?: { kind: CallKind; spots: number; pack?: string },
     roast?: { game?: string },
+    /** A voice note: a recorded Blob, or (on the phone) the file path. */
+    voice?: { source: Blob | string; secs: number },
   ) {
     if (!myId) return;
     const textOnly = !image && !video;
-    track("post_created", { video: !!video, text: textOnly });
+    track("post_created", { video: !!video, text: textOnly, voice: !!voice });
     const me = myId;
     const id = newId();
     const preview =
@@ -1597,6 +1603,15 @@ registerLive({
               ? { ...poll, counts: poll.options.map(() => 0), mine: [], voters: 0 }
               : undefined,
           call: textOnly && call ? { ...call, joined: [] } : undefined,
+          voice:
+            textOnly && voice
+              ? voiceRef(
+                  typeof voice.source === "string"
+                    ? voice.source
+                    : URL.createObjectURL(voice.source),
+                  voice.secs,
+                )
+              : undefined,
           image: video ? "" : image,
           video: preview,
           caption: caption.trim(),
@@ -1614,6 +1629,10 @@ registerLive({
           : video
             ? await upload("media", video, videoExt)
             : await upload("media", image, "jpg");
+        const voice_ref =
+          textOnly && voice
+            ? voiceRef(await uploadMediaAt("", voice.source, voiceExt(voice.source)), voice.secs)
+            : null;
         await run(
           supabase
             .from("posts")
@@ -1624,6 +1643,7 @@ registerLive({
               media_path,
               media_type: textOnly ? "text" : video ? "video" : "image",
               caption: caption.trim(),
+              ...(voice_ref ? { voice_ref } : {}),
               ...(textOnly && poll
                 ? { poll_options: poll.options.map((o) => o.trim()), poll_multi: poll.multi }
                 : {}),

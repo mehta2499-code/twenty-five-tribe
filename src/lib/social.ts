@@ -3,6 +3,7 @@
  * Client-side only for now. State lives in memory and is saved to localStorage,
  * so a real backend can later replace `load`/`save` without touching screens.
  */
+import { voiceRef } from "@/lib/voice";
 import { useEffect, useSyncExternalStore } from "react";
 import { FRIENDS, ME, getSeatMeta, type Friend } from "@/lib/data";
 
@@ -94,6 +95,8 @@ export type Post = {
   mediaPath?: string;
   /** A text-only post (no photo or video). */
   text?: boolean;
+  /** A voice scene: "voice:<path or url>|<seconds>" (the words are then optional). */
+  voice?: string;
   /** The words were changed after posting. */
   edited?: boolean;
   /** A poll on a text scene. */
@@ -831,8 +834,15 @@ const demo = {
     poll?: { options: string[]; multi: boolean },
     call?: { kind: CallKind; spots: number; pack?: string },
     _roast?: { game?: string },
+    voice?: { source: Blob | string; secs: number },
   ) {
     const post: Post = {
+      voice: voice
+        ? voiceRef(
+            typeof voice.source === "string" ? voice.source : URL.createObjectURL(voice.source),
+            voice.secs,
+          )
+        : undefined,
       call: call ? { ...call, joined: [] } : undefined,
       id: uid(),
       by: "me",
