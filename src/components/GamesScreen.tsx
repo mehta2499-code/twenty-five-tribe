@@ -1,3 +1,4 @@
+import { ON_PASTEL, PASTEL, type Pastel } from "@/components/Pastel";
 import { Tour } from "@/components/Tour";
 import { EarwormSetup, SoloEarworm, SongsLoading } from "@/components/Earworm";
 import { pickGameSongs, type EarCat, type EarLevel, type EarState } from "@/lib/earworm";
@@ -11,7 +12,7 @@ import type { ChessState } from "@/lib/chess";
 import type { PokerState } from "@/lib/poker";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Sparkles, Users, X } from "lucide-react";
+import { ChevronRight, Users, X } from "lucide-react";
 import { Glyph3D } from "@/components/Glyph3D";
 import { SuitIcon } from "@/components/SuitIcon";
 import { GameArt, type ArtKind } from "@/components/GameArt";
@@ -330,18 +331,18 @@ function YourGames({ meId }: { meId: string }) {
   );
 }
 
-/** Each game's card: its colours and its 3D art. */
-const CARD: Record<string, { from: string; to: string; glow: string }> = {
-  earworm: { from: "#4B2BB8", to: "#1A1450", glow: "#8B5CF6" },
-  poker: { from: "#1E8A5A", to: "#0E3B33", glow: "#34D399" },
-  chess: { from: "#F08A24", to: "#9A3A0E", glow: "#FDBA74" },
-  kachuful: { from: "#B03BB0", to: "#4A1A6B", glow: "#E879F9" },
-  trivia: { from: "#2F6BF0", to: "#152A7A", glow: "#60A5FA" },
-  ludo: { from: "#2FA35A", to: "#13492F", glow: "#4ADE80" },
-  word: { from: "#D13E9E", to: "#5A1E8C", glow: "#F472B6" },
-  imposter: { from: "#3B3A9E", to: "#1A1650", glow: "#818CF8" },
-  connect4: { from: "#1E9BD7", to: "#123A8A", glow: "#38BDF8" },
-  penfight: { from: "#C98B52", to: "#5A3518", glow: "#F6B26B" },
+/** Each game's card colour: one soft colour per game, side by side never the same. */
+const CARD: Record<string, Pastel> = {
+  earworm: "lilac",
+  connect4: "sky",
+  penfight: "butter",
+  poker: "mint",
+  chess: "peach",
+  kachuful: "rose",
+  trivia: "sky",
+  ludo: "peach",
+  word: "butter",
+  imposter: "lilac",
 };
 
 /** A wooden letter tile (Word Up's art). */
@@ -395,7 +396,7 @@ function CardArt({ kind }: { kind: string }) {
     <Glyph3D
       emoji={emoji}
       size={size}
-      style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.45))", ...style }}
+      style={{ filter: "drop-shadow(0 8px 10px rgba(23,21,31,0.28))", ...style }}
     />
   );
   switch (kind) {
@@ -419,7 +420,7 @@ function CardArt({ kind }: { kind: string }) {
         <Glyph3D
           name="dice"
           size={76}
-          style={{ filter: "drop-shadow(0 10px 14px rgba(0,0,0,0.45))" }}
+          style={{ filter: "drop-shadow(0 8px 10px rgba(23,21,31,0.28))" }}
         />
       );
     case "word":
@@ -462,62 +463,41 @@ function GameTile({
   tour?: string;
   wide?: boolean;
 }) {
-  const c = CARD[art] ?? { from: "#3A3550", to: "#1A1726", glow: "#A78BFA" };
+  const tone = PASTEL[CARD[art] ?? "lilac"];
   return (
     <button
       onClick={onClick}
       data-tour={tour}
-      className={`relative overflow-hidden rounded-[24px] text-left active:scale-[0.97] transition-transform ${wide ? "col-span-2" : ""}`}
-      style={{
-        minHeight: 122,
-        background: `radial-gradient(120% 90% at 70% 20%, ${c.glow}55, transparent 60%), linear-gradient(150deg, ${c.from}, ${c.to})`,
-        border: "1px solid rgba(255,255,255,0.22)",
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -10px 24px rgba(0,0,0,0.25), 0 10px 24px -10px ${c.glow}99`,
-        color: "#fff",
-      }}
+      className={`relative overflow-hidden rounded-[26px] text-left active:scale-[0.97] transition-transform ${wide ? "col-span-2" : ""}`}
+      style={{ minHeight: 132, background: tone, color: ON_PASTEL }}
     >
-      {/* Glass shine across the top */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1/2 pointer-events-none"
-        style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.14), transparent)" }}
-      />
       {badge && (
         <span
-          className="absolute left-3 top-3 z-[1] text-[11px] font-black px-2.5 py-1 rounded-full"
-          style={{
-            background: "linear-gradient(180deg, #FFD86B, #F5B83A)",
-            color: "#3A2400",
-            letterSpacing: "0.04em",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.35)",
-          }}
+          className="absolute left-3.5 top-3.5 z-[1] text-[10.5px] font-black px-2.5 py-1 rounded-full"
+          style={{ background: ON_PASTEL, color: "#fff", letterSpacing: "0.06em" }}
         >
           {badge}
         </span>
       )}
       <span
         className="absolute"
-        style={{ right: wide ? "30%" : 12, top: 10, lineHeight: 0 }}
+        style={{ right: wide ? "30%" : 8, top: 10, lineHeight: 0, transform: "scale(1.08)" }}
         aria-hidden="true"
       >
         <CardArt kind={art} />
       </span>
       <span
-        className="absolute left-3.5 bottom-3 right-14 font-extrabold leading-tight"
-        style={{ fontSize: 16.5, textShadow: "0 2px 6px rgba(0,0,0,0.35)" }}
+        className="absolute left-3.5 bottom-3.5 right-12 display leading-[1.08]"
+        style={{ fontSize: 16 }}
       >
         {title}
       </span>
       <span
         aria-hidden="true"
-        className="absolute right-3 bottom-3 w-9 h-9 rounded-full flex items-center justify-center"
-        style={{
-          background: "rgba(10,8,24,0.45)",
-          border: "1px solid rgba(255,255,255,0.25)",
-          backdropFilter: "blur(6px)",
-        }}
+        className="absolute right-3 bottom-3 w-8 h-8 rounded-full flex items-center justify-center"
+        style={{ background: ON_PASTEL, color: "#fff" }}
       >
-        <ChevronRight size={19} strokeWidth={2.6} />
+        <ChevronRight size={17} strokeWidth={2.8} />
       </span>
     </button>
   );
@@ -633,14 +613,10 @@ export function GamesScreen({ mode }: { mode: "home" | "more" }) {
       {/* Everything you play with your 25 (live, just for fun). */}
       <section className="px-5 mt-7" aria-label="All games" id="play-with-your-25">
         <div className="flex items-center justify-between mb-3 px-1">
-          <h2 className="flex items-center gap-2 font-extrabold" style={{ fontSize: 20 }}>
-            <Sparkles size={20} style={{ color: "#C084FC" }} aria-hidden="true" />
+          <h2 className="display" style={{ fontSize: 19 }}>
             Play with your 25
           </h2>
-          <span
-            className="flex items-center gap-1.5 font-bold"
-            style={{ fontSize: 13, color: "#B9A8F5" }}
-          >
+          <span className="flex items-center gap-1.5 font-bold meta" style={{ fontSize: 13 }}>
             <Users size={15} aria-hidden="true" /> 10 games
           </span>
         </div>

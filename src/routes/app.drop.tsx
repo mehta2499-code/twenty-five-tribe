@@ -34,6 +34,17 @@ import {
   type DropTeaser,
 } from "@/lib/drop";
 import { personOf } from "@/components/FeedUI";
+import {
+  BigNum,
+  Blocks,
+  CameraArt,
+  HourglassArt,
+  Kicker,
+  ON_PASTEL,
+  PastelCard,
+  pastelButton,
+  type Pastel,
+} from "@/components/Pastel";
 import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "@/components/CommentPhoto";
 import { calendarDay as today } from "@/lib/daily";
 import { onShot, refreshDropBadge, takeShot } from "@/lib/dropBadge";
@@ -134,7 +145,7 @@ function DropScreen() {
     <div className="pb-8">
       <PageBand
         ring
-        title="The 25 Drop"
+        title="The Drop"
         sub="Once a day, at a surprise time. 10 minutes to post a real photo (and one more later, if you like). Post yours to see theirs."
         actions={
           <Link
@@ -168,16 +179,31 @@ function DropScreen() {
         </Link>
       )}
 
-      {/* Your 25's Drops, blurred until you post: up top, so you see who's in. */}
+      <DropHero
+        phase={phase}
+        clockLeft={`${mm}:${ss}`}
+        at={at}
+        yesterday={yesterday}
+        posted={!!data.mine}
+        streak={data.mine?.streak ?? 0}
+        dropped={data.mine ? data.others.length + 1 : data.teasers.length}
+        total={mutualFriends().length + (data.mine ? 1 : 0)}
+        second={!data.mine ? "none" : data.mine.image2 ? "done" : image2 ? "none" : "open"}
+        onCamera={() => setCam(data.mine ? 2 : 1)}
+      />
+
+      {/* Your 25's Drops, blurred until you post, so you see who's in. */}
       {!data.mine && data.teasers.length > 0 && (
         <section className="px-5 mb-5">
-          <div className="card p-4 flex items-center gap-3">
-            <Lock size={20} className="text-faint shrink-0" />
-            <p className="text-cool text-[14px] leading-snug">
-              {data.teasers.length} of your 25 dropped. Post yours to see them.
-            </p>
+          <div className="flex items-baseline justify-between mb-2.5 mt-6 px-1">
+            <h2 className="display" style={{ fontSize: 19 }}>
+              Already in
+            </h2>
+            <span className="meta font-bold" style={{ fontSize: 13 }}>
+              <Lock size={13} className="inline -mt-0.5" aria-hidden="true" /> Post to see them
+            </span>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             {data.teasers.map((t) => (
               <TeaserCard
                 key={t.id}
@@ -185,109 +211,13 @@ function DropScreen() {
                 onTap={() => setToast("Post your Drop to see theirs 🔒")}
               />
             ))}
-          </div>
-        </section>
-      )}
-
-      {phase === "before" && !data.mine && (
-        <section className="px-5">
-          <div className="card p-6 text-center">
-            <p className="text-5xl float">⏳</p>
-            <p className="heading mt-3">Today's Drop hasn't happened yet</p>
-            <p className="meta mt-1">
-              It lands at a surprise time between 10 AM and 10 PM. Keep 25 close.
-            </p>
-          </div>
-        </section>
-      )}
-
-      {phase !== "before" && !data.mine && (
-        <section className="px-5">
-          <div
-            className="rounded-[24px] p-4 text-center"
-            style={{
-              background: phase === "now" ? "var(--lime)" : "var(--sun)",
-              color: "var(--on-accent)",
-              border: "var(--bd)",
-              boxShadow: "var(--pop)",
-            }}
-          >
-            {phase === "now" ? (
-              <>
-                <p className="display" style={{ fontSize: 30 }}>
-                  DROP TIME
-                </p>
-                <p className="display tabular-nums mt-1" style={{ fontSize: 40 }}>
-                  {mm}:{ss}
-                </p>
-                <p className="font-bold text-[13px]">left to post on time</p>
-              </>
-            ) : (
-              <>
-                <p className="display" style={{ fontSize: 24 }}>
-                  The Drop was at {clock(at)}
-                  {yesterday ? " yesterday" : ""}
-                </p>
-                <p className="font-bold text-[13px] mt-1">
-                  You can still post. Everyone will see it's late ⏰
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="mt-4">
-            <button
-              onClick={() => setCam(1)}
-              className="w-full rounded-3xl flex flex-col items-center justify-center gap-3"
-              style={{
-                aspectRatio: "3 / 4",
-                background: "var(--fill)",
-                border: "2px dashed var(--line-2, rgba(255,255,255,0.3))",
-              }}
-            >
-              <span
-                className="w-20 h-20 rounded-full flex items-center justify-center"
-                style={{
-                  background: "var(--lime)",
-                  color: "var(--on-accent)",
-                  border: "var(--bd)",
-                }}
-              >
-                <Camera size={34} />
-              </span>
-              <span className="font-bold text-cream">Take your Drop</span>
-              <span className="meta">Tap for a photo · hold for a 10-second video</span>
-            </button>
+            <StillHiding n={mutualFriends().length - data.teasers.length} />
           </div>
         </section>
       )}
 
       {data.mine && (
         <section className="px-5 mb-4">
-          <div className="flex items-center gap-3">
-            {(data.mine.streak ?? 0) > 0 && (
-              <span
-                className="sticker !text-[13px] shrink-0"
-                style={{ transform: "rotate(-3deg)" }}
-                aria-label={`Your Drop streak: day ${data.mine.streak}`}
-              >
-                🔥 Day {data.mine.streak}
-              </span>
-            )}
-            {!data.mine.image2 && !image2 && (
-              <button
-                onClick={() => setCam(2)}
-                className="flex-1 btn-secondary min-h-[44px] text-[14px]"
-              >
-                <Camera size={17} aria-hidden="true" /> Add a second Drop · 1 left today
-              </button>
-            )}
-            {data.mine.image2 && (
-              <span className="meta text-[13px]">
-                Both of today's Drops are in. See you tomorrow.
-              </span>
-            )}
-          </div>
           {image2 && (
             <div className="mt-3 card p-3">
               <div
@@ -341,11 +271,16 @@ function DropScreen() {
 
       {data.mine && (
         <section className="px-5">
-          {yesterday && (
-            <p className="meta mb-3 px-1">
-              Yesterday's Drop. It stays up until today's lands, at a surprise time.
-            </p>
-          )}
+          <div className="flex items-baseline justify-between mb-2.5 mt-6 px-1">
+            <h2 className="display" style={{ fontSize: 19 }}>
+              {yesterday ? "Yesterday's Drops" : "Today's Drops"}
+            </h2>
+            {yesterday && (
+              <span className="meta font-bold" style={{ fontSize: 12.5 }}>
+                Up until today's lands
+              </span>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <DropCard post={data.mine} onOpen={() => setOpen(data.mine!.id)} />
             {data.others.map((p) => (
@@ -355,16 +290,6 @@ function DropScreen() {
         </section>
       )}
 
-      {!data.mine && !data.teasers.length && (
-        <section className="px-5 mt-6">
-          <div className="card p-4 flex items-center gap-3">
-            <Lock size={20} className="text-faint shrink-0" />
-            <p className="text-cool text-[14px] leading-snug">
-              Your 25's drops stay blurred until you post yours. That's the deal.
-            </p>
-          </div>
-        </section>
-      )}
       {open && data && (
         <DropViewer
           posts={[...(data.mine ? [data.mine] : []), ...data.others]}
@@ -508,6 +433,182 @@ function DropScreen() {
 }
 
 /** A friend's Drop before you've posted: blurred, locked, just who and when. */
+/**
+ * The Drop at a glance: one soft card with the one thing that matters now
+ * (the countdown, when it was, or that you're in), who's dropped as blocks,
+ * and the button to take yours.
+ */
+function DropHero({
+  phase,
+  clockLeft,
+  at,
+  yesterday,
+  posted,
+  streak,
+  dropped,
+  total,
+  second,
+  onCamera,
+}: {
+  phase: "before" | "now" | "after";
+  clockLeft: string;
+  at: number;
+  yesterday: boolean;
+  posted: boolean;
+  streak: number;
+  dropped: number;
+  total: number;
+  second: "open" | "done" | "none";
+  onCamera: () => void;
+}) {
+  const tone: Pastel = posted
+    ? "mint"
+    : phase === "now"
+      ? "peach"
+      : phase === "after"
+        ? "butter"
+        : "lilac";
+  const counts = total > 0 && (posted || phase !== "before");
+  return (
+    <section className="px-5">
+      <PastelCard tone={tone}>
+        {!posted && phase !== "before" && (
+          <CameraArt
+            size={150}
+            style={{ position: "absolute", right: -18, top: 16, transform: "rotate(-12deg)" }}
+          />
+        )}
+        {!posted && phase === "before" && (
+          <HourglassArt
+            size={104}
+            style={{ position: "absolute", right: 6, top: 12, transform: "rotate(8deg)" }}
+          />
+        )}
+        <div className="relative" style={{ maxWidth: posted ? undefined : "62%" }}>
+          {posted ? (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <Kicker>You're in</Kicker>
+                {streak > 0 && (
+                  <span
+                    className="rounded-full px-2.5 py-1 font-extrabold"
+                    style={{ background: ON_PASTEL, color: "#fff", fontSize: 12.5 }}
+                    aria-label={`Your Drop streak: day ${streak}`}
+                  >
+                    🔥 Day {streak}
+                  </span>
+                )}
+              </div>
+              <BigNum size={46} tail={`of ${total}`} style={{ marginTop: 10 }}>
+                {dropped}
+              </BigNum>
+              <p className="font-bold mt-1.5" style={{ fontSize: 13.5, opacity: 0.72 }}>
+                dropped so far{yesterday ? " (yesterday's Drop)" : ""}
+              </p>
+            </>
+          ) : phase === "now" ? (
+            <>
+              <Kicker>Live now · closes in</Kicker>
+              <BigNum size={48} style={{ marginTop: 10 }}>
+                {clockLeft}
+              </BigNum>
+              <p className="font-bold mt-1.5" style={{ fontSize: 13.5, opacity: 0.72 }}>
+                left to post on time
+              </p>
+            </>
+          ) : phase === "after" ? (
+            <>
+              <Kicker>{yesterday ? "Yesterday's Drop was at" : "Today's Drop was at"}</Kicker>
+              <BigNum size={44} tail={clockParts(at)[1]} style={{ marginTop: 10 }}>
+                {clockParts(at)[0]}
+              </BigNum>
+              <p className="font-bold mt-1.5" style={{ fontSize: 13.5, opacity: 0.72 }}>
+                You can still post. Everyone will see it's late ⏰
+              </p>
+            </>
+          ) : (
+            <>
+              <Kicker>Next Drop</Kicker>
+              <BigNum size={44} style={{ marginTop: 10 }}>
+                Soon
+              </BigNum>
+              <p className="font-bold mt-1.5" style={{ fontSize: 13.5, opacity: 0.72 }}>
+                A surprise time between 10 AM and 10 PM. Keep 25 close.
+              </p>
+            </>
+          )}
+        </div>
+        {counts && (
+          <div className="relative mt-4">
+            {!posted && (
+              <div className="flex justify-between font-extrabold mb-1.5" style={{ fontSize: 13 }}>
+                <span>
+                  {dropped} of {total} dropped
+                </span>
+                <span style={{ opacity: 0.6 }}>
+                  {dropped ? `${Math.max(0, total - dropped)} to go` : "be the first"}
+                </span>
+              </div>
+            )}
+            <Blocks
+              on={dropped}
+              total={total}
+              height={18}
+              label={`${dropped} of ${total} dropped`}
+            />
+          </div>
+        )}
+        {!posted && phase !== "before" && (
+          <button onClick={onCamera} className="relative mt-4 w-full" style={pastelButton}>
+            <Camera size={18} aria-hidden="true" /> Take your Drop
+          </button>
+        )}
+        {posted && second === "open" && (
+          <button onClick={onCamera} className="relative mt-4 w-full" style={pastelButton}>
+            <Camera size={18} aria-hidden="true" /> Add a second Drop · 1 left today
+          </button>
+        )}
+        {posted && second === "done" && (
+          <p className="relative mt-3 font-bold" style={{ fontSize: 13, opacity: 0.7 }}>
+            Both of today's Drops are in. See you tomorrow.
+          </p>
+        )}
+      </PastelCard>
+    </section>
+  );
+}
+
+/** The last tile of the blurred grid: how many haven't dropped yet. */
+function StillHiding({ n }: { n: number }) {
+  if (n <= 0) return null;
+  return (
+    <div
+      className="rounded-3xl flex flex-col items-center justify-center gap-1 text-center px-3"
+      style={{
+        aspectRatio: "3 / 4",
+        border: "2px dashed var(--line)",
+        background: "var(--surface)",
+      }}
+    >
+      <span style={{ fontSize: 28 }} aria-hidden="true">
+        🫣
+      </span>
+      <span className="font-extrabold text-cream" style={{ fontSize: 14 }}>
+        {n} still hiding
+      </span>
+      <span className="meta" style={{ fontSize: 12 }}>
+        They'll show up here
+      </span>
+    </div>
+  );
+}
+
+/** The Drop's time (India time) as ["4:12", "PM"]. */
+const clockParts = (ms: number) => {
+  const [t, ap = ""] = clock(ms).split(/\s+/);
+  return [t, ap.toUpperCase()] as const;
+};
+
 function TeaserCard({ t, onTap }: { t: DropTeaser; onTap: () => void }) {
   const f = friendById(t.id);
   return (
