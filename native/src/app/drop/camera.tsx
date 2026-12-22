@@ -1,5 +1,6 @@
 /**
- * The Drop camera: full screen, flip and flash, a big shutter. Take it, add a
+ * The Drop camera: full screen, flip and flash, pinch to zoom, a big shutter.
+ * Selfies are saved mirrored, the way the preview shows them. Take it, add a
  * caption, drop it. (Photos only: no picking from your library, it's meant to be now.)
  */
 import { CameraView, useCameraPermissions, type CameraType } from "expo-camera";
@@ -23,6 +24,9 @@ export default function DropCamera() {
   const cam = useRef<CameraView>(null);
   const [facing, setFacing] = useState<CameraType>("back");
   const [flash, setFlash] = useState(false);
+  // Pinch to zoom: expo-camera's zoom runs 0 (none) to 1 (the most this camera can).
+  const [zoom, setZoom] = useState(0);
+  const pinch = useRef<{ dist: number; zoom: number } | null>(null);
   const [ready, setReady] = useState(false);
   const [shot, setShot] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
@@ -89,14 +93,44 @@ export default function DropCamera() {
             <Image source={{ uri: shot }} style={{ flex: 1 }} contentFit="cover" />
           </Animated.View>
         ) : (
-          <CameraView
-            ref={cam}
+          <View
             style={{ flex: 1 }}
-            facing={facing}
-            flash={flash ? "on" : "off"}
-            mirror={facing === "front"}
-            onCameraReady={() => setReady(true)}
-          />
+            onTouchStart={(e) => {
+              const t = e.nativeEvent.touches;
+              if (t.length === 2) pinch.current = { dist: Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY), zoom };
+            }}
+            onTouchMove={(e) => {
+              const t = e.nativeEvent.touches;
+              if (!pinch.current || t.length !== 2) return;
+              const d = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+              // Spread your fingers twice as far apart for about half the range.
+              setZoom(Math.min(1, Math.max(0, pinch.current.zoom + (d / pinch.current.dist - 1) * 0.45)));
+            }}
+            onTouchEnd={(e) => {
+              if (e.nativeEvent.touches.length < 2) pinch.current = null;
+            }}
+          >
+            <CameraView
+              ref={cam}
+              style={{ flex: 1 }}
+              facing={facing}
+              flash={flash ? "on" : "off"}
+              mirror={facing === "front"}
+              zoom={zoom}
+              onCameraReady={() => setReady(true)}
+            />
+            {zoom > 0.01 && (
+              <Pressable
+                onPress={() => (buzz("select"), setZoom(0))}
+                accessibilityLabel="Zoom back out"
+                style={{ position: "absolute", bottom: 14, alignSelf: "center", paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center" }}
+              >
+                <T size={13} weight="extrabold" color={C.sun}>
+                  Zoomed in · tap for 1×
+                </T>
+              </Pressable>
+            )}
+          </View>
         )}
         <Animated.View pointerEvents="none" style={[{ position: "absolute", inset: 0, backgroundColor: "#fff" }, whiteStyle]} />
       </View>
@@ -147,6 +181,7 @@ export default function DropCamera() {
                 buzz("select");
                 setReady(false);
                 setFacing((f) => (f === "back" ? "front" : "back"));
+                setZoom(0);
               }}
               accessibilityLabel="Flip camera"
               style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" }}

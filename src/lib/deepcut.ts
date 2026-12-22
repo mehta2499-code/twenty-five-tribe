@@ -158,54 +158,52 @@ export function match(p: Prompt, input: string): CutAnswer | null {
   return best ? { name: best.e.name, key: best.e.key, tier: best.e.tier } : null;
 }
 
-/** Does this typed word fit this answer word (a start of it, or one slip away)? */
-function wordFits(typed: string, word: string) {
-  if (word.startsWith(typed)) return true;
+/** Is this typed word the same as this answer word, give or take one slip? */
+function sameWord(typed: string, word: string) {
+  if (typed === word) return true;
   const a = loose(typed);
   const b = loose(word);
-  if (b.startsWith(a)) return true;
-  return a.length >= 4 && a[0] === b[0] && distance(a, b.slice(0, a.length + 1), 1) <= 1;
+  if (a === b) return true;
+  return a.length >= 4 && a[0] === b[0] && distance(a, b, 1) <= 1;
 }
 
 /**
- * Answers close to what's been typed so far, best first (at most `max`), for
- * the suggestions under the box: "harry met sejal" → Jab Harry Met Sejal,
- * "chenai" → Chennai Super Kings. Only from 3 letters on, and only answers
- * that every typed word fits, so it helps you finish an answer you're
- * thinking of rather than handing out the list. Tiers stay hidden.
+ * After a wrong answer: the answers it was very nearly, best first (at most
+ * `max`), for "Did you mean…?". Nothing while typing, and nothing for a
+ * guess that is only a start of something ("re" never shows the list). It
+ * has to be almost the whole answer:
+ *  - most of the answer, word for word ("harry met sejal" → Jab Harry Met Sejal), or
+ *  - the whole answer with a slip or two more than an answer forgives.
  */
-export function suggest(p: Prompt, input: string, max = 3): CutAnswer[] {
+export function closeAnswers(p: Prompt, input: string, max = 2): CutAnswer[] {
   const typed = clean(input);
-  if (bare(typed).length < 3) return [];
-  const words = typed.split(" ");
-  const whole = loose(typed);
+  const b = bare(typed);
+  if (b.length < 4) return [];
+  const words = typed.split(" ").filter(Boolean);
+  const k = loose(typed);
   const scored: { e: Entry; s: number }[] = [];
   for (const e of entries(p)) {
     let best = 0;
     for (const name of e.names) {
-      const nw = clean(name).split(" ");
       const c = clean(name);
-      let s = 0;
-      if (c.startsWith(typed)) s = 4;
-      else if (c.includes(typed)) s = 3;
-      else if (words.every((w) => nw.some((x) => wordFits(w, x)))) s = 2;
-      else if (whole.length >= 4 && e.keys.some((k) => k.includes(whole))) s = 1.5;
-      else if (
-        whole.length >= 5 &&
-        e.keys.some(
-          (k) =>
-            k[0] === whole[0] &&
-            distance(whole, k.slice(0, whole.length), allowed(whole.length)) <=
-              allowed(whole.length),
-        )
-      )
-        s = 1;
-      best = Math.max(best, s);
+      const cb = bare(name);
+      const share = b.length / cb.length;
+      // Most of it, every typed word a word of the answer.
+      const nw = c.split(" ");
+      if (share >= 0.6 && share <= 1.2 && words.every((w) => nw.some((x) => sameWord(w, x))))
+        best = Math.max(best, 1 + share);
+      // The whole thing, a little misspelt.
+      const key = loose(name);
+      if (key.length >= 5 && key[0] === k[0] && Math.abs(key.length - k.length) <= 2) {
+        const tol = allowed(key.length) + 1;
+        const d = distance(k, key, tol);
+        if (d <= tol) best = Math.max(best, 2 - d / (tol + 1));
+      }
     }
     if (best) scored.push({ e, s: best });
   }
   return scored
-    .sort((a, b) => b.s - a.s || a.e.name.length - b.e.name.length)
+    .sort((x, y) => y.s - x.s || x.e.name.length - y.e.name.length)
     .slice(0, max)
     .map(({ e }) => ({ name: e.name, key: e.key, tier: e.tier }));
 }

@@ -1,8 +1,9 @@
 /**
  * The Drop camera, Snapchat style: tap the shutter for a photo, press and hold
  * it to record a video (up to 10 seconds, a ring fills as it goes). Flip
- * between the back and front camera. The camera is always switched off when
- * this closes.
+ * between the back and front camera, pinch (or tap 1×/2×/3×) to zoom. Selfies
+ * are saved the way the preview shows them (mirrored). The camera is always
+ * switched off when this closes.
  *
  * If the phone won't let us open the camera (no permission, old browser),
  * it offers the phone's own camera instead.
@@ -53,6 +54,16 @@ export function DropCamera({
   const poster = useRef<string>("");
   const started = useRef(0);
   const raf = useRef(0);
+  // Zoom: the camera's own (where the browser allows it), else we crop in.
+  const [zoom, setZoom] = useState(1);
+  const [hwZoom, setHwZoom] = useState<{ min: number; max: number } | null>(null);
+  const zoomRef = useRef(1);
+  const pinch = useRef<{ dist: number; zoom: number } | null>(null);
+  const drawRaf = useRef(0);
+  const maxZoom = hwZoom ? Math.min(hwZoom.max, 5) : 3;
+  /** How much we crop in ourselves (1 when the camera zooms for us). */
+  const crop = hwZoom ? 1 : zoom;
+  const mirrored = facing === "user";
 
   const stopStream = () => {
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -86,6 +97,14 @@ export function DropCamera({
           return;
         }
         stream.current = s;
+        // Can this camera zoom itself? (Chrome on Android, newer iPhones.)
+        const track = s.getVideoTracks()[0];
+        const caps = track?.getCapabilities?.() as
+          | { zoom?: { min: number; max: number } }
+          | undefined;
+        setHwZoom(caps?.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null);
+        zoomRef.current = 1;
+        setZoom(1);
         const v = videoRef.current;
         if (v) {
           v.srcObject = s;
@@ -109,31 +128,90 @@ export function DropCamera({
     () => () => {
       if (holdTimer.current) clearTimeout(holdTimer.current);
       cancelAnimationFrame(raf.current);
+      cancelAnimationFrame(drawRaf.current);
       if (recorder.current?.state === "recording") recorder.current.stop();
       stopStream();
     },
     [],
   );
 
-  /**
-   * The current frame as a JPEG, cut to the 3:4 frame you saw (selfies saved
-   * the right way round).
-   */
-  const grab = () => {
-    const v = videoRef.current!;
+  const zoomTo = (z: number) => {
+    const next = Math.round(Math.min(maxZoom, Math.max(1, z)) * 10) / 10;
+    if (next === zoomRef.current) return;
+    zoomRef.current = next;
+    setZoom(next);
+    const track = stream.current?.getVideoTracks()[0];
+    if (hwZoom && track)
+      track
+        .applyConstraints({
+          advanced: [{ zoom: Math.max(hwZoom.min, next) } as MediaTrackConstraintSet],
+        })
+        .catch(() => setHwZoom(null)); // it said it could, but can't: crop instead
+  };
+
+  /** The part of the frame the viewfinder shows: the middle 3:4, cut in by the zoom. */
+  const frameOf = (v: HTMLVideoElement) => {
     const w = v.videoWidth || 1440;
     const h = v.videoHeight || 1920;
-    // The middle 3:4 of the frame, exactly what the viewfinder showed.
     let sw = w;
     let sh = h;
     if (w / h > 3 / 4) sw = Math.round((h * 3) / 4);
     else sh = Math.round((w * 4) / 3);
+    const z = hwZoom ? 1 : zoomRef.current;
+    sw = Math.round(sw / z);
+    sh = Math.round(sh / z);
+    return { sx: (w - sw) / 2, sy: (h - sh) / 2, sw, sh };
+  };
+  /** Draw what the viewfinder shows (zoomed, selfies mirrored) onto a canvas. */
+  const draw = (c: HTMLCanvasElement, v: HTMLVideoElement) => {
+    const { sx, sy, sw, sh } = frameOf(v);
+    const ctx = c.getContext("2d")!;
+    ctx.save();
+    if (mirrored) {
+      ctx.translate(c.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    ctx.restore();
+  };
+
+  /** The current frame as a JPEG: exactly what the viewfinder showed. */
+  const grab = () => {
+    const v = videoRef.current!;
+    const { sh, sw } = frameOf(v);
     const scale = Math.min(1, 1440 / sh);
     const c = document.createElement("canvas");
     c.width = Math.round(sw * scale);
     c.height = Math.round(sh * scale);
-    c.getContext("2d")!.drawImage(v, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    draw(c, v);
     return c.toDataURL("image/jpeg", 0.88);
+  };
+
+  /**
+   * What to record. Straight from the camera when it already looks right;
+   * when we're cropping in or it's a selfie, from a canvas showing what you see.
+   */
+  const recordSource = (s: MediaStream) => {
+    const v = videoRef.current;
+    const canvasOk = typeof HTMLCanvasElement.prototype.captureStream === "function";
+    if (!v || !canvasOk || (!mirrored && (hwZoom || zoomRef.current === 1))) return { src: s };
+    const c = document.createElement("canvas");
+    c.width = 1080;
+    c.height = 1440;
+    const loop = () => {
+      draw(c, v);
+      drawRaf.current = requestAnimationFrame(loop);
+    };
+    loop();
+    const canvasStream = c.captureStream(30);
+    const src = new MediaStream([...canvasStream.getVideoTracks(), ...s.getAudioTracks()]);
+    return {
+      src,
+      done: () => {
+        cancelAnimationFrame(drawRaf.current);
+        canvasStream.getTracks().forEach((t) => t.stop());
+      },
+    };
   };
 
   const takePhoto = () => {
@@ -156,16 +234,18 @@ export function DropCamera({
     // The browser's default bitrate is low (blocky, smeary video): ask for a
     // proper one. 10 seconds at 6 Mbps is about 8 MB.
     const quality = { videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 128_000 };
+    const { src, done } = recordSource(s);
     let r: MediaRecorder;
     try {
-      r = new MediaRecorder(s, type ? { mimeType: type, ...quality } : quality);
+      r = new MediaRecorder(src, type ? { mimeType: type, ...quality } : quality);
     } catch {
-      r = type ? new MediaRecorder(s, { mimeType: type }) : new MediaRecorder(s);
+      r = type ? new MediaRecorder(src, { mimeType: type }) : new MediaRecorder(src);
     }
     recorder.current = r;
     r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
     r.onstop = async () => {
       cancelAnimationFrame(raf.current);
+      done?.();
       setRecording(false);
       const mime = r.mimeType || type || "video/mp4";
       const blob = new Blob(chunks.current, { type: mime.split(";")[0] });
@@ -262,6 +342,23 @@ export function DropCamera({
         {/* The viewfinder: a 3:4 frame, the same shape a Drop is shown in. */}
         <div
           className="relative overflow-hidden rounded-[28px]"
+          onTouchStart={(e) => {
+            if (e.touches.length !== 2) return;
+            const [a, b] = [e.touches[0], e.touches[1]];
+            pinch.current = {
+              dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+              zoom: zoomRef.current,
+            };
+          }}
+          onTouchMove={(e) => {
+            if (!pinch.current || e.touches.length !== 2) return;
+            const [a, b] = [e.touches[0], e.touches[1]];
+            const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+            zoomTo((pinch.current.zoom * d) / pinch.current.dist);
+          }}
+          onTouchEnd={(e) => {
+            if (e.touches.length < 2) pinch.current = null;
+          }}
           style={{
             aspectRatio: "3 / 4",
             width: "100%",
@@ -276,8 +373,11 @@ export function DropCamera({
             playsInline
             autoPlay
             className="absolute inset-0 w-full h-full object-cover"
-            // Selfie preview mirrored, like a mirror (the saved photo isn't).
-            style={{ transform: facing === "user" ? "scaleX(-1)" : undefined }}
+            // Selfies mirrored, like a mirror (and saved that way too).
+            style={{
+              transform: `${mirrored ? "scaleX(-1) " : ""}scale(${crop})`,
+              transition: pinch.current ? undefined : "transform 120ms",
+            }}
           />
           {blocked && (
             <div
@@ -325,6 +425,41 @@ export function DropCamera({
         hidden={blocked}
         className="relative z-10 flex flex-col items-center gap-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))]"
       >
+        {ready && (
+          <div
+            className="flex items-center gap-1 rounded-full p-1"
+            style={{ background: "rgba(255,255,255,0.12)" }}
+            role="group"
+            aria-label="Zoom"
+          >
+            {[1, 2, 3]
+              .filter((z) => z <= maxZoom)
+              .map((z, i, all) => {
+                const on = zoom >= z && (i === all.length - 1 || zoom < all[i + 1]);
+                return (
+                  <button
+                    key={z}
+                    type="button"
+                    onClick={() => zoomTo(z)}
+                    aria-label={`Zoom ${z}×`}
+                    aria-pressed={on}
+                    className="rounded-full font-extrabold tabular-nums flex items-center justify-center"
+                    style={{
+                      minWidth: on ? 46 : 36,
+                      height: 36,
+                      padding: "0 8px",
+                      fontSize: on ? 13.5 : 12.5,
+                      color: on ? "#FFD84D" : "#fff",
+                      background: on ? "rgba(0,0,0,0.55)" : "transparent",
+                      transition: "all 120ms",
+                    }}
+                  >
+                    {on ? `${zoom}×` : z}
+                  </button>
+                );
+              })}
+          </div>
+        )}
         <p
           className="text-[13.5px] font-bold"
           style={{ color: "#fff", textShadow: "0 1px 6px rgba(0,0,0,0.6)" }}

@@ -21,7 +21,7 @@ import {
   answersFor,
   match,
   promptsFor,
-  suggest,
+  closeAnswers,
   type CutAnswer,
 } from "@/lib/deepcut";
 
@@ -237,8 +237,8 @@ function Round({
   }, []);
   useEffect(() => input.current?.focus(), []);
 
-  // Close answers to what's typed so far; tap one to answer with it.
-  const hints = useMemo(() => (got ? [] : suggest(prompt, text)), [prompt, text, got]);
+  // Only after a wrong answer that was very nearly right: "Did you mean…?"
+  const [hints, setHints] = useState<CutAnswer[]>([]);
   const submit = (chosen?: CutAnswer) => {
     const s = text.trim();
     if ((!s && !chosen) || locked.current) return;
@@ -254,8 +254,10 @@ function Round({
       buzz(40);
       setNope(s);
       if (misses.current.length < 5) misses.current.push(`${n}|${s.slice(0, 80)}`);
-      // Keep the text when there are close answers to pick from; else clear it.
-      if (!suggest(prompt, s).length) setText("");
+      // Keep the text when it was nearly an answer (to fix or pick); else clear it.
+      const close = closeAnswers(prompt, s);
+      setHints(close);
+      if (!close.length) setText("");
       input.current?.focus();
     }
   };
@@ -327,6 +329,7 @@ function Round({
               onChange={(e) => {
                 setText(e.target.value);
                 setNope(null);
+                setHints([]);
               }}
               maxLength={80}
               autoComplete="off"
