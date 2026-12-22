@@ -18,6 +18,7 @@ import { LazyVideo } from "@/components/LazyVideo";
 import { GifPicker, RichBubble, isRich } from "@/components/GifPicker";
 import { CommentPhoto, CommentPhotoButton, isPhotoRef } from "@/components/CommentPhoto";
 import { VoicePlayer } from "@/components/ChatExtras";
+import { Kicker, ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { EditSheet, PollView, TagPicker, Tagged, withTag } from "@/components/SceneParts";
 import { meView, social, timeAgo, useSocial, type Post } from "@/lib/social";
 
@@ -104,10 +105,10 @@ function SceneRow({
         </button>
         {post.voice && (
           <div
-            className="mt-2 rounded-2xl pl-2.5 pr-3 py-1.5 text-cream"
-            style={{ border: "1px solid var(--line)", background: "var(--fill)", maxWidth: 320 }}
+            className="mt-2 rounded-[22px] pl-2.5 pr-3.5 py-2"
+            style={{ background: PASTEL.mint, color: ON_PASTEL, maxWidth: 340 }}
           >
-            <VoicePlayer value={post.voice} mine={false} />
+            <VoicePlayer value={post.voice} mine />
           </div>
         )}
         {post.poll && <PollView postId={post.id} poll={post.poll} />}
@@ -538,15 +539,10 @@ function AskCard({ post }: { post: Post }) {
   const self = a.pick === post.by;
   return (
     <div
-      className="mt-1.5 rounded-[20px] p-4"
-      style={{
-        background: "var(--sky)",
-        color: "var(--on-accent)",
-        border: "var(--bd)",
-        boxShadow: "3px 3px 0 var(--edge)",
-      }}
+      className="mt-1.5 rounded-[22px] p-4"
+      style={{ background: PASTEL.butter, color: ON_PASTEL }}
     >
-      <p className="text-[12px] font-extrabold opacity-80">Someone asked me 🤫</p>
+      <Kicker>Someone asked me 🤫</Kicker>
       <p className="display mt-1" style={{ fontSize: 21, lineHeight: 1.15 }}>
         <EmojiText text={a.question} />
       </p>

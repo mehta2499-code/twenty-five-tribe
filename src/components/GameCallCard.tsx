@@ -2,6 +2,7 @@
  * A game call on a scene: "Ludo · 1 of 3 spots". Friends tap Join (or Leave);
  * the poster taps Start once people are in, and everyone gets the game.
  */
+import { ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Avatar } from "@/components/Avatar";
@@ -87,12 +88,8 @@ export function GameCallCard({
     const losers = call.result.losers;
     return (
       <div
-        className="mt-2.5 rounded-2xl p-4 text-center"
-        style={{
-          border: "var(--bd)",
-          background: "linear-gradient(160deg, rgba(247,201,72,0.22), rgba(241,91,145,0.18))",
-          boxShadow: "var(--pop-sm)",
-        }}
+        className="mt-2.5 rounded-[22px] p-4 text-center"
+        style={{ background: PASTEL.butter, color: ON_PASTEL }}
       >
         <p className="label-caps" style={{ fontSize: 11 }}>
           {title} · game over
@@ -103,9 +100,7 @@ export function GameCallCard({
               👑
             </span>
             <Avatar src={w.avatar} initials={w.initials} color={w.color} size={56} />
-            <span className="font-extrabold text-cream text-[13px]">
-              {first(call.result.winner)}
-            </span>
+            <span className="font-extrabold text-[13px]">{first(call.result.winner)}</span>
           </span>
           {losers.slice(0, 4).map((id) => {
             const p = who(id);
@@ -117,12 +112,14 @@ export function GameCallCard({
                 <span style={{ filter: "grayscale(0.6)" }}>
                   <Avatar src={p.avatar} initials={p.initials} color={p.color} size={40} />
                 </span>
-                <span className="font-bold text-cool text-[12px]">{first(id)}</span>
+                <span className="font-bold text-[12px]" style={{ opacity: 0.7 }}>
+                  {first(id)}
+                </span>
               </span>
             );
           })}
         </div>
-        <p className="mt-3 font-extrabold text-cream" style={{ fontSize: 17, lineHeight: 1.3 }}>
+        <p className="mt-3 display" style={{ fontSize: 17, lineHeight: 1.3 }}>
           {roastLine(postId, g.name, first(call.result.winner), losers.map(first))}
         </p>
       </div>
@@ -131,17 +128,17 @@ export function GameCallCard({
 
   return (
     <div
-      className="mt-2.5 rounded-2xl p-3 flex items-center gap-3"
-      style={{ border: "1px solid var(--line)", background: "var(--fill)" }}
+      className="mt-2.5 rounded-[22px] p-3 flex items-center gap-3"
+      style={{ background: PASTEL.sky, color: ON_PASTEL }}
     >
       <span className="shrink-0">
         <GameArt kind={g.art as ArtKind} size={52} />
       </span>
       <div className="flex-1 min-w-0">
-        <p className="font-extrabold text-cream" style={{ fontSize: 16 }}>
+        <p className="font-extrabold" style={{ fontSize: 16 }}>
           {title}
         </p>
-        <p className="meta" style={{ fontSize: 13 }}>
+        <p className="font-bold" style={{ fontSize: 13, opacity: 0.68 }}>
           {call.gameId
             ? "Playing now"
             : over
@@ -158,7 +155,7 @@ export function GameCallCard({
                 <span
                   key={id}
                   className="rounded-full"
-                  style={{ boxShadow: "0 0 0 2px var(--page)" }}
+                  style={{ boxShadow: `0 0 0 2px ${PASTEL.sky}` }}
                 >
                   <Avatar src={p.avatar} initials={p.initials} color={p.color} size={24} />
                 </span>
@@ -170,13 +167,13 @@ export function GameCallCard({
       <button
         onClick={action.onClick}
         disabled={!action.onClick || busy}
-        className={`shrink-0 rounded-full px-4 font-bold ${action.primary ? "" : "text-cool"}`}
+        className="shrink-0 rounded-full px-4 font-extrabold"
         style={{
           minHeight: 40,
           fontSize: 14,
-          background: action.primary ? "var(--lime)" : "transparent",
-          color: action.primary ? "var(--on-accent)" : undefined,
-          border: action.primary ? "none" : "1px solid var(--line)",
+          background: action.primary ? ON_PASTEL : "transparent",
+          color: action.primary ? "#fff" : ON_PASTEL,
+          border: action.primary ? "none" : "1.5px solid rgba(23,21,31,0.35)",
           opacity: busy ? 0.6 : 1,
         }}
       >

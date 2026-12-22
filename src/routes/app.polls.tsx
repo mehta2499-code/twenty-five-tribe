@@ -1,3 +1,4 @@
+import { BigNum, Blocks, Kicker, ON_PASTEL, PASTEL, PastelCard } from "@/components/Pastel";
 import { EmojiText } from "@/components/Glyph3D";
 import { Ico } from "@/components/Ico";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/app/polls")({
   component: clientOnly(Polls),
 });
 
-const TONES = ["var(--lime)", "var(--pink)", "var(--sky)", "var(--sun)"];
+const TONES = [PASTEL.lilac, PASTEL.peach, PASTEL.mint, PASTEL.sky];
 type Tab = "vote" | "picked" | "asked";
 
 /** Someone by id, including you. */
@@ -243,31 +244,14 @@ function Polls() {
             <p className="meta text-center mt-10">Loading…</p>
           ) : current ? (
             <div key={keyOf(current)} className="animate-soft-in">
-              <div className="flex gap-1.5 justify-center mb-4" aria-hidden="true">
-                {items.map((it) => (
-                  <span
-                    key={keyOf(it)}
-                    className="h-1.5 rounded-full flex-1 max-w-12"
-                    style={{
-                      background: isDone(it)
-                        ? "var(--lime)"
-                        : it === current
-                          ? "var(--ink)"
-                          : "var(--fill-2)",
-                    }}
-                  />
-                ))}
-              </div>
               <div
-                className="rounded-[24px] p-6 text-center"
+                className="rounded-[28px] p-6 pb-5 text-center"
                 style={{
-                  background: current.kind === "ask" ? "var(--sky)" : TONES[index % 4],
-                  color: "var(--on-accent)",
-                  border: "var(--bd)",
-                  boxShadow: "5px 5px 0 var(--edge)",
+                  background: current.kind === "ask" ? PASTEL.butter : TONES[index % 4],
+                  color: ON_PASTEL,
                 }}
               >
-                <p className="text-[13px] font-extrabold opacity-80 inline-flex items-center gap-1.5">
+                <p className="text-[12px] uppercase tracking-[0.08em] font-extrabold opacity-60 inline-flex items-center gap-1.5">
                   {current.kind === "ask" ? (
                     <>
                       <Gem size={14} /> A friend asked you this
@@ -279,6 +263,14 @@ function Polls() {
                 <h2 className="display mt-2" style={{ fontSize: 28, lineHeight: 1.1 }}>
                   <EmojiText text={current.kind === "q" ? current.text : current.ask.question} />
                 </h2>
+                <div className="mt-5">
+                  <Blocks
+                    on={items.filter(isDone).length}
+                    total={items.length}
+                    height={10}
+                    label={`${items.filter(isDone).length} of ${items.length} answered`}
+                  />
+                </div>
               </div>
               {current.kind === "ask" && (
                 <input
@@ -475,6 +467,42 @@ function PickedYou({ picks, onToast }: { picks: Pick[] | null; onToast: (t: stri
         </div>
       ) : (
         <>
+          <PastelCard tone="rose" className="mb-4 relative overflow-hidden">
+            <Kicker>Picked you</Kicker>
+            <BigNum
+              size={52}
+              tail={picks.reduce((n, p) => n + p.picks, 0) === 1 ? "time" : "times"}
+              style={{ marginTop: 8 }}
+            >
+              {picks.reduce((n, p) => n + p.picks, 0)}
+            </BigNum>
+            <p
+              className="font-bold mt-1.5"
+              style={{ fontSize: 13.5, opacity: 0.72, paddingRight: 70 }}
+            >
+              across {picks.length} question{picks.length === 1 ? "" : "s"}
+            </p>
+            <svg
+              aria-hidden="true"
+              width="84"
+              height="84"
+              viewBox="0 0 84 84"
+              style={{ position: "absolute", right: -6, bottom: -8, transform: "rotate(10deg)" }}
+            >
+              <path
+                d="M42 74S8 54 8 30a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 24-34 44-34 44z"
+                fill="#F15B91"
+              />
+              <path
+                d="M24 22a9 9 0 0 1 10 2"
+                stroke="#fff"
+                strokeWidth="5"
+                strokeLinecap="round"
+                fill="none"
+                opacity=".7"
+              />
+            </svg>
+          </PastelCard>
           <p className="meta mb-3">
             Tap <b>Who?</b> to spend {REVEAL_COST} gems and see one random person who picked you for
             it.
@@ -486,13 +514,8 @@ function PickedYou({ picks, onToast }: { picks: Pick[] | null; onToast: (t: stri
               return (
                 <li
                   key={p.question}
-                  className="rounded-2xl p-4"
-                  style={{
-                    background: TONES[i % 4],
-                    color: "var(--on-accent)",
-                    border: "var(--bd)",
-                    boxShadow: "var(--pop)",
-                  }}
+                  className="rounded-[22px] p-4"
+                  style={{ background: TONES[i % 4], color: ON_PASTEL }}
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex-1 font-bold text-[15px] leading-snug">
@@ -529,7 +552,7 @@ function PickedYou({ picks, onToast }: { picks: Pick[] | null; onToast: (t: stri
                         <button
                           onClick={() => setConfirm(p.question)}
                           className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[13px] font-extrabold"
-                          style={{ background: "var(--ink)", color: "var(--bg, #121019)" }}
+                          style={{ background: ON_PASTEL, color: "#fff" }}
                         >
                           Who? <Gem size={13} /> {REVEAL_COST}
                         </button>

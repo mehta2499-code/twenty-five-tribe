@@ -193,6 +193,13 @@ function useSeasonRows() {
   return { season, rows, streak: playStreak(d.board), days };
 }
 
+/** Your season points, place and play streak (for Profile). */
+export function useMySeason() {
+  const { season, rows, streak } = useSeasonRows();
+  const me = rows.find((r) => r.me);
+  return { season: season.n, points: me ? Number(me.value) : 0, rank: me?.rank ?? null, streak };
+}
+
 /**
  * Games home: the season at a glance (top 3, your place, the gap). Tap for
  * the full board.

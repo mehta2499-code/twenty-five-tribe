@@ -1,3 +1,7 @@
+import { BigNum, Kicker, ON_PASTEL, PASTEL, type Pastel } from "@/components/Pastel";
+import { useMySeason } from "@/components/Scoreboard";
+import { WalletSheet } from "@/components/GemWallet";
+import { useGems } from "@/lib/gems";
 import { PhotoCropper } from "@/components/PhotoCropper";
 import { NowPlayingCard, NowPlayingPicker } from "@/components/NowPlaying";
 import { Glyph3D } from "@/components/Glyph3D";
@@ -113,6 +117,83 @@ function QuietlyHappening() {
     </section>
   );
 }
+
+/** Your numbers as soft tiles: seats, season, gems and streak. Each opens its page. */
+function ProfileStats({ seats }: { seats: number }) {
+  const mine = useMySeason();
+  const gems = useGems();
+  const [wallet, setWallet] = useState(false);
+  const tile = (
+    tone: Pastel,
+    kicker: string,
+    big: React.ReactNode,
+    sub: string,
+    art: string,
+    to?: string,
+    onClick?: () => void,
+  ) => {
+    const body = (
+      <>
+        <Kicker>{kicker}</Kicker>
+        <BigNum size={36} style={{ marginTop: 8 }}>
+          {big}
+        </BigNum>
+        <p className="font-bold mt-1" style={{ fontSize: 12.5, opacity: 0.7 }}>
+          {sub}
+        </p>
+        <span aria-hidden="true" className="absolute" style={{ right: 10, top: 12, lineHeight: 0 }}>
+          <Glyph3D emoji={art} size={34} />
+        </span>
+      </>
+    );
+    const cls =
+      "relative overflow-hidden rounded-[24px] p-4 text-left block active:scale-[0.98] transition-transform";
+    const st = { background: PASTEL[tone], color: ON_PASTEL, minHeight: 118 };
+    return to ? (
+      <Link to={to} className={cls} style={st}>
+        {body}
+      </Link>
+    ) : (
+      <button onClick={onClick} className={cls} style={st}>
+        {body}
+      </button>
+    );
+  };
+  return (
+    <section className="px-5 mt-5 grid grid-cols-2 gap-3" aria-label="Your numbers">
+      {tile("mint", "Your Table", seats, `of ${SEATS_TOTAL} seats filled`, "🪑", "/app/people")}
+      {tile(
+        "sky",
+        `Season ${mine.season}`,
+        mine.points,
+        mine.rank ? `points · ${ordinal(mine.rank)} in your 25` : "points so far",
+        "🏆",
+        "/app/games",
+      )}
+      {tile(
+        "lilac",
+        "Gems",
+        gems ? gems.balance : "…",
+        "tap for your wallet",
+        "💎",
+        undefined,
+        () => setWallet(true),
+      )}
+      {tile(
+        "butter",
+        "Game streak",
+        mine.streak,
+        mine.streak === 1 ? "day of playing" : "days in a row",
+        "🔥",
+        "/app/games",
+      )}
+      {wallet && <WalletSheet onClose={() => setWallet(false)} />}
+    </section>
+  );
+}
+
+const ordinal = (n: number) =>
+  `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
 
 function Profile() {
   const s = useSocial();
@@ -232,9 +313,6 @@ function Profile() {
           <div className="mt-1.5 empty:hidden">
             <SeasonBadge userId={s.me?.id} />
           </div>
-          <p className="text-cool mt-1" style={{ fontSize: 14 }}>
-            {taken} of {SEATS_TOTAL} seats filled
-          </p>
           {live && (
             <>
               <div className="mt-2 flex flex-wrap gap-x-4">
@@ -267,6 +345,7 @@ function Profile() {
           )}
         </div>
       </section>
+      <ProfileStats seats={taken} />
       <section className="px-5 mt-4">
         {s.me?.np ? (
           <div className="grid gap-2">

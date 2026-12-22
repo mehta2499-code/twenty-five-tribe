@@ -1,3 +1,4 @@
+import { ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -403,14 +404,19 @@ function ChatThread() {
                                   <Link
                                     to="/app/play/$id"
                                     params={{ id: shareId }}
-                                    className="mt-2 flex items-center justify-center gap-2 rounded-xl min-h-[40px] px-3 font-semibold text-sm"
-                                    style={{
-                                      background: "rgba(255,255,255,0.1)",
-                                      color: "var(--lime)",
-                                    }}
+                                    className="mt-2 flex items-center gap-2.5 rounded-[18px] min-h-[52px] pl-3 pr-2 font-extrabold text-[14.5px]"
+                                    style={{ background: PASTEL.sky, color: ON_PASTEL }}
                                   >
-                                    <Spade size={16} aria-hidden="true" />{" "}
-                                    {mine ? "Open game" : "Join game"}
+                                    <Spade size={18} aria-hidden="true" />
+                                    <span className="flex-1">
+                                      {mine ? "Open game" : "Join game"}
+                                    </span>
+                                    <span
+                                      className="rounded-full px-3 py-1.5 text-[13px]"
+                                      style={{ background: ON_PASTEL, color: "#fff" }}
+                                    >
+                                      {mine ? "Open" : "Play"}
+                                    </span>
                                   </Link>
                                 </div>
                               )}

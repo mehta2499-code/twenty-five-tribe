@@ -1,4 +1,5 @@
 /** Shared pieces of Scenes: @tags in text, the tag picker, and the edit sheet. */
+import { ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { Fragment, useState } from "react";
 import { Check, Megaphone } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
@@ -270,8 +271,8 @@ export function PollView({
   };
   return (
     <div
-      className="mt-2.5 grid gap-2 w-full min-w-0"
-      style={{ gridTemplateColumns: "minmax(0, 1fr)" }}
+      className="mt-2.5 grid gap-2 w-full min-w-0 rounded-[22px] p-3"
+      style={{ gridTemplateColumns: "minmax(0, 1fr)", background: PASTEL.lilac, color: ON_PASTEL }}
       role="group"
       aria-label="Poll"
     >
@@ -286,37 +287,35 @@ export function PollView({
               type="button"
               onClick={() => tap(i)}
               aria-pressed={mine}
-              className="relative overflow-hidden rounded-xl px-3.5 py-2.5 flex items-center gap-2 text-left w-full min-w-0"
-              style={{
-                background: "var(--fill)",
-                border: `1px solid ${mine ? "rgba(193,239,98,0.55)" : "var(--line)"}`,
-              }}
+              className="text-left w-full min-w-0 rounded-xl px-1.5 py-1"
               aria-label={`${o}: ${pct}%${mine ? ", your vote" : ""}`}
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 transition-[width] duration-500"
-                style={{
-                  width: `${pct}%`,
-                  background: mine ? "rgba(193,239,98,0.28)" : "rgba(255,255,255,0.08)",
-                }}
-              />
-              <span
-                className="relative flex-1 min-w-0 font-semibold text-cream"
-                style={{ fontSize: 14.5, overflowWrap: "anywhere", lineHeight: 1.3 }}
-              >
-                {o}
+              <span className="flex items-center gap-1.5" style={{ opacity: mine ? 1 : 0.72 }}>
+                <span
+                  className="flex-1 min-w-0 font-extrabold"
+                  style={{ fontSize: 14.5, overflowWrap: "anywhere", lineHeight: 1.3 }}
+                >
+                  {o}
+                </span>
+                {mine && (
+                  <Check size={15} strokeWidth={3} className="shrink-0" aria-hidden="true" />
+                )}
+                <span className="tabular-nums font-extrabold shrink-0" style={{ fontSize: 13.5 }}>
+                  {pct}%
+                </span>
               </span>
-              {mine && (
-                <Check
-                  size={15}
-                  className="relative shrink-0"
-                  style={{ color: "var(--lime)" }}
-                  aria-hidden="true"
+              <span
+                className="mt-1.5 block h-2.5 rounded-full overflow-hidden"
+                style={{ background: "rgba(23,21,31,0.12)" }}
+                aria-hidden="true"
+              >
+                <span
+                  className="block h-full rounded-full transition-[width] duration-500"
+                  style={{
+                    width: `${Math.max(pct, n ? 4 : 0)}%`,
+                    background: mine ? ON_PASTEL : "rgba(23,21,31,0.42)",
+                  }}
                 />
-              )}
-              <span className="relative tabular-nums font-bold shrink-0" style={{ fontSize: 13.5 }}>
-                {pct}%
               </span>
             </button>
           );
@@ -325,17 +324,13 @@ export function PollView({
             key={i}
             type="button"
             onClick={() => tap(i)}
-            className="rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-left font-semibold w-full min-w-0"
-            style={{
-              fontSize: 14.5,
-              color: "var(--lime)",
-              border: "1.5px solid rgba(193,239,98,0.45)",
-            }}
+            className="rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-left font-bold w-full min-w-0 active:scale-[0.99] transition-transform"
+            style={{ fontSize: 14.5, background: "rgba(255,255,255,0.5)" }}
           >
             <span
               aria-hidden="true"
               className={`shrink-0 w-[18px] h-[18px] ${poll.multi ? "rounded-md" : "rounded-full"}`}
-              style={{ border: "1.5px solid currentColor" }}
+              style={{ border: "2px solid currentColor" }}
             />
             <span className="flex-1 min-w-0" style={{ overflowWrap: "anywhere", lineHeight: 1.3 }}>
               {o}
@@ -343,7 +338,10 @@ export function PollView({
           </button>
         );
       })}
-      <div className="flex items-center gap-2 meta" style={{ fontSize: 12.5 }}>
+      <div
+        className="flex items-center gap-2 font-bold px-1"
+        style={{ fontSize: 12.5, opacity: 0.7 }}
+      >
         <span>
           {poll.voters} vote{poll.voters === 1 ? "" : "s"}
           {poll.multi ? " · Pick one or more" : ""}
@@ -352,8 +350,8 @@ export function PollView({
           <button
             type="button"
             onClick={showVotes}
-            className="ml-auto font-bold"
-            style={{ color: "var(--lime)", fontSize: 12.5 }}
+            className="ml-auto font-extrabold underline underline-offset-2"
+            style={{ fontSize: 12.5 }}
           >
             View votes
           </button>
