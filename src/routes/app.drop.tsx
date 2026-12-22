@@ -186,8 +186,9 @@ function DropScreen() {
         yesterday={yesterday}
         posted={!!data.mine}
         streak={data.mine?.streak ?? 0}
-        dropped={data.mine ? data.others.length + 1 : data.teasers.length}
-        total={mutualFriends().length + (data.mine ? 1 : 0)}
+        // Your friends only (you're "You're in"): never more than your 25.
+        dropped={data.mine ? data.others.length : data.teasers.length}
+        total={mutualFriends().length}
         second={!data.mine ? "none" : data.mine.image2 ? "done" : image2 ? "none" : "open"}
         onCamera={() => setCam(data.mine ? 2 : 1)}
       />
@@ -503,7 +504,7 @@ function DropHero({
                 {dropped}
               </BigNum>
               <p className="font-bold mt-1.5" style={{ fontSize: 13.5, opacity: 0.72 }}>
-                dropped so far{yesterday ? " (yesterday's Drop)" : ""}
+                of your friends dropped{yesterday ? " (yesterday's Drop)" : ""}
               </p>
             </>
           ) : phase === "now" ? (
