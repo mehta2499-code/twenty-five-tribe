@@ -28,6 +28,7 @@ export const SPRITES = {
   pizzaslice: 1,
   plane: 3,
   redcup: 1,
+  santa: 4,
   popper: 2,
   sparkle: 3,
   wave: 4,

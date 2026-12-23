@@ -1,4 +1,6 @@
 import { TABLE_INSET, seatPath } from "@/lib/table";
+import { useChristmas } from "@/lib/christmas";
+import { BAUBLES, ChristmasRibbon, ChristmasTree, treeSpots } from "@/components/Christmas";
 import { Tour } from "@/components/Tour";
 import { sfx } from "@/lib/sfx";
 import { Ico, TONE } from "@/components/Ico";
@@ -140,6 +142,8 @@ function Table({
   onSpotDone: () => void;
 }) {
   const s = useSocial();
+  // Christmas Day: the table becomes a tree and your 25 hang on it.
+  const xmas = useChristmas();
   // Who at your Table is in the app right now, and doing what.
   const live = useFriendsNow();
   const quiz = useQuizBadges();
@@ -179,9 +183,11 @@ function Table({
     const th = H * (1 - 2 * TABLE_INSET);
     return 2 * Math.max(0, th - tw) + 2 * Math.PI * (tw / 2 + 30);
   })();
-  const faceSize = Math.round(
-    Math.min(46, Math.max(30, (seatLine / Math.max(people.slice(0, SEATS).length, 1)) * 0.8)),
-  );
+  const faceSize = xmas
+    ? Math.round(Math.min(44, Math.max(28, W * 0.105)))
+    : Math.round(
+        Math.min(46, Math.max(30, (seatLine / Math.max(people.slice(0, SEATS).length, 1)) * 0.8)),
+      );
   // Birthdays in the next 7 days get a party hat.
   const bdays = useBirthdays();
   const bdayIn = new Map(
@@ -191,20 +197,22 @@ function Table({
       .filter(([, d]) => d <= 7),
   );
   // Birthday today: they take the middle of the table, bigger, hat on.
-  const star = seated.findIndex((f) => bdayIn.get(f.id) === 0);
+  const star = xmas ? -1 : seated.findIndex((f) => bdayIn.get(f.id) === 0);
   // Anyone doing something right now (playing, on the Drop, dancing to a song)
   // gets up from their seat and comes onto the table, in a ring around the dice.
   const busy = seated
     .map((f, i) => {
       const n = live.get(f.id);
-      return i !== star && ((n?.here && n.doing) || isListening(f)) ? i : -1;
+      return !xmas && i !== star && ((n?.here && n.doing) || isListening(f)) ? i : -1;
     })
     .filter((i) => i >= 0)
     .slice(0, 8);
   // Everyone still in their seat spreads out evenly, so no seat is left empty.
   const sittingIdx = seated.map((_, i) => i).filter((i) => !busy.includes(i) && i !== star);
   const sittingSeats = seatPath(sittingIdx.length, W, H, faceSize);
+  const tree = xmas ? treeSpots(seated.length, W, H, faceSize) : [];
   const places = seated.map((_, i) => {
+    if (xmas) return { ...tree[i], ring: 0 as const };
     if (i === star) return { x: 50, y: 40, ring: 0 as const };
     const k = busy.indexOf(i);
     if (k < 0) return sittingSeats[sittingIdx.indexOf(i)];
@@ -498,8 +506,10 @@ function Table({
       {topRight && <div className="absolute right-4 top-2 z-[5]">{topRight}</div>}
       {bottomRight && <div className="absolute right-4 bottom-2 z-[5]">{bottomRight}</div>}
       <div className="relative" style={{ width: W, height: H }}>
+        {xmas && <ChristmasTree width={W} height={H} />}
         {/* The table itself: a big glass oval the closest ring sits around. */}
         <div
+          hidden={xmas}
           className="absolute rounded-full"
           style={{
             inset: "18%",
@@ -510,7 +520,37 @@ function Table({
               "0 18px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -10px 30px rgba(0,0,0,0.25)",
           }}
         />
+        {xmas && (
+          // The star on top: tap it to pick someone, like the dice.
+          <button
+            onClick={onRoll}
+            disabled={rolling || !seated.length}
+            aria-label="Tap the star: pick a random friend to surprise"
+            className="absolute xmas-star"
+            style={{ left: "50%", top: "9.5%", transform: "translate(-50%, -50%)", zIndex: 4 }}
+          >
+            <span className={`block ${rolling ? "die-rolling" : ""}`} style={{ lineHeight: 0 }}>
+              <svg width={W * 0.16} height={W * 0.16} viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <radialGradient id="xs-g" cx="0.4" cy="0.35" r="0.7">
+                    <stop offset="0" stopColor="#FFF6C8" />
+                    <stop offset="0.5" stopColor="#F4C96B" />
+                    <stop offset="1" stopColor="#D99A2B" />
+                  </radialGradient>
+                </defs>
+                <path
+                  d="M12 1.8l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.7l-6.1 3.5 1.5-6.8L2.2 8.8l6.9-.7z"
+                  fill="url(#xs-g)"
+                  stroke="#B97E1C"
+                  strokeWidth="0.6"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </button>
+        )}
         <div
+          hidden={xmas}
           className="absolute inset-0 flex flex-col items-center justify-center"
           style={star >= 0 ? { transform: `translateY(${H * 0.2}px)` } : undefined}
         >
@@ -533,6 +573,7 @@ function Table({
         {/* Table-aware: nothing sits under someone who's come onto the table (or a
             birthday cake), and an empty table gets a few more things on it. */}
         {measured &&
+          !xmas &&
           TABLE_PROPS.map((p) => (
             <TableProp
               key={p.id}
@@ -544,6 +585,7 @@ function Table({
 
         {/* Birthday today: a cake on the table in front of their seat. */}
         {measured &&
+          !xmas &&
           seated.map((f, i) =>
             bdayIn.get(f.id) === 0 ? (
               <TableProp
@@ -619,7 +661,37 @@ function Table({
               }}
               aria-label={`${f.name}${score ? `, got ${score.score}/${score.total} on your quiz` : ""}${oneWay ? ", hasn't seated you back" : ""}${bdayDays !== undefined ? (bdayDays === 0 ? ", birthday today" : `, birthday in ${bdayDays} day${bdayDays === 1 ? "" : "s"}`) : ""}${now ? `, ${nowText(now)}` : ""}`}
             >
-              <span className="flex flex-col items-center" style={lean}>
+              <span
+                className={`flex flex-col items-center ${xmas ? "xmas-bauble" : ""}`}
+                style={
+                  xmas
+                    ? ({
+                        "--sway": `${(i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.4)}deg`,
+                        animationDelay: `${-(i % 5) * 0.6}s`,
+                      } as React.CSSProperties)
+                    : lean
+                }
+              >
+                {xmas && (
+                  // The bauble's hook and gold cap.
+                  <span
+                    aria-hidden="true"
+                    className="flex flex-col items-center"
+                    style={{ marginBottom: -3 }}
+                  >
+                    <span style={{ width: 1.5, height: 7, background: "rgba(244,201,107,0.8)" }} />
+                    <span
+                      style={{
+                        width: size * 0.32,
+                        height: 5,
+                        borderRadius: 2,
+                        background: "linear-gradient(180deg,#FFE7A3,#C99532)",
+                        position: "relative",
+                        zIndex: 1,
+                      }}
+                    />
+                  </span>
+                )}
                 {/* Birthday coming up: the party hat. If they're also listening, it sits on
                     top of the headphone band, so both show. */}
                 {bdayDays !== undefined && <PartyHat size={size} onPhones={isListening(f)} />}
@@ -628,9 +700,11 @@ function Table({
                   style={{
                     boxShadow: lit
                       ? "0 0 0 4px var(--lime), 0 0 28px rgba(193,239,98,0.8)"
-                      : isStar
-                        ? "0 0 0 3px var(--pink), 0 0 0 7px rgba(242,125,166,0.25), 0 0 46px rgba(242,125,166,0.75)"
-                        : "0 0 0 2px rgba(255,255,255,0.22), 0 10px 22px rgba(0,0,0,0.6)",
+                      : xmas
+                        ? `0 0 0 3px ${BAUBLES[i % BAUBLES.length]}, 0 0 16px ${BAUBLES[i % BAUBLES.length]}99, 0 8px 16px rgba(0,0,0,0.55)`
+                        : isStar
+                          ? "0 0 0 3px var(--pink), 0 0 0 7px rgba(242,125,166,0.25), 0 0 46px rgba(242,125,166,0.75)"
+                          : "0 0 0 2px rgba(255,255,255,0.22), 0 10px 22px rgba(0,0,0,0.6)",
                     transform: lit ? "scale(1.18)" : "scale(1)",
                   }}
                 >
@@ -641,6 +715,7 @@ function Table({
                   >
                     <Avatar src={f.avatar} initials={f.initials} color={f.color} size={size} />
                   </span>
+                  {xmas && <span aria-hidden="true" className="xmas-gloss" />}
                   {now && <LiveBadge now={now} small={small} />}
                   {oneWay && (
                     <span
@@ -1924,6 +1999,8 @@ function Home() {
 
       <ModeBanner />
 
+      <ChristmasBanner />
+
       <Birthdays />
 
       <Table
@@ -2053,6 +2130,11 @@ function Home() {
       )}
     </div>
   );
+}
+
+/** "Merry Christmas" across the top of the Table, on Christmas Day only. */
+function ChristmasBanner() {
+  return useChristmas() ? <ChristmasRibbon /> : null;
 }
 
 /** Picks left in this week's polls (null while loading). */

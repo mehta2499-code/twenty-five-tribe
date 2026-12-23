@@ -18,6 +18,8 @@ import { refreshGroups } from "@/lib/groups";
 import { syncPush } from "@/lib/push";
 import { clearError, clearNotice, useSocial } from "@/lib/social";
 import { embedded, handledByApp, toApp } from "@/lib/embed";
+import { useChristmas } from "@/lib/christmas";
+import { Snowfall } from "@/components/Christmas";
 
 let introShown = false;
 
@@ -29,6 +31,8 @@ function AppLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const s = useSocial();
+  // Christmas Day: snow over the whole app.
+  const xmas = useChristmas();
 
   // Which screens people use, and for how long (screen name only).
   useEffect(() => trackScreen(pathname), [pathname]);
@@ -293,6 +297,7 @@ function AppLayout() {
     <div className="h-[100dvh] overflow-hidden bg-background relative">
       {/* Soft colour behind everything, so the glass has something to show. */}
       <div aria-hidden="true" className="ambient" />
+      {xmas && <Snowfall />}
       {/* Pages scroll inside this box, not the whole page: on iPhone a scrolling
           page can leave the bottom tab bar stuck halfway up the screen. */}
       <div id="app-scroll" ref={scrollRef} className="app-scroll">

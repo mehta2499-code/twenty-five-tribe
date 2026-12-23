@@ -856,6 +856,94 @@ def pizzaslice():
 
 BUILDERS.update({"pizzaslice": pizzaslice})
 
+# ---------------------------------------------------------------- santa (Christmas Day)
+def torus(name, R, r, loc):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc)
+    o = bpy.context.active_object
+    o.name = name
+    smooth(o)
+    return o
+
+
+def santa():
+    """Santa waving hello: round red suit, white beard and fur trim, floppy hat."""
+    reset()
+    red = mat("suit", hexc("#D7263D"), rough=0.5, coat=0.15, sss=0.05)
+    fur = mat("fur", hexc("#F7F4EE"), rough=0.85, sss=0.2)
+    skin = mat("sskin", hexc("#F4C7A6"), rough=0.45, coat=0.1, sss=0.2)
+    cheek = mat("cheek", hexc("#F08A8A"), rough=0.5, sss=0.2)
+    black = mat("boot", INK, rough=0.35, coat=0.5)
+    gold = mat("buckle", SUN, rough=0.25, metal=0.9)
+    cam = camera(elev=80, azim=14)
+    for i, lift in enumerate([20, 45, 70, 45]):
+        clear_meshes()
+        body = sphere("body", 1.0, loc=(0, 0, 1.0))
+        body.scale = (1.0, 0.9, 1.05)
+        assign(body, red)
+        belt = cyl("belt", 0.95, 0.22, loc=(0, 0, 0.92))
+        belt.scale = (1.0, 0.9, 1.0)
+        smooth(belt, bevel=0.05)
+        assign(belt, black)
+        buckle = cube("buckle", (0.36, 0.14, 0.28), loc=(0, -0.86, 0.92))
+        smooth(buckle, bevel=0.04)
+        assign(buckle, gold)
+        hem = sphere("hem", 0.99, loc=(0, 0, 0.42))
+        hem.scale = (1.0, 0.92, 0.3)
+        assign(hem, fur)
+        for z in (1.32, 1.58):
+            b = sphere("btn", 0.07, loc=(0, -0.92 + (z - 1.32) * 0.3, z))
+            assign(b, black)
+        for x in (-0.42, 0.42):
+            bt = sphere("bootl", 0.3, loc=(x, -0.2, 0.12))
+            bt.scale = (1.0, 1.4, 0.6)
+            assign(bt, black)
+        head = sphere("head", 0.55, loc=(0, 0, 2.3))
+        assign(head, skin)
+        beard = sphere("beard", 0.6, loc=(0, -0.2, 1.95))
+        beard.scale = (1.0, 0.75, 0.95)
+        assign(beard, fur)
+        for x in (-1, 1):
+            m = sphere("tash", 0.19, loc=(x * 0.2, -0.5, 2.2))
+            m.scale = (1.3, 0.8, 0.6)
+            assign(m, fur)
+            c = sphere("cheek", 0.12, loc=(x * 0.3, -0.42, 2.34))
+            assign(c, cheek)
+            e = sphere("eye", 0.06, loc=(x * 0.17, -0.5, 2.5))
+            e.scale = (1, 0.6, 1.3)
+            assign(e, black)
+        nose = sphere("nose", 0.12, loc=(0, -0.58, 2.32))
+        assign(nose, cheek)
+        assign(torus("band", 0.52, 0.14, (0, 0, 2.64)), fur)
+        h = cone("hat", 0.52, 0.06, 1.05, loc=(0.24, 0.05, 3.04))
+        smooth(h)
+        h.rotation_euler = (0, math.radians(28), 0)
+        assign(h, red)
+        assign(sphere("pomp", 0.18, loc=(0.52, 0.05, 3.5)), fur)
+        la = cyl("larm", 0.2, 0.8, loc=(-0.95, -0.15, 1.18))
+        la.rotation_euler = (math.radians(15), math.radians(-30), 0)
+        smooth(la, bevel=0.1)
+        assign(la, red)
+        assign(sphere("lmitt", 0.22, loc=(-1.12, -0.3, 0.82)), black)
+        # The waving arm, from the shoulder out and up by `lift` degrees.
+        a = math.radians(lift)
+        sx, sz, L = 0.8, 1.55, 0.95
+        d = (math.cos(a), math.sin(a))
+        ra = cyl("rarm", 0.2, L, loc=(sx + d[0] * L / 2, -0.1, sz + d[1] * L / 2))
+        ra.rotation_euler = (0, math.radians(90) - a, 0)
+        smooth(ra, bevel=0.1)
+        assign(ra, red)
+        cuff = torus("cuff", 0.2, 0.08, (sx + d[0] * L, -0.1, sz + d[1] * L))
+        cuff.rotation_euler = (0, math.radians(90) - a, 0)
+        assign(cuff, fur)
+        assign(sphere("rmitt", 0.24, loc=(sx + d[0] * (L + 0.2), -0.1, sz + d[1] * (L + 0.2))), black)
+        if i == 0:
+            frame_to(cam, [o for o in bpy.context.scene.objects if o.type == "MESH"], margin=1.12)
+        render("santa", i)
+
+
+BUILDERS["santa"] = santa
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else list(BUILDERS)
     for name in args:
