@@ -103,10 +103,10 @@ export function treeSpots(n: number, W = 340, H = 480, face = 40): { x: number; 
   const cap = ys.map((y) => Math.max(1, Math.floor((g.half(y) * 1.7 + face * 0.2) / (face * 1.2))));
   const count = ys.map(() => 0);
   for (let k = 0; k < n; k++) {
+    // Share people out top to bottom (wider rows take more), never past a row's room.
+    const score = (r: number) => (count[r] >= cap[r] ? 99 : 0) + (count[r] + 1) / Math.sqrt(cap[r]);
     let best = -1;
-    for (let r = rowsN - 1; r >= 0; r--) {
-      if (best < 0 || (count[r] + 1) / cap[r] < (count[best] + 1) / cap[best]) best = r;
-    }
+    for (let r = rowsN - 1; r >= 0; r--) if (best < 0 || score(r) < score(best)) best = r;
     count[best]++;
   }
   const out: { x: number; y: number }[] = [];

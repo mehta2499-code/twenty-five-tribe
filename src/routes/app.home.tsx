@@ -190,7 +190,7 @@ function Table({
     return 2 * Math.max(0, th - tw) + 2 * Math.PI * (tw / 2 + 30);
   })();
   const faceSize = xmas
-    ? Math.round(Math.min(44, Math.max(28, W * 0.105)))
+    ? Math.round(Math.min(38, Math.max(26, W * 0.088)))
     : Math.round(
         Math.min(46, Math.max(30, (seatLine / Math.max(people.slice(0, SEATS).length, 1)) * 0.8)),
       );
