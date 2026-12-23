@@ -1,6 +1,12 @@
 import { TABLE_INSET, seatPath } from "@/lib/table";
 import { useChristmas } from "@/lib/christmas";
-import { BAUBLES, ChristmasRibbon, ChristmasTree, treeSpots } from "@/components/Christmas";
+import {
+  BAUBLES,
+  ChristmasRibbon,
+  ChristmasTree,
+  treeGeom,
+  treeSpots,
+} from "@/components/Christmas";
 import { Tour } from "@/components/Tour";
 import { sfx } from "@/lib/sfx";
 import { Ico, TONE } from "@/components/Ico";
@@ -323,7 +329,8 @@ function Table({
       .map((i, k) => [i, k] as const),
   );
   useEffect(() => {
-    if (seated.length < 2) return;
+    // Christmas Day keeps the tree calm: no little scenes between friends.
+    if (xmas || seated.length < 2) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let alive = true;
     let t: ReturnType<typeof setTimeout>;
@@ -402,7 +409,7 @@ function Table({
       clearTimeout(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placesKey, rolling]);
+  }, [placesKey, rolling, xmas]);
   useEffect(() => {
     if (rolling) setScene(null);
   }, [rolling]);
@@ -527,25 +534,20 @@ function Table({
             disabled={rolling || !seated.length}
             aria-label="Tap the star: pick a random friend to surprise"
             className="absolute xmas-star"
-            style={{ left: "50%", top: "9.5%", transform: "translate(-50%, -50%)", zIndex: 4 }}
+            style={{
+              left: "50%",
+              top: treeGeom(W, H).tipY - W * 0.035,
+              transform: "translate(-50%, -50%)",
+              zIndex: 4,
+            }}
           >
             <span className={`block ${rolling ? "die-rolling" : ""}`} style={{ lineHeight: 0 }}>
-              <svg width={W * 0.16} height={W * 0.16} viewBox="0 0 24 24" aria-hidden="true">
-                <defs>
-                  <radialGradient id="xs-g" cx="0.4" cy="0.35" r="0.7">
-                    <stop offset="0" stopColor="#FFF6C8" />
-                    <stop offset="0.5" stopColor="#F4C96B" />
-                    <stop offset="1" stopColor="#D99A2B" />
-                  </radialGradient>
-                </defs>
-                <path
-                  d="M12 1.8l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.7l-6.1 3.5 1.5-6.8L2.2 8.8l6.9-.7z"
-                  fill="url(#xs-g)"
-                  stroke="#B97E1C"
-                  strokeWidth="0.6"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <img
+                src="/assets/xmas/star.webp"
+                alt=""
+                draggable={false}
+                style={{ width: W * 0.13, height: "auto" }}
+              />
             </span>
           </button>
         )}
@@ -701,7 +703,7 @@ function Table({
                     boxShadow: lit
                       ? "0 0 0 4px var(--lime), 0 0 28px rgba(193,239,98,0.8)"
                       : xmas
-                        ? `0 0 0 3px ${BAUBLES[i % BAUBLES.length]}, 0 0 16px ${BAUBLES[i % BAUBLES.length]}99, 0 8px 16px rgba(0,0,0,0.55)`
+                        ? `0 0 0 2.5px ${BAUBLES[i % BAUBLES.length]}, 0 0 0 3.5px rgba(0,0,0,0.35), 0 6px 14px rgba(0,0,0,0.6)`
                         : isStar
                           ? "0 0 0 3px var(--pink), 0 0 0 7px rgba(242,125,166,0.25), 0 0 46px rgba(242,125,166,0.75)"
                           : "0 0 0 2px rgba(255,255,255,0.22), 0 10px 22px rgba(0,0,0,0.6)",
