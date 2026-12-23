@@ -5,8 +5,8 @@ import { HankenGrotesk_500Medium } from "@expo-google-fonts/hanken-grotesk/500Me
 import { HankenGrotesk_600SemiBold } from "@expo-google-fonts/hanken-grotesk/600SemiBold";
 import { HankenGrotesk_700Bold } from "@expo-google-fonts/hanken-grotesk/700Bold";
 import { Inter_900Black } from "@expo-google-fonts/inter/900Black";
-import { Syne_700Bold } from "@expo-google-fonts/syne/700Bold";
-import { Syne_800ExtraBold } from "@expo-google-fonts/syne/800ExtraBold";
+import { BricolageGrotesque_700Bold } from "@expo-google-fonts/bricolage-grotesque/700Bold";
+import { BricolageGrotesque_800ExtraBold } from "@expo-google-fonts/bricolage-grotesque/800ExtraBold";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -34,8 +34,8 @@ export default function Root() {
     HankenGrotesk_500Medium,
     HankenGrotesk_600SemiBold,
     HankenGrotesk_700Bold,
-    Syne_700Bold,
-    Syne_800ExtraBold,
+    BricolageGrotesque_700Bold,
+    BricolageGrotesque_800ExtraBold,
     Inter_900Black,
     CabinSketch_700Bold,
   });

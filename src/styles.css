@@ -38,14 +38,15 @@
   --color-tag-milestone: var(--tag-milestone);
   --color-tag-mood: var(--tag-mood);
   --color-tag-thought: var(--tag-thought);
-  /* Hanken Grotesk for reading; Syne for headings, names, numbers and buttons. */
+  /* Hanken Grotesk for reading; Bricolage Grotesque for headings, names, numbers and buttons. */
   --font-sans:
     "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI",
     Roboto, sans-serif;
   --font-display:
-    "Syne", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  /* Headlines that used a sketchy chalk font now use Syne: easier to read. */
-  --font-chalk: "Syne", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+    "Bricolage Grotesque", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, system-ui,
+    sans-serif;
+  /* Headlines that used a sketchy chalk font now use Bricolage Grotesque: easier to read. */
+  --font-chalk: "Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Gochi Hand", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -2557,8 +2558,8 @@ a,
 }
 
 /* ============================================================
-   Syne: the 25 voice. Headings, names, ranks and buttons use it; body text
-   stays in Hanken Grotesk. Syne is wide, so it runs at 700 with tight
+   Bricolage Grotesque: the 25 voice. Headings, names, ranks and buttons use it; body text
+   stays in Hanken Grotesk. It runs at 700 with slightly tight
    spacing, tighter still on big titles, to keep text from being cut off.
    ============================================================ */
 .font-extrabold,
@@ -2571,24 +2572,24 @@ h3,
 .heading {
   font-family: var(--font-display) !important;
   font-weight: 700 !important;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 h1,
 .display,
 .title {
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
-/* Page titles ("Games", "Chats", "Weekly Polls") get Syne's heaviest cut. */
+/* Page titles ("Games", "Chats", "Weekly Polls") get the heaviest cut. */
 .chalk-title {
   font-weight: 800 !important;
-  font-size: min(32px, 8.2vw) !important;
-  letter-spacing: -0.045em;
+  font-size: min(34px, 8.6vw) !important;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
-/* Sign-in headlines: readable Syne that wraps instead of running off screen. */
+/* Sign-in headlines: readable headlines that wrap instead of running off screen. */
 .chalk-title.auth-title {
   font-size: min(30px, 7.8vw) !important;
   line-height: 1.12;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   white-space: normal;
 }
