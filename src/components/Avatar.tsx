@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useChristmas } from "@/lib/christmas";
 
 type Props = {
   initials?: string;
@@ -7,6 +8,8 @@ type Props = {
   size?: number;
   ring?: "active" | "quiet" | "purple" | "drift" | "gold" | "none";
   className?: string;
+  /** Christmas Day: no Santa hat on this one (the baubles on the tree). */
+  noHat?: boolean;
 };
 
 export function Avatar({
@@ -16,7 +19,9 @@ export function Avatar({
   size = 56,
   ring = "none",
   className = "",
+  noHat = false,
 }: Props) {
+  const xmas = useChristmas();
   const [failed, setFailed] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   // A photo can fail before the page becomes interactive (server-rendered pages),
@@ -26,7 +31,7 @@ export function Avatar({
     if (img && img.complete && img.naturalWidth === 0 && src) setFailed(src);
   }, [src]);
   const showImg = !!src && failed !== src;
-  const inner = (
+  const face = (
     <div
       className="relative rounded-full overflow-hidden flex items-center justify-center font-bold shrink-0"
       style={{
@@ -60,6 +65,30 @@ export function Avatar({
       )}
     </div>
   );
+  // Christmas Day: a Santa hat, tipped over the top right of the photo.
+  const inner =
+    xmas && !noHat && size >= 28 ? (
+      <div className="relative shrink-0" style={{ width: size, height: size }}>
+        {face}
+        <img
+          src="/assets/xmas/santahat.webp"
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="absolute pointer-events-none"
+          style={{
+            width: size * 0.78,
+            height: "auto",
+            top: -size * 0.3,
+            right: -size * 0.16,
+            transform: "rotate(14deg)",
+            filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.35))",
+          }}
+        />
+      </div>
+    ) : (
+      face
+    );
 
   if (ring === "none") return <div className={className}>{inner}</div>;
 

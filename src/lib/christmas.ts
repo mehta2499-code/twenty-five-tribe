@@ -1,9 +1,13 @@
 /**
- * Christmas Day: the app dresses up from 12:00 AM to 11:59 PM on 25 December,
- * India time. Add ?xmas=1 to any app link to preview it on another day
- * (?xmas=0 turns the preview off again).
+ * Christmas Day: every year the app dresses up from 12:00 AM on 25 December
+ * to 12:00 AM on 26 December, India time, then goes back to normal by itself.
+ * Add ?xmas=1 to any app link to preview it on another day (?xmas=0 stops).
+ *
+ * One shared clock for the whole app (avatars use it too), and while it's on
+ * the page gets an `xmas` class so CSS can add the touches.
  */
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+import { startSnowCaps, stopSnowCaps } from "@/lib/xmasSnow";
 
 const KEY = "tf.xmas.preview";
 
@@ -18,20 +22,46 @@ function preview(): boolean | null {
   }
 }
 
-/** Is it 25 December in India right now? */
+/** Is it 25 December in India right now? (Any year.) */
 export function isChristmas(now = Date.now()) {
   const ist = new Date(now + 5.5 * 3600_000);
   return ist.getUTCMonth() === 11 && ist.getUTCDate() === 25;
 }
 
-/** True all Christmas Day; turns itself on at midnight and off at the end of the day. */
-export function useChristmas() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const check = () => setOn(preview() ?? isChristmas());
-    check();
-    const t = setInterval(check, 30_000);
-    return () => clearInterval(t);
-  }, []);
-  return on;
+let on = false;
+let started = false;
+const subs = new Set<() => void>();
+
+function check() {
+  const next = preview() ?? isChristmas();
+  if (next === on) return;
+  on = next;
+  document.documentElement.classList.toggle("xmas", on);
+  if (on) startSnowCaps();
+  else stopSnowCaps();
+  subs.forEach((f) => f());
 }
+
+function subscribe(f: () => void) {
+  subs.add(f);
+  if (!started) {
+    started = true;
+    check();
+    setInterval(check, 30_000);
+  }
+  return () => {
+    subs.delete(f);
+  };
+}
+
+/** True all Christmas Day; turns itself on at midnight and off when the 26th starts. */
+export function useChristmas() {
+  return useSyncExternalStore(
+    subscribe,
+    () => on,
+    () => false,
+  );
+}
+
+/** This year, in India time: for things shown once on the day (the greeting). */
+export const christmasYear = () => new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear();

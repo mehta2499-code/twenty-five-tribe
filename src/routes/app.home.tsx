@@ -1,12 +1,6 @@
 import { TABLE_INSET, seatPath } from "@/lib/table";
 import { useChristmas } from "@/lib/christmas";
-import {
-  BAUBLES,
-  ChristmasRibbon,
-  ChristmasTree,
-  treeGeom,
-  treeSpots,
-} from "@/components/Christmas";
+import { BAUBLES, ChristmasTree, TreeSnowPuff, treeGeom, treeSpots } from "@/components/Christmas";
 import { Tour } from "@/components/Tour";
 import { sfx } from "@/lib/sfx";
 import { Ico, TONE } from "@/components/Ico";
@@ -514,6 +508,7 @@ function Table({
       {bottomRight && <div className="absolute right-4 bottom-2 z-[5]">{bottomRight}</div>}
       <div className="relative" style={{ width: W, height: H }}>
         {xmas && <ChristmasTree width={W} height={H} />}
+        {xmas && wave > 0 && <TreeSnowPuff key={wave} width={W} height={H} />}
         {/* The table itself: a big glass oval the closest ring sits around. */}
         <div
           hidden={xmas}
@@ -664,12 +659,13 @@ function Table({
               aria-label={`${f.name}${score ? `, got ${score.score}/${score.total} on your quiz` : ""}${oneWay ? ", hasn't seated you back" : ""}${bdayDays !== undefined ? (bdayDays === 0 ? ", birthday today" : `, birthday in ${bdayDays} day${bdayDays === 1 ? "" : "s"}`) : ""}${now ? `, ${nowText(now)}` : ""}`}
             >
               <span
-                className={`flex flex-col items-center ${xmas ? "xmas-bauble" : ""}`}
+                className={`flex flex-col items-center ${xmas && wave ? "xmas-swing" : ""}`}
                 style={
                   xmas
                     ? ({
-                        "--sway": `${(i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.4)}deg`,
-                        animationDelay: `${-(i % 5) * 0.6}s`,
+                        // Tap the tree: each bauble swings its own way.
+                        "--sw": `${(i % 2 ? 1 : -1) * (6 + (i % 4) * 2)}deg`,
+                        animationDelay: `${(aroundOrder.get(i) ?? 0) * 25}ms`,
                       } as React.CSSProperties)
                     : lean
                 }
@@ -715,7 +711,13 @@ function Table({
                     className={dancing && !lean ? "dance" : undefined}
                     style={{ display: "block", opacity: oneWay ? 0.55 : 1 }}
                   >
-                    <Avatar src={f.avatar} initials={f.initials} color={f.color} size={size} />
+                    <Avatar
+                      src={f.avatar}
+                      initials={f.initials}
+                      color={f.color}
+                      size={size}
+                      noHat={xmas}
+                    />
                   </span>
                   {xmas && <span aria-hidden="true" className="xmas-gloss" />}
                   {now && <LiveBadge now={now} small={small} />}
@@ -2001,8 +2003,6 @@ function Home() {
 
       <ModeBanner />
 
-      <ChristmasBanner />
-
       <Birthdays />
 
       <Table
@@ -2132,11 +2132,6 @@ function Home() {
       )}
     </div>
   );
-}
-
-/** "Merry Christmas" across the top of the Table, on Christmas Day only. */
-function ChristmasBanner() {
-  return useChristmas() ? <ChristmasRibbon /> : null;
 }
 
 /** Picks left in this week's polls (null while loading). */

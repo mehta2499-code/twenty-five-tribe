@@ -1,3 +1,4 @@
+import { useChristmas } from "@/lib/christmas";
 /**
  * The 25 mark: one gold line where the 2's base runs on into the 5's top bar.
  * Drawn from the founder's sketch. Line weight grows at small sizes so it stays crisp.
@@ -165,6 +166,9 @@ export function SeatMark({
   /** Loading: a bright wave chases round the ring of dots. */
   loading?: boolean;
 }) {
+  // Christmas Day: the dots are red, green and gold fairy lights, and the mark wears a Santa hat.
+  const xmas = useChristmas();
+  const LIGHTS = ["#FF5A5A", "#7BE08A", "#FFD36A"];
   const n = Math.max(0, Math.min(25, filled));
   const dots = Array.from({ length: 25 }, (_, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / 25;
@@ -178,6 +182,7 @@ export function SeatMark({
       role="img"
       aria-label={label ?? (loading ? "Loading" : `${n} of 25 seats filled`)}
       className={loading ? "seatmark-load" : undefined}
+      overflow="visible"
     >
       <circle cx="32" cy="32" r="18.5" fill="#211E2B" />
       {dots.map((d, i) => (
@@ -186,7 +191,7 @@ export function SeatMark({
           cx={d.x.toFixed(2)}
           cy={d.y.toFixed(2)}
           r="2.4"
-          fill={loading || d.on ? "var(--lime)" : "rgba(245,241,250,0.16)"}
+          fill={loading || d.on ? (xmas ? LIGHTS[i % 3] : "var(--lime)") : "rgba(245,241,250,0.16)"}
           // Each dot lights up a beat after the one before: the wave goes clockwise.
           style={loading ? { animationDelay: `${(i / 25 - 1) * 1.25}s` } : undefined}
         />
@@ -203,6 +208,16 @@ export function SeatMark({
       >
         25
       </text>
+      {xmas && (
+        <image
+          href="/assets/xmas/santahat.webp"
+          x="27"
+          y="-9"
+          width="34"
+          height="23"
+          transform="rotate(18 44 2)"
+        />
+      )}
     </svg>
   );
 }

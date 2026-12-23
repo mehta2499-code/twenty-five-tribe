@@ -120,7 +120,7 @@ export function PastelCard({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[28px] p-[18px] ${className}`}
+      className={`snowcap relative overflow-hidden rounded-[28px] p-[18px] ${className}`}
       style={{ background: PASTEL[tone], color: ON_PASTEL, ...style }}
     >
       {children}

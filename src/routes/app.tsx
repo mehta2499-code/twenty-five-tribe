@@ -19,7 +19,13 @@ import { syncPush } from "@/lib/push";
 import { clearError, clearNotice, useSocial } from "@/lib/social";
 import { embedded, handledByApp, toApp } from "@/lib/embed";
 import { useChristmas } from "@/lib/christmas";
-import { Snowfall } from "@/components/Christmas";
+import {
+  ChristmasGreeting,
+  FairyLights,
+  GemConfetti,
+  Sleigh,
+  Snowfall,
+} from "@/components/Christmas";
 
 let introShown = false;
 
@@ -278,7 +284,8 @@ function AppLayout() {
               </p>
             </>
           ) : (
-            // Returning: just a quiet loader while your 25 loads.
+            // Returning: just a quiet loader while your 25 loads (in Christmas
+            // colours with a Santa hat on the 25th).
             <SeatMark loading size={120} label="Loading your 25" />
           )}
           {!s.loading && s.error && (
@@ -298,6 +305,10 @@ function AppLayout() {
       {/* Soft colour behind everything, so the glass has something to show. */}
       <div aria-hidden="true" className="ambient" />
       {xmas && <Snowfall />}
+      {xmas && !embedded && <FairyLights />}
+      {xmas && !embedded && <Sleigh />}
+      {xmas && <ChristmasGreeting />}
+      {xmas && <GemConfetti />}
       {/* Pages scroll inside this box, not the whole page: on iPhone a scrolling
           page can leave the bottom tab bar stuck halfway up the screen. */}
       <div id="app-scroll" ref={scrollRef} className="app-scroll">

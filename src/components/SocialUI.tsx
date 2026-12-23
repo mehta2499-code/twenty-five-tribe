@@ -433,6 +433,15 @@ export function buzz(ms = 12) {
 
 const CONFETTI_COLOURS = ["#2B8AC4", "#F7A8A0", "#F2B53A", "#1A5276", "#13805F"];
 
+/** Christmas Day: bits of striped and spotted gift wrap instead. */
+const XMAS_WRAP = [
+  "repeating-linear-gradient(45deg, #D7263D 0 3px, #FFF6EC 3px 6px)",
+  "repeating-linear-gradient(-45deg, #1F7A4A 0 3px, #F4D27A 3px 6px)",
+  "radial-gradient(circle, #FFFFFF 1.2px, #D7263D 1.4px)",
+  "repeating-linear-gradient(90deg, #E9B949 0 2px, #B8862B 2px 4px)",
+  "radial-gradient(circle, #F4D27A 1.2px, #1F7A4A 1.4px)",
+];
+
 /** A one-shot burst of confetti for wins. Change `fire` to replay. */
 export function Confetti({ fire }: { fire: number }) {
   if (!fire) return null;
@@ -447,7 +456,9 @@ export function Confetti({ fire }: { fire: number }) {
           const angle = (i / 30) * Math.PI * 2;
           const dist = 130 + ((i * 37) % 110);
           const style = {
-            background: CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
+            background: document.documentElement.classList.contains("xmas")
+              ? XMAS_WRAP[i % XMAS_WRAP.length]
+              : CONFETTI_COLOURS[i % CONFETTI_COLOURS.length],
             ["--dx" as string]: `${Math.cos(angle) * dist}px`,
             ["--dy" as string]: `${Math.sin(angle) * dist + 150}px`,
             ["--rot" as string]: `${((i * 97) % 720) - 360}deg`,

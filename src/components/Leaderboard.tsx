@@ -6,6 +6,7 @@
  */
 import { canRoastNow, playingGame, reportCallResult } from "@/lib/gameCalls";
 import { Avatar } from "@/components/Avatar";
+import { useChristmas } from "@/lib/christmas";
 import { PersonLink } from "@/components/PersonLink";
 import { useEffect, useState } from "react";
 import { sfx } from "@/lib/sfx";
@@ -112,6 +113,19 @@ export function Laurel({ rank, size = 44 }: { rank: number; size?: number }) {
 
 /** The little green gem next to a score. */
 export function Gem({ size = 14 }: { size?: number }) {
+  // Christmas Day: gems are little red baubles.
+  const xmas = useChristmas();
+  if (xmas)
+    return (
+      <img
+        src="/assets/xmas/bauble.webp"
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="shrink-0 inline-block"
+        style={{ width: size, height: size, objectFit: "contain" }}
+      />
+    );
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" className="shrink-0">
       <path d="M10 1 L18 10 L10 19 L2 10 Z" fill="#2FBF71" />
@@ -139,6 +153,8 @@ function Face({ r, size }: { r: LeaderRow; size: number }) {
 }
 
 function PodiumCard({ r, place, tall }: { r: LeaderRow; place: 1 | 2 | 3; tall: boolean }) {
+  // Christmas Day: the top three sit on gift boxes, with a star over first place.
+  const xmas = useChristmas();
   return (
     <div className="flex flex-col items-center min-w-0 flex-1">
       <div
@@ -150,15 +166,33 @@ function PodiumCard({ r, place, tall }: { r: LeaderRow; place: 1 | 2 | 3; tall: 
           boxShadow: r.me ? "0 0 0 2px var(--lime)" : undefined,
         }}
       >
-        <Laurel rank={r.rank} size={tall ? 70 : 58} />
-        <span
-          className="rounded-full"
-          style={{
-            boxShadow: "0 8px 18px rgba(0,0,0,0.35)",
-            border: "2px solid rgba(255,255,255,0.7)",
-          }}
-        >
-          <Face r={r} size={tall ? 78 : 64} />
+        {xmas ? (
+          place === 1 ? (
+            <img src="/assets/xmas/star.webp" alt="" style={{ width: 40, height: "auto" }} />
+          ) : (
+            <span />
+          )
+        ) : (
+          <Laurel rank={r.rank} size={tall ? 70 : 58} />
+        )}
+        <span className="flex flex-col items-center">
+          <span
+            className="rounded-full relative"
+            style={{
+              boxShadow: "0 8px 18px rgba(0,0,0,0.35)",
+              border: "2px solid rgba(255,255,255,0.7)",
+              zIndex: 1,
+            }}
+          >
+            <Face r={r} size={tall ? 78 : 64} />
+          </span>
+          {xmas && (
+            <img
+              src={`/assets/xmas/gift_${place === 1 ? "gold" : place === 2 ? "red" : "green"}.webp`}
+              alt=""
+              style={{ width: tall ? 58 : 50, height: "auto", marginTop: -14 }}
+            />
+          )}
         </span>
       </div>
       <p

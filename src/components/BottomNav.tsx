@@ -4,6 +4,7 @@ import { Camera } from "lucide-react";
 import { useSocial } from "@/lib/social";
 import { buzz } from "@/components/SocialUI";
 import { useDropBadge } from "@/lib/dropBadge";
+import { useChristmas } from "@/lib/christmas";
 
 const tabs = [
   { to: "/app/home", label: "Table", Icon: TableGlyph },
@@ -20,6 +21,8 @@ export function BottomNav() {
   // The Drop tab: a lime dot at Drop time, a pulse once you've missed it.
   const drop = useDropBadge(pathname);
   const navigate = useNavigate();
+  // Christmas Day: snow piled on the bar.
+  const xmas = useChristmas();
 
   return (
     <nav
@@ -27,7 +30,10 @@ export function BottomNav() {
       className="fixed inset-x-0 z-40 px-3 pointer-events-none"
       style={{ bottom: "max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem))" }}
     >
-      <ul className="lg relative pointer-events-auto mx-auto max-w-[420px] grid grid-cols-5 items-end px-1 pb-0.5 rounded-[26px]">
+      <ul
+        data-snow={xmas ? "1" : undefined}
+        className="lg relative pointer-events-auto mx-auto max-w-[420px] grid grid-cols-5 items-end px-1 pb-0.5 rounded-[26px]"
+      >
         {tabs.map(({ to, label, Icon }) => {
           const active =
             pathname.startsWith(to) ||

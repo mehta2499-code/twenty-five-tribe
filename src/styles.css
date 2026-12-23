@@ -2685,3 +2685,144 @@ h1,
     display: none;
   }
 }
+
+/* ---------- Christmas Day: the whole app ---------- */
+/* Same 25 look, warmer: soft red, pine and gold glows behind the glass. */
+.xmas .ambient {
+  background:
+    radial-gradient(44% 30% at 12% 16%, rgba(215, 38, 61, 0.16), transparent 70%),
+    radial-gradient(40% 30% at 90% 40%, rgba(31, 122, 74, 0.16), transparent 70%),
+    radial-gradient(48% 32% at 30% 90%, rgba(233, 185, 73, 0.1), transparent 70%);
+}
+/* Snow settled on the cards (drawn by src/lib/xmasSnow.ts). Taps go through. */
+.xmas-cap {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.xmas-fx {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 96;
+}
+/* Fairy lights along the top. */
+.xmas-lights {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: env(safe-area-inset-top);
+  height: 22px;
+  max-width: 28rem;
+  margin: 0 auto;
+  pointer-events: none;
+  z-index: 45;
+}
+.xmas-lights svg {
+  position: absolute;
+  inset: 0;
+}
+.xmas-lights span {
+  position: absolute;
+  width: 6px;
+  height: 9px;
+  border-radius: 45% 45% 50% 50%;
+  transform: translate(-50%, 0);
+  background: var(--c);
+  box-shadow:
+    0 0 6px 1px var(--c),
+    0 0 14px 2px color-mix(in oklab, var(--c) 50%, transparent);
+  animation: xmas-bulb 3.6s ease-in-out infinite;
+}
+@keyframes xmas-bulb {
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 3px 0 var(--c);
+  }
+}
+/* Santa's sleigh crossing the top of the screen. */
+.xmas-sleigh {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 26px);
+  left: 0;
+  z-index: 44;
+  pointer-events: none;
+  animation: xmas-fly 11s linear forwards;
+}
+.xmas-sleigh img {
+  width: 150px;
+  height: auto;
+  display: block;
+  animation: xmas-bob 1.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.4));
+}
+@keyframes xmas-fly {
+  from {
+    transform: translate3d(-170px, 18px, 0);
+  }
+  to {
+    transform: translate3d(calc(100vw + 20px), -10px, 0);
+  }
+}
+@keyframes xmas-bob {
+  to {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+/* Tap the tree: baubles swing and snow falls off the branches. */
+.xmas-swing {
+  transform-origin: 50% 0;
+  animation: xmas-swing 1.5s ease-out both;
+}
+@keyframes xmas-swing {
+  15% {
+    transform: rotate(var(--sw, 9deg));
+  }
+  40% {
+    transform: rotate(calc(var(--sw, 9deg) * -0.6));
+  }
+  65% {
+    transform: rotate(calc(var(--sw, 9deg) * 0.3));
+  }
+  85% {
+    transform: rotate(calc(var(--sw, 9deg) * -0.1));
+  }
+}
+.xmas-puff {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  animation: xmas-puff 1.6s ease-in forwards;
+}
+@keyframes xmas-puff {
+  10% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(6px, var(--fall, 60px));
+  }
+}
+/* Gift-wrap confetti. */
+.xmas .confetti-piece {
+  width: 11px;
+  height: 14px;
+  border-radius: 2px;
+  border: 0;
+  background-size: 6px 6px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights span,
+  .xmas-sleigh,
+  .xmas-swing {
+    animation: none;
+  }
+  .xmas-puff {
+    display: none;
+  }
+}

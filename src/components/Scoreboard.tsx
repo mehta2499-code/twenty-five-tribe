@@ -5,6 +5,7 @@
  */
 import { BigNum, Blocks, Kicker, ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { useEffect, useState } from "react";
+import { useChristmas } from "@/lib/christmas";
 import { Flame } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Ico } from "@/components/Ico";
@@ -198,6 +199,7 @@ export function SeasonCard() {
   const { season, rows, streak } = useSeasonRows();
   const champs = useLastChamps(season.n);
   const [open, setOpen] = useState(false);
+  const xmas = useChristmas();
   const me = rows.find((r) => r.me);
   const ahead = me ? [...rows].reverse().find((r) => r.rank < me.rank) : undefined;
   const gap = me && ahead ? Number(ahead.value) - Number(me.value) : 0;
@@ -271,9 +273,28 @@ export function SeasonCard() {
                   <span className="flex-1 min-w-0 font-extrabold truncate" style={{ fontSize: 15 }}>
                     {r!.me ? "You" : r!.name}
                   </span>
-                  <span aria-hidden="true" style={{ fontSize: 16 }}>
-                    {["🥇", "🥈", "🥉"][i]}
-                  </span>
+                  {xmas ? (
+                    // Christmas Day: a gift box for each of the top three, a star on first.
+                    <span aria-hidden="true" className="relative shrink-0" style={{ width: 26 }}>
+                      <img
+                        src={`/assets/xmas/gift_${["gold", "red", "green"][i]}.webp`}
+                        alt=""
+                        style={{ width: 26, height: "auto", display: "block" }}
+                      />
+                      {i === 0 && (
+                        <img
+                          src="/assets/xmas/star.webp"
+                          alt=""
+                          className="absolute"
+                          style={{ width: 15, top: -9, right: -5 }}
+                        />
+                      )}
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" style={{ fontSize: 16 }}>
+                      {["🥇", "🥈", "🥉"][i]}
+                    </span>
+                  )}
                   <span
                     className="tabular-nums font-extrabold shrink-0 text-right"
                     style={{ fontSize: 14, minWidth: 34 }}
