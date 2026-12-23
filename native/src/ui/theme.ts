@@ -47,7 +47,7 @@ export const F = {
   bold: "HankenGrotesk_700Bold",
   extrabold: "Syne_700Bold",
   black: "Syne_800ExtraBold",
-  chalk: "CabinSketch_700Bold",
+  chalk: "Syne_800ExtraBold",
   /** The "25" in the logo keeps its original shape. */
   logo: "Inter_900Black",
 };

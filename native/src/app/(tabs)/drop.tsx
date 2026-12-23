@@ -77,7 +77,7 @@ export default function Drop() {
   const left = Math.max(0, d.at + WINDOW_MIN * 60_000 - now);
   const mm = Math.floor(left / 60_000);
   const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, "0");
-  const take = (slot: 1 | 2) => router.push({ pathname: "/drop/camera", params: { slot: String(slot) } });
+  const take = (slot: 1) => router.push({ pathname: "/drop/camera", params: { slot: String(slot) } });
 
   return (
     <FlatList
@@ -169,13 +169,9 @@ export default function Drop() {
                     </T>
                   </View>
                 )}
-                {!d.mine.image2 ? (
-                  <Button title="Add a second Drop · 1 left" kind="secondary" icon={<Camera size={17} color={C.ink} />} style={{ flex: 1, minHeight: 44 }} onPress={() => take(2)} />
-                ) : (
-                  <T size={13} color={C.ink2} style={{ flex: 1 }}>
-                    Both of today’s Drops are in. See you tomorrow.
-                  </T>
-                )}
+                <T size={13} color={C.ink2} style={{ flex: 1 }}>
+                  Your Drop is in. See you tomorrow.
+                </T>
               </View>
               <DropCard post={d.mine} />
               {d.others.length === 0 && (

@@ -263,7 +263,7 @@ function Login() {
               void submitEmail();
             }}
           >
-            <p className="chalk-title" style={{ fontSize: 40 }}>
+            <p className="chalk-title auth-title">
               Claim your <span className="chalk-lime chalk-underline">seat.</span>
             </p>
             <p className="text-white/85" style={{ fontSize: 15, lineHeight: 1.5 }}>
@@ -418,9 +418,7 @@ function Login() {
               });
             }}
           >
-            <p className="chalk-title" style={{ fontSize: 34 }}>
-              Check your email.
-            </p>
+            <p className="chalk-title auth-title">Check your email.</p>
             <p className="text-cool" style={{ fontSize: 15, lineHeight: 1.5 }}>
               Enter the 6-digit code we sent to{" "}
               <span className="font-semibold text-cream">{email}</span>.
@@ -474,9 +472,7 @@ function Login() {
               );
             }}
           >
-            <p className="chalk-title" style={{ fontSize: 34 }}>
-              Who's sitting down?
-            </p>
+            <p className="chalk-title auth-title">Who's sitting down?</p>
             <div className="flex items-center gap-4">
               <button
                 type="button"
@@ -610,9 +606,7 @@ function Login() {
               void sendReset();
             }}
           >
-            <p className="chalk-title" style={{ fontSize: 34 }}>
-              A fresh key for your seat.
-            </p>
+            <p className="chalk-title auth-title">A fresh key for your seat.</p>
             <p className="text-white/85" style={{ fontSize: 15, lineHeight: 1.5 }}>
               Enter your email and we’ll send a code to reset your password.
             </p>
@@ -678,9 +672,7 @@ function Login() {
               void saveNewPassword();
             }}
           >
-            <p className="chalk-title" style={{ fontSize: 34 }}>
-              Choose a new password.
-            </p>
+            <p className="chalk-title auth-title">Choose a new password.</p>
             <Input
               aria-label="New password"
               type="password"

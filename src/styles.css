@@ -44,7 +44,8 @@
     Roboto, sans-serif;
   --font-display:
     "Syne", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-chalk: "Cabin Sketch", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Headlines that used a sketchy chalk font now use Syne: easier to read. */
+  --font-chalk: "Syne", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Gochi Hand", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -2583,4 +2584,11 @@ h1,
   font-size: min(32px, 8.2vw) !important;
   letter-spacing: -0.045em;
   white-space: nowrap;
+}
+/* Sign-in headlines: readable Syne that wraps instead of running off screen. */
+.chalk-title.auth-title {
+  font-size: min(30px, 7.8vw) !important;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: normal;
 }

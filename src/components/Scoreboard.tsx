@@ -180,17 +180,7 @@ function useSeasonRows() {
     me: id === "me",
     ...person(id),
   }));
-  // Your points on each of the last 7 days of the season, for the little chart.
-  const days: { day: string; n: number }[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const k = addDays(day, -i);
-    if (k < season.start) continue;
-    const n =
-      (dayRanking(d, k).find((r) => r.id === "me")?.points ?? 0) +
-      (cutRanking(d, k).find((r) => r.id === "me")?.points ?? 0);
-    days.push({ day: k, n });
-  }
-  return { season, rows, streak: playStreak(d.board), days };
+  return { season, rows, streak: playStreak(d.board) };
 }
 
 /** Your season points, place and play streak (for Profile). */
@@ -205,7 +195,7 @@ export function useMySeason() {
  * the full board.
  */
 export function SeasonCard() {
-  const { season, rows, streak, days } = useSeasonRows();
+  const { season, rows, streak } = useSeasonRows();
   const champs = useLastChamps(season.n);
   const [open, setOpen] = useState(false);
   const me = rows.find((r) => r.me);
@@ -229,7 +219,7 @@ export function SeasonCard() {
         style={{ background: PASTEL.sky, color: ON_PASTEL }}
         aria-label="Season board"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div>
           <div className="min-w-0">
             <Kicker>Your season</Kicker>
             <BigNum size={50} style={{ marginTop: 8 }}>
@@ -243,7 +233,6 @@ export function SeasonCard() {
                   : `points · ${ordinalOf(me.rank)}${ahead ? `, ${gap} behind ${ahead.name}` : ""}`}
             </p>
           </div>
-          <DayBars days={days} />
         </div>
         <div className="mt-4">
           <Blocks
@@ -263,21 +252,43 @@ export function SeasonCard() {
           </div>
         </div>
         {rows.length > 0 && (
-          <div
-            className="mt-3.5 rounded-[18px] px-3 py-2 flex items-center gap-2"
-            style={{ background: "rgba(23,21,31,0.09)" }}
-          >
-            {[a, b, c].filter(Boolean).map((r, i) => (
-              <span key={r!.id} className="flex items-center gap-1.5 min-w-0">
-                <Avatar src={r!.avatar} initials={r!.initials} color={r!.color} size={26} />
-                <span className="font-extrabold truncate" style={{ fontSize: 12.5, maxWidth: 62 }}>
-                  {["🥇", "🥈", "🥉"][i]} {r!.me ? "You" : r!.name}
-                </span>
-              </span>
-            ))}
-            <span className="ml-auto shrink-0 font-extrabold" style={{ fontSize: 12.5 }}>
-              Board ›
-            </span>
+          <div className="mt-4 rounded-[20px] p-2" style={{ background: "rgba(255,255,255,0.42)" }}>
+            <ol aria-label="Top 3 in your 25">
+              {[a, b, c].filter(Boolean).map((r, i) => (
+                <li
+                  key={r!.id}
+                  className="flex items-center gap-2.5 rounded-[14px] px-2 py-1.5"
+                  style={{ background: r!.me ? "rgba(23,21,31,0.08)" : undefined }}
+                >
+                  <span
+                    className="display tabular-nums text-center shrink-0"
+                    style={{ fontSize: 20, width: 22 }}
+                    aria-label={`${ordinalOf(i + 1)}:`}
+                  >
+                    {i + 1}
+                  </span>
+                  <Avatar src={r!.avatar} initials={r!.initials} color={r!.color} size={32} />
+                  <span className="flex-1 min-w-0 font-extrabold truncate" style={{ fontSize: 15 }}>
+                    {r!.me ? "You" : r!.name}
+                  </span>
+                  <span aria-hidden="true" style={{ fontSize: 16 }}>
+                    {["🥇", "🥈", "🥉"][i]}
+                  </span>
+                  <span
+                    className="tabular-nums font-extrabold shrink-0 text-right"
+                    style={{ fontSize: 14, minWidth: 34 }}
+                  >
+                    {r!.value}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div
+              className="mt-1 flex items-center justify-center gap-1 rounded-[14px] font-extrabold"
+              style={{ minHeight: 40, fontSize: 14, background: ON_PASTEL, color: "#fff" }}
+            >
+              See the full board ›
+            </div>
           </div>
         )}
       </button>
@@ -308,41 +319,6 @@ export function SeasonCard() {
         </div>
       )}
     </section>
-  );
-}
-
-/** Your points day by day (today darker), like a little bar chart. */
-function DayBars({ days }: { days: { day: string; n: number }[] }) {
-  if (!days.length) return null;
-  const max = Math.max(1, ...days.map((d) => d.n));
-  return (
-    <div
-      className="flex items-end gap-[5px] shrink-0"
-      style={{ height: 84 }}
-      role="img"
-      aria-label={`Your points, last ${days.length} days: ${days.map((d) => d.n).join(", ")}`}
-    >
-      {days.map((d, i) => {
-        const last = i === days.length - 1;
-        return (
-          <span key={d.day} className="flex flex-col items-center justify-end h-full gap-1">
-            {last && d.n > 0 && (
-              <span className="font-extrabold tabular-nums" style={{ fontSize: 10.5 }}>
-                {d.n}
-              </span>
-            )}
-            <span
-              className="block rounded-[6px]"
-              style={{
-                width: 14,
-                height: `${Math.max(8, (d.n / max) * (last ? 66 : 72))}%`,
-                background: last ? "#1F3F9A" : "rgba(23,21,31,0.22)",
-              }}
-            />
-          </span>
-        );
-      })}
-    </div>
   );
 }
 

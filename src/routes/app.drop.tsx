@@ -27,7 +27,6 @@ import {
   loadDrops,
   phaseOf,
   postDrop,
-  addSecondDrop,
   isVideo,
   toggleDropLike,
   type DropPost,
@@ -95,12 +94,8 @@ function DropScreen() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [party, setParty] = useState(0);
-  // The camera: for your Drop (1) or your second one (2).
-  const [cam, setCam] = useState<1 | 2 | null>(null);
-  // Your second Drop of the day (two max).
-  const [image2, setImage2] = useState<string | null>(null);
-  const [video2, setVideo2] = useState<File | null>(null);
-  const [caption2, setCaption2] = useState("");
+  // The camera, for your Drop (one a day).
+  const [cam, setCam] = useState(false);
 
   const reload = () => void loadDrops().then(setData);
   // A photo from the tab-bar camera: straight into your Drop.
@@ -146,7 +141,7 @@ function DropScreen() {
       <PageBand
         ring
         title="The Drop"
-        sub="Once a day, at a surprise time. 10 minutes to post a real photo (and one more later, if you like). Post yours to see theirs."
+        sub="Once a day, at a surprise time. 10 minutes to post one real photo. Post yours to see theirs."
         actions={
           <Link
             to="/app/recap"
@@ -189,8 +184,7 @@ function DropScreen() {
         // Your friends only (you're "You're in"): never more than your 25.
         dropped={data.mine ? data.others.length : data.teasers.length}
         total={mutualFriends().length}
-        second={!data.mine ? "none" : data.mine.image2 ? "done" : image2 ? "none" : "open"}
-        onCamera={() => setCam(data.mine ? 2 : 1)}
+        onCamera={() => setCam(true)}
       />
 
       {/* Your 25's Drops, blurred until you post, so you see who's in. */}
@@ -214,59 +208,6 @@ function DropScreen() {
             ))}
             <StillHiding n={mutualFriends().length - data.teasers.length} />
           </div>
-        </section>
-      )}
-
-      {data.mine && (
-        <section className="px-5 mb-4">
-          {image2 && (
-            <div className="mt-3 card p-3">
-              <div
-                className="relative rounded-2xl overflow-hidden"
-                style={{ aspectRatio: "3 / 4" }}
-              >
-                <ShotPreview image={image2} video={video2} label="Your second drop" />
-                <button
-                  onClick={() => {
-                    setImage2(null);
-                    setVideo2(null);
-                  }}
-                  className="absolute top-3 left-3 btn-quiet min-h-[36px] px-3 text-sm"
-                  style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
-                >
-                  Cancel
-                </button>
-              </div>
-              <input
-                value={caption2}
-                onChange={(e) => setCaption2(e.target.value.slice(0, 120))}
-                placeholder="Caption (optional)"
-                className="input mt-3 w-full"
-              />
-              <button
-                disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  try {
-                    await addSecondDrop(image2, caption2, video2 ?? undefined);
-                    setImage2(null);
-                    setVideo2(null);
-                    setCaption2("");
-                    buzz(30);
-                    reload();
-                  } catch (e) {
-                    setToast((e as Error).message);
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                className="btn-primary w-full mt-3"
-                style={{ minHeight: 50 }}
-              >
-                {busy ? "Dropping…" : "Drop it"}
-              </button>
-            </div>
-          )}
         </section>
       )}
 
@@ -299,30 +240,28 @@ function DropScreen() {
           onChanged={reload}
         />
       )}
-      {/* The camera: bottom right, where Scenes has its +. For your Drop, or your
-          second one. */}
-      {((!data.mine && phase !== "before") || (data.mine && !data.mine.image2 && !image2)) &&
-        !image && (
-          <button
-            onClick={() => {
-              buzz(15);
-              setCam(data.mine ? 2 : 1);
-            }}
-            aria-label={data.mine ? "Take a second Drop" : "Take your Drop"}
-            className={`fixed z-30 w-16 h-16 rounded-full flex items-center justify-center ${
-              !data.mine ? "pulse-lime" : "lg"
-            }`}
-            style={{
-              bottom: "calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)) + 80px)",
-              right: "max(16px, calc(50vw - 224px + 16px))",
-              background: !data.mine ? "var(--lime)" : undefined,
-              color: !data.mine ? "var(--on-accent)" : "#fff",
-              boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
-            }}
-          >
-            <Camera size={28} strokeWidth={2.4} aria-hidden="true" />
-          </button>
-        )}
+      {/* The camera: bottom right, where Scenes has its +. Until you've dropped. */}
+      {!data.mine && phase !== "before" && !image && (
+        <button
+          onClick={() => {
+            buzz(15);
+            setCam(true);
+          }}
+          aria-label="Take your Drop"
+          className={`fixed z-30 w-16 h-16 rounded-full flex items-center justify-center ${
+            !data.mine ? "pulse-lime" : "lg"
+          }`}
+          style={{
+            bottom: "calc(max(0.75rem, calc(env(safe-area-inset-bottom) - 0.5rem)) + 80px)",
+            right: "max(16px, calc(50vw - 224px + 16px))",
+            background: !data.mine ? "var(--lime)" : undefined,
+            color: !data.mine ? "var(--on-accent)" : "#fff",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
+          }}
+        >
+          <Camera size={28} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      )}
       {/* Your Drop, just taken: check it and drop it (or retake), right here on top. */}
       {image && !data.mine && (
         <div
@@ -364,7 +303,7 @@ function DropScreen() {
                 onClick={() => {
                   setImage(null);
                   setVideo(null);
-                  setCam(1);
+                  setCam(true);
                 }}
                 className="absolute top-3 left-3 btn-quiet min-h-[36px] px-3 text-sm"
                 style={{ background: "rgba(0,0,0,0.55)", color: "#fff" }}
@@ -414,16 +353,11 @@ function DropScreen() {
       )}
       {cam && (
         <DropCamera
-          onClose={() => setCam(null)}
+          onClose={() => setCam(false)}
           onShot={(shot) => {
-            if (cam === 2) {
-              setImage2(shot.image);
-              setVideo2(shot.video ?? null);
-            } else {
-              setImage(shot.image);
-              setVideo(shot.video ?? null);
-            }
-            setCam(null);
+            setImage(shot.image);
+            setVideo(shot.video ?? null);
+            setCam(false);
           }}
         />
       )}
@@ -448,7 +382,6 @@ function DropHero({
   streak,
   dropped,
   total,
-  second,
   onCamera,
 }: {
   phase: "before" | "now" | "after";
@@ -459,7 +392,6 @@ function DropHero({
   streak: number;
   dropped: number;
   total: number;
-  second: "open" | "done" | "none";
   onCamera: () => void;
 }) {
   const tone: Pastel = posted
@@ -564,14 +496,9 @@ function DropHero({
             <Camera size={18} aria-hidden="true" /> Take your Drop
           </button>
         )}
-        {posted && second === "open" && (
-          <button onClick={onCamera} className="relative mt-4 w-full" style={pastelButton}>
-            <Camera size={18} aria-hidden="true" /> Add a second Drop · 1 left today
-          </button>
-        )}
-        {posted && second === "done" && (
+        {posted && (
           <p className="relative mt-3 font-bold" style={{ fontSize: 13, opacity: 0.7 }}>
-            Both of today's Drops are in. See you tomorrow.
+            Your Drop is in. See you tomorrow.
           </p>
         )}
       </PastelCard>
