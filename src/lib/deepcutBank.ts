@@ -26,9 +26,9 @@ export const BANK: Prompt[] = [
   {
     q: "Name an Indian street food",
     common:
-      "Pani Puri/Golgappa/Gol Gappa/Puchka/Phuchka/Gupchup; Vada Pav/Wada Pav; Samosa; Pav Bhaji; Momos/Momo; Chaat; Bhel Puri/Bhel; Chole Bhature/Chhole Bhature; Dosa; Kachori",
-    rare: "Sev Puri; Dahi Puri; Aloo Tikki/Tikki; Dabeli; Kathi Roll/Kati Roll; Jalebi; Pakora/Pakoda/Bhajiya/Bhaji; Misal Pav/Misal; Idli; Dhokla; Papdi Chaat; Ragda Pattice/Ragda Patties; Frankie; Chowmein/Chow Mein; Kulfi; Bread Pakora; Poha",
-    epic: "Litti Chokha/Litti; Dahi Bhalla/Dahi Vada; Ram Laddoo/Ram Ladoo; Daulat Ki Chaat; Mirchi Bajji/Mirchi Vada; Khaman; Sabudana Vada; Pyaaz Kachori; Jhalmuri; Ghugni; Bun Maska; Keema Pav; Egg Bhurji; Kanda Bhaji; Aloo Bonda/Bonda; Kothu Parotta; Akki Roti",
+      "Pani Puri/Golgappa/Gol Gappa/Puchka/Phuchka/Gupchup/Golgappe/Pani Patashe; Vada Pav/Wada Pav; Samosa; Pav Bhaji; Momos/Momo; Chaat; Bhel Puri/Bhel; Chole Bhature/Chhole Bhature; Dosa; Kachori",
+    rare: "Sev Puri; Dahi Puri; Aloo Tikki/Tikki; Dabeli; Kathi Roll/Kati Roll; Jalebi; Pakora/Pakoda/Bhajiya/Bhaji; Misal Pav/Misal; Idli; Dhokla; Papdi Chaat; Ragda Pattice/Ragda Patties; Frankie; Chowmein/Chow Mein; Kulfi; Bread Pakora; Poha; Shawarma; Maggi; Medu Vada/Vada; Raj Kachori; Chole Kulche; Aloo Chaat; Fruit Chaat; Bhutta/Corn/Roasted Corn; Bombay Sandwich/Sandwich; Seekh Kebab/Kebab; Egg Roll; Chicken Roll; Tandoori Momos; Fried Momos; Tawa Pulao; Chilla/Besan Chilla; Moong Dal Chilla; Kulhad Pizza; Chana Jor Garam; Sprouts Chaat; Burger; Vada Sambar",
+    epic: "Litti Chokha/Litti; Dahi Bhalla/Dahi Vada; Ram Laddoo/Ram Ladoo; Daulat Ki Chaat; Mirchi Bajji/Mirchi Vada; Khaman; Sabudana Vada; Pyaaz Kachori; Jhalmuri; Ghugni; Bun Maska; Keema Pav; Egg Bhurji; Kanda Bhaji; Aloo Bonda/Bonda; Kothu Parotta; Akki Roti; Shakarkandi Chaat; Kanji Vada; Golgappa Shots; Momos Chutney; Kebab Paratha; Baida Roti; Bheja Fry; Nihari; Haleem; Sutta Kebab; Galouti Kebab; Tunday Kebab; Kakori Kebab; Paya; Ghugni Chaat; Muri; Telebhaja; Mughlai Paratha; Egg Devil; Chop; Rasam Vada; Punugulu; Mirchi Pakoda; Dal Vada; Gobi Manchurian; Egg Puff; Veg Puff; Thukpa; Sel Roti",
   },
   {
     q: "Name an Indian state",
@@ -41,7 +41,7 @@ export const BANK: Prompt[] = [
     q: "Name an Arijit Singh song",
     common:
       "Tum Hi Ho; Channa Mereya; Kesariya; Agar Tum Saath Ho; Ae Dil Hai Mushkil; Apna Bana Le; Shayad; Raabta; Phir Bhi Tumko Chaahunga/Phir Bhi Tumko Chahunga; Hawayein; Gerua; Satranga",
-    rare: "Muskurane; Zaalima; Phir Le Aya Dil; Laal Ishq; Soch Na Sake; Janam Janam; Tujhe Kitna Chahne Lage; Heeriye; O Bedardeya; Tere Hawaale; Chaleya; Jhoome Jo Pathaan; Lutt Putt Gaya; Deva Deva; Khairiyat; Tum Kya Mile; Ve Kamleya; Hamari Adhuri Kahani; Pal",
+    rare: "Muskurane; Zaalima; Phir Le Aya Dil; Laal Ishq; Soch Na Sake; Janam Janam; Tujhe Kitna Chahne Lage; Heeriye; O Bedardeya; Tere Hawaale; Chaleya; Jhoome Jo Pathaan; Lutt Putt Gaya; Deva Deva; Khairiyat; Tum Kya Mile; Ve Kamleya; Hamari Adhuri Kahani; Pal; Kalank; Ae Watan; Samjhawan; Pachtaoge; Tera Yaar Hoon Main; Sooraj Dooba Hai; Enna Sona; Bolna; Duaa; Lambiyaan Si Judaiyaan; Main Tera Boyfriend; Tera Fitoor; Jaan Nisaar; Kabira; Chahun Main Ya Naa; Milne Hai Mujhse Aayi; Meri Aashiqui; Naina; Galti Se Mistake; Yeh Fitoor Mera; O Maahi; Sajni; Tere Pyaar Mein; Phir Aur Kya Chahiye; Soulmate; Thodi Jagah; Main Dhoondne Ko Zamaane Mein; Ve Maahi; Dilliwaali Girlfriend; Aaj Se Teri; Hamdard; Bekhayali; Raat Bhar; Ik Vaari Aa; Aayat; Dhokha; Rangdaari",
     epic: "Mast Magan; Ilahi; Kabhi Jo Badal Barse; Nashe Si Chadh Gayi; Binte Dil; Ghungroo; Sanam Re; Main Rang Sharbaton Ka",
   },
   // ---------- Day 2 ----------
@@ -50,21 +50,21 @@ export const BANK: Prompt[] = [
     common:
       "Yeh Jawaani Hai Deewani/YJHD; Rockstar; Barfi/Barfi!; Animal; Sanju; Ae Dil Hai Mushkil/ADHM; Brahmastra; Wake Up Sid; Tamasha",
     rare: "Rajneeti/Raajneeti; Ajab Prem Ki Ghazab Kahani/APKGK; Bachna Ae Haseeno; Anjaana Anjaani; Jagga Jasoos; Tu Jhoothi Main Makkaar/TJMM; Shamshera; Bombay Velvet; Saawariya; Besharam; Roy",
-    epic: "Rocket Singh: Salesman of the Year/Rocket Singh",
+    epic: "Rocket Singh: Salesman of the Year/Rocket Singh; Ramayana; Love & War/Love and War",
   },
   {
     q: "Name someone who has captained India in men's cricket",
     common:
       "MS Dhoni/Dhoni/Mahi/Mahendra Singh Dhoni; Virat Kohli/Kohli; Rohit Sharma/Rohit; Sourav Ganguly/Ganguly/Dada; Sachin Tendulkar/Sachin/Tendulkar; Kapil Dev; Rahul Dravid/Dravid",
     rare: "Mohammad Azharuddin/Azharuddin/Azhar; Sunil Gavaskar/Gavaskar; Anil Kumble/Kumble; Hardik Pandya/Hardik; KL Rahul; Shubman Gill/Gill; Suryakumar Yadav/Suryakumar/SKY; Jasprit Bumrah/Bumrah; Virender Sehwag/Sehwag; Ajinkya Rahane/Rahane; Shikhar Dhawan/Dhawan; Rishabh Pant/Pant",
-    epic: "Kris Srikkanth/Srikkanth/Krishnamachari Srikkanth; Dilip Vengsarkar/Vengsarkar; Ravi Shastri/Shastri; Mansoor Ali Khan Pataudi/Tiger Pataudi/Pataudi; Bishan Singh Bedi/Bedi; Ajit Wadekar/Wadekar; Suresh Raina/Raina; Gautam Gambhir/Gambhir; Ajay Jadeja; Ruturaj Gaikwad/Gaikwad",
+    epic: "Kris Srikkanth/Srikkanth/Krishnamachari Srikkanth; Dilip Vengsarkar/Vengsarkar; Ravi Shastri/Shastri; Mansoor Ali Khan Pataudi/Tiger Pataudi/Pataudi; Bishan Singh Bedi/Bedi; Ajit Wadekar/Wadekar; Suresh Raina/Raina; Gautam Gambhir/Gambhir; Ajay Jadeja; Ruturaj Gaikwad/Gaikwad; S Venkataraghavan/Venkataraghavan; Gundappa Viswanath/Viswanath; Lala Amarnath; CK Nayudu; Vijay Hazare; Polly Umrigar; Nari Contractor; Chandu Borde; Vinoo Mankad; Ghulam Ahmed; Pankaj Roy; Hemu Adhikari; Datta Gaekwad; Maharajkumar of Vizianagram/Vizzy; Iftikhar Ali Khan Pataudi",
   },
   {
     q: "Name a dish made with paneer",
     common:
       "Paneer Tikka; Palak Paneer; Shahi Paneer; Kadai Paneer/Kadhai Paneer; Paneer Butter Masala/Butter Paneer; Matar Paneer/Mutter Paneer; Paneer Bhurji; Chilli Paneer",
-    rare: "Paneer Pakora/Paneer Pakoda; Paneer Tikka Masala; Paneer Do Pyaza; Paneer Lababdar; Paneer Paratha; Paneer Roll/Paneer Kathi Roll; Paneer Makhani; Paneer Kofta",
-    epic: "Paneer Jalfrezi; Achari Paneer; Paneer Pasanda; Methi Malai Paneer; Paneer Kulcha; Paneer 65; Paneer Momos; Paneer Biryani; Paneer Korma",
+    rare: "Paneer Pakora/Paneer Pakoda; Paneer Tikka Masala; Paneer Do Pyaza; Paneer Lababdar; Paneer Paratha; Paneer Roll/Paneer Kathi Roll; Paneer Makhani; Paneer Kofta; Paneer Chilli; Paneer Manchurian; Paneer Fried Rice; Paneer Pizza; Paneer Sandwich; Paneer Tikka Roll; Malai Paneer; Paneer Handi; Paneer Kolhapuri; Paneer Masala; Paneer Curry; Paneer Cheela; Paneer Pulao; Paneer Burger; Paneer Wrap; Paneer Bhurji Pav",
+    epic: "Paneer Jalfrezi; Achari Paneer; Paneer Pasanda; Methi Malai Paneer; Paneer Kulcha; Paneer 65; Paneer Momos; Paneer Biryani; Paneer Korma; Rasmalai; Rasgulla; Sandesh; Cham Cham; Kalakand; Paneer Jalebi; Chhena Poda; Paneer Kheer; Paneer Salad; Paneer Tacos; Paneer Pasta; Paneer Noodles; Paneer Samosa; Paneer Dosa; Paneer Uttapam; Paneer Kebab; Hariyali Paneer Tikka; Afghani Paneer; Paneer Changezi; Paneer Khurchan; Paneer Taka Tak",
   },
   {
     q: "Name a country in Europe",
@@ -78,7 +78,7 @@ export const BANK: Prompt[] = [
     common:
       "Love Story; Shake It Off; Blank Space; Anti-Hero; Cruel Summer; Style; You Belong With Me; Bad Blood; Lover; Cardigan; Wildest Dreams; We Are Never Ever Getting Back Together",
     rare: "Delicate; All Too Well; Enchanted; Willow; Look What You Made Me Do; Fortnight; Karma; Lavender Haze; August; Betty; Exile; 22; Red; Mine; Fearless; Paper Rings; ME!; Gorgeous; I Knew You Were Trouble; Getaway Car; Champagne Problems; Mastermind; Bejeweled",
-    epic: "Tim McGraw; Teardrops on My Guitar; Our Song; Fifteen; Back to December; Mean; Sparks Fly; Dear John; Long Live; The 1; Invisible String; Dress; Clean; Out of the Woods; New Romantics; Death by a Thousand Cuts; Cornelia Street; Afterglow; The Archer; Tolerate It; Marjorie; Right Where You Left Me; Snow on the Beach; Maroon; Florida!!!; So Long, London; Down Bad; Is It Over Now?; Begin Again; State of Grace; Holy Ground; Treacherous; The Last Great American Dynasty",
+    epic: "Tim McGraw; Teardrops on My Guitar; Our Song; Fifteen; Back to December; Mean; Sparks Fly; Dear John; Long Live; The 1; Invisible String; Dress; Clean; Out of the Woods; New Romantics; Death by a Thousand Cuts; Cornelia Street; Afterglow; The Archer; Tolerate It; Marjorie; Right Where You Left Me; Snow on the Beach; Maroon; Florida!!!; So Long, London; Down Bad; Is It Over Now?; Begin Again; State of Grace; Holy Ground; Treacherous; The Last Great American Dynasty; ...Ready For It?/Ready For It; End Game; Don't Blame Me; Midnight Rain; Question...?; Vigilante Shit; You're On Your Own, Kid; Would've, Could've, Should've; The Great War; Hits Different; The Tortured Poets Department; I Can Do It With a Broken Heart; But Daddy I Love Him; Guilty as Sin?; loml; Who's Afraid of Little Old Me?; The Smallest Man Who Ever Lived; My Tears Ricochet; Seven; Mirrorball; This Is Me Trying; Peace; Hoax; Epiphany; Mad Woman; Illicit Affairs; Gold Rush; 'Tis the Damn Season; Evermore; No Body, No Crime/No Body No Crime; Long Story Short; Coney Island; Happiness; Cowboy Like Me; Ivy; Mr. Perfectly Fine; Message in a Bottle; Nothing New; I Bet You Think About Me; The Man; London Boy; You Need to Calm Down; Miss Americana & the Heartbreak Prince; Daylight; I Forgot That You Existed; False God; Soon You'll Get Better; Call It What You Want; King of My Heart; Dancing With Our Hands Tied; So It Goes; New Year's Day; This Is Why We Can't Have Nice Things; I Did Something Bad; Welcome to New York; How You Get the Girl; Wonderland; I Wish You Would; All You Had to Do Was Stay; I Know Places; This Love; You Are in Love; Starlight; Everything Has Changed; Stay Stay Stay; The Lucky One; Sad Beautiful Tragic; I Almost Do; Haunted; Speak Now; Ours; Innocent; Last Kiss; The Story of Us; Better Than Revenge; White Horse; Hey Stephen; Breathe; You're Not Sorry; Change; Picture to Burn; Should've Said No; A Place in This World; Cold as You; Mary's Song; Labyrinth; Sweet Nothing; The Alchemy; Clara Bow; So High School; Fresh Out the Slammer; The Black Dog; The Fate of Ophelia; Opalite; Elizabeth Taylor; Father Figure; Actually Romantic; Wi$h Li$t/Wish List; Eldest Daughter; Ruin the Friendship; Cancelled!; Honey; Wood; The Life of a Showgirl",
   },
   // ---------- Day 3 ----------
   {
@@ -86,21 +86,21 @@ export const BANK: Prompt[] = [
     common:
       "Student of the Year/SOTY; Gangubai Kathiawadi/Gangubai; Raazi; Gully Boy; Rocky Aur Rani Kii Prem Kahaani/Rocky Aur Rani/Rocky Aur Rani Ki Prem Kahani; Brahmastra; Dear Zindagi; Highway; 2 States/Two States; Humpty Sharma Ki Dulhania; Badrinath Ki Dulhania",
     rare: "Udta Punjab; Kapoor & Sons; Shaandaar; Kalank; Darlings; RRR; Sadak 2; Jigra; Heart of Stone",
-    epic: "Sangharsh",
+    epic: "Sangharsh; Love & War/Love and War; Alpha",
   },
   {
     q: "Name a sport (or event) at the Olympics",
     common:
       "Football/Soccer; Hockey/Field Hockey; Badminton; Tennis; Athletics/Track and Field/Running; Swimming; Boxing; Wrestling; Shooting; Archery; Basketball; Weightlifting; Table Tennis/Ping Pong; Gymnastics; Javelin/Javelin Throw",
-    rare: "Volleyball; Cycling; Rowing; Fencing; Judo; Taekwondo; Golf; Sailing; Diving; Equestrian/Horse Riding; Handball; Rugby/Rugby Sevens; Canoeing/Kayaking/Canoe; Triathlon; Water Polo; Surfing; Skateboarding; Breaking/Breakdancing; Karate; Baseball; Softball; Sport Climbing/Climbing",
+    rare: "Volleyball; Cycling; Rowing; Fencing; Judo; Taekwondo; Golf; Sailing; Diving; Equestrian/Horse Riding; Handball; Rugby/Rugby Sevens; Canoeing/Kayaking/Canoe; Triathlon; Water Polo; Surfing; Skateboarding; Breaking/Breakdancing; Karate; Baseball; Softball; Sport Climbing/Climbing; Relay; Squash; Lacrosse; Flag Football; Mountain Biking; Rhythmic Gymnastics; Marathon Swimming; Speed Skating; Short Track; Ski Jumping; Skeleton; Race Walk/Race Walking; Heptathlon; Triple Jump; Polo; Tug of War",
     epic: "Modern Pentathlon/Pentathlon; Artistic Swimming/Synchronised Swimming; Trampoline; BMX; Beach Volleyball; Marathon; Decathlon; Pole Vault; Hammer Throw; Shot Put; Long Jump; High Jump; Discus/Discus Throw; Hurdles; Steeplechase; Curling; Ice Hockey; Skiing; Snowboarding; Figure Skating/Ice Skating; Bobsleigh/Bobsled; Luge; Biathlon; Cricket",
   },
   {
     q: "Name an Indian sweet",
     common:
       "Gulab Jamun; Rasgulla/Rasagola/Roshogolla; Jalebi; Kaju Katli/Kaju Barfi; Ladoo/Laddu/Laddoo; Barfi; Rasmalai; Halwa; Kheer; Peda/Pedha",
-    rare: "Soan Papdi/Son Papdi; Motichoor Ladoo/Motichoor; Besan Ladoo; Kalakand; Mysore Pak; Sandesh; Ghevar; Imarti; Malpua; Rabri/Rabdi; Kulfi; Shrikhand; Modak; Gajar Ka Halwa/Gajar Halwa; Phirni; Petha; Balushahi; Cham Cham; Mishti Doi",
-    epic: "Chhena Poda; Mohanthal; Adhirasam; Payasam; Puran Poli; Basundi; Kozhukattai; Dharwad Peda; Lavang Latika; Pootharekulu; Bal Mithai; Khaja; Anarsa; Gond Ladoo; Sheer Khurma; Double Ka Meetha; Qubani Ka Meetha; Pinni; Til Ladoo; Chikki",
+    rare: "Soan Papdi/Son Papdi; Motichoor Ladoo/Motichoor; Besan Ladoo; Kalakand; Mysore Pak; Sandesh; Ghevar; Imarti; Malpua; Rabri/Rabdi; Kulfi; Shrikhand; Modak; Gajar Ka Halwa/Gajar Halwa; Phirni; Petha; Balushahi; Cham Cham; Mishti Doi; Boondi Ladoo/Boondi; Gujiya; Milk Cake; Coconut Barfi/Nariyal Barfi; Moong Dal Halwa; Sooji Halwa/Suji Halwa; Rava Kesari/Kesari; Shahi Tukda/Shahi Tukra; Rajbhog; Kesar Peda; Mathura Peda; Agra Petha; Mawa Barfi; Kaju Roll; Dry Fruit Ladoo; Coconut Ladoo; Rava Ladoo; Atta Ladoo; Churma; Rabri Jalebi; Doodh Peda; Malai Sandwich; Chocolate Barfi; Pista Barfi; Badam Halwa; Lauki Halwa/Dudhi Halwa; Seviyan/Sewaiyan/Vermicelli Kheer; Payesh; Malai Chop",
+    epic: "Chhena Poda; Mohanthal; Adhirasam; Payasam; Puran Poli; Basundi; Kozhukattai; Dharwad Peda; Lavang Latika; Pootharekulu; Bal Mithai; Khaja; Anarsa; Gond Ladoo; Sheer Khurma; Double Ka Meetha; Qubani Ka Meetha; Pinni; Til Ladoo; Chikki; Langcha; Pantua; Kheer Kadam; Chhena Murki; Patishapta; Pithe/Pitha; Rasabali; Unniyappam; Ada Pradhaman; Ariselu; Kajjikayalu; Chandrakala; Bebinca; Dodha Barfi; Sohan Halwa; Lapsi; Ghari; Dal Badam Halwa; Gajak; Rewari; Patisa; Kaju Pista Roll; Narkel Naru; Sitabhog; Mihidana; Singori; Thekua; Tilkut; Malai Ghewar; Akki Payasa; Obbattu; Holige; Kesari Bath",
   },
   {
     q: "Name a country in Asia",
@@ -135,21 +135,21 @@ export const BANK: Prompt[] = [
     q: "Name a fruit",
     common:
       "Mango; Apple; Banana; Orange; Grapes/Grape; Watermelon; Papaya; Pineapple; Guava; Pomegranate/Anar",
-    rare: "Strawberry; Kiwi; Litchi/Lychee; Chikoo/Chiku/Sapota; Jamun; Muskmelon/Melon/Kharbuja/Cantaloupe; Pear; Plum; Peach; Cherry; Coconut; Custard Apple/Sitaphal/Sharifa; Jackfruit/Kathal; Fig/Anjeer; Blueberry; Dragon Fruit; Avocado; Mosambi/Sweet Lime; Lemon",
+    rare: "Strawberry; Kiwi; Litchi/Lychee/Lychee; Chikoo/Chiku/Sapota/Sapota/Chiku; Jamun; Muskmelon/Melon/Kharbuja/Cantaloupe; Pear; Plum; Peach; Cherry; Coconut; Custard Apple/Sitaphal/Sharifa/Sitaphal; Jackfruit/Kathal; Fig/Anjeer; Blueberry; Dragon Fruit; Avocado; Mosambi/Sweet Lime/Sweet Lime; Lemon; Green Apple; Raisin; Prune; Kinnow; Black Grapes; Green Grapes; Ice Apple/Tadgola/Nungu; Water Chestnut/Singhara",
     epic: "Star Fruit/Carambola/Kamrakh; Mangosteen; Rambutan; Passion Fruit; Durian; Persimmon; Kokum; Karonda; Bael/Wood Apple; Ber/Jujube; Phalsa; Amla/Indian Gooseberry; Raspberry; Blackberry; Cranberry; Gooseberry; Apricot/Khubani; Tamarind/Imli; Mulberry/Shahtoot; Quince; Lime; Grapefruit; Tangerine; Clementine; Nectarine; Date/Khajoor; Olive; Tomato",
   },
   {
     q: "Name a wild animal found in India",
     common:
-      "Tiger/Bengal Tiger; Lion/Asiatic Lion; Elephant/Asian Elephant; Leopard; Peacock/Peafowl; Monkey; Deer; Rhinoceros/Rhino/One-horned Rhinoceros; Sloth Bear/Bear; Cobra; King Cobra; Crocodile; Wolf",
-    rare: "Snow Leopard; Red Panda; Gaur/Indian Bison/Bison; Nilgai; Blackbuck; Sambar; Chital/Spotted Deer; Langur; Mongoose; Python; Jackal; Hyena/Striped Hyena; Wild Boar; Fox; Gharial; Otter; Hornbill; Flamingo; Ganges River Dolphin/Dolphin; Pangolin",
-    epic: "Dhole/Wild Dog/Indian Wild Dog; Clouded Leopard; Lion-tailed Macaque; Nilgiri Tahr; Great Indian Bustard; Hoolock Gibbon/Gibbon; Caracal; Fishing Cat; Binturong; Himalayan Brown Bear; Musk Deer; Barasingha/Swamp Deer; Chinkara; Markhor; Kiang; Takin; Mugger; Indian Star Tortoise; Slender Loris/Loris; Malabar Giant Squirrel; Indian Wild Ass/Wild Ass; Yak; Ibex; Bharal/Blue Sheep; Red Fox; Golden Langur",
+      "Tiger/Bengal Tiger/Bengal Tiger; Lion/Asiatic Lion/Asiatic Lion; Elephant/Asian Elephant/Indian Elephant; Leopard; Peacock/Peafowl/Peafowl/Peahen; Monkey; Deer; Rhinoceros/Rhino/One-horned Rhinoceros/One-horned Rhino/Rhino; Sloth Bear/Bear; Cobra; King Cobra; Crocodile; Wolf/Indian Wolf",
+    rare: "Snow Leopard; Red Panda; Gaur/Indian Bison/Bison/Indian Bison/Bison; Nilgai; Blackbuck; Sambar; Chital/Spotted Deer/Spotted Deer; Langur; Mongoose; Python; Jackal; Hyena/Striped Hyena/Striped Hyena; Wild Boar; Fox/Indian Fox; Gharial; Otter; Hornbill; Flamingo; Ganges River Dolphin/Dolphin; Pangolin; Cheetah; Snake; Eagle; Vulture; Owl; Parrot; Kingfisher; Porcupine; Squirrel; Bat; Hare/Rabbit; Monitor Lizard; Turtle; Whale; Dugong; Wild Buffalo/Wild Water Buffalo; Civet; Jungle Cat; Rhesus Macaque; Bonnet Macaque; Barking Deer; Mouse Deer; Sarus Crane; Crane; Pheasant; Stork; Pelican; Heron; Honey Badger/Ratel; Lizard; Scorpion; Frog; Viper/Russell's Viper; Krait; Rat Snake",
+    epic: "Dhole/Wild Dog/Indian Wild Dog/Wild Dog/Indian Wild Dog; Clouded Leopard; Lion-tailed Macaque; Nilgiri Tahr; Great Indian Bustard; Hoolock Gibbon/Gibbon; Caracal; Fishing Cat; Binturong; Himalayan Brown Bear; Musk Deer; Barasingha/Swamp Deer; Chinkara; Markhor; Kiang; Takin; Mugger; Indian Star Tortoise; Slender Loris/Loris; Malabar Giant Squirrel; Indian Wild Ass/Wild Ass; Yak; Ibex; Bharal/Blue Sheep; Red Fox; Golden Langur",
   },
   {
     q: "Name an A.R. Rahman song",
     common:
       "Jai Ho; Chaiyya Chaiyya; Kun Faya Kun; Maa Tujhe Salaam/Vande Mataram; Dil Se Re; Tum Tak; Masakali; Rang De Basanti; Agar Tum Saath Ho; Humma Humma; Urvasi Urvasi/Urvashi Urvashi",
-    rare: "Mukkala Mukabla/Muqabla; Khwaja Mere Khwaja; Taal Se Taal Mila; Tere Bina; Kehna Hi Kya; Nadaan Parindey; Phir Se Ud Chala; Tum Ho; Matargashti; Patakha Guddi; Saans; Ishq Bina; Yeh Jo Des Hai Tera; Luka Chuppi; Roobaroo; Jiya Jale; Satrangi Re",
+    rare: "Mukkala Mukabla/Muqabla; Khwaja Mere Khwaja; Taal Se Taal Mila; Tere Bina; Kehna Hi Kya; Nadaan Parindey; Phir Se Ud Chala; Tum Ho; Matargashti; Patakha Guddi; Saans; Ishq Bina; Yeh Jo Des Hai Tera; Luka Chuppi; Roobaroo; Jiya Jale; Satrangi Re; Chinna Chinna Aasai; Mustafa Mustafa; Telephone Dhun; Kay Sera Sera; Tu Bole Main Boloon; Barso Re; Jashn-e-Bahaaraa/Jashn-e-Bahara; Behene De; Hosanna; Arziyan; Sadda Haq; Hawa Hawa; Ae Ajnabi; Chale Chalo; Mitwa; O Paalanhaare; Ghanan Ghanan; Dil Hai Chhota Sa; In Lamhon Ke Daaman Mein; Azeem-O-Shaan Shahenshah; Raanjhanaa; Banarasiya; Piya Milenge; Jo Bhi Main; Katiya Karun; Genda Phool; Dil Gira Dafatan; Rehna Tu; Maahi Ve; Sooha Saaha; Heer Toh Badi Sad; Safarnama; Tu Koi Aur Hai; Khalbali; Chhalka Chhalka; Mann Mohanna; Roja Jaaneman/Roja; Pudhu Vellai Mazhai; Kannalane; Snehithane; Tere Bina Besuadi; Jaage Hain; Rangeela Re; Yaai Re",
     epic: "Tu Hi Re; Kahin To; Pappu Can't Dance; Kabhi Kabhi Aditi; Nazrein Milana; O Re Chhori; Radha Kaise Na Jale; Yeh Haseen Vadiyan; Tanha Tanha; Hai Rama",
   },
   // ---------- Day 5 ----------
@@ -169,14 +169,14 @@ export const BANK: Prompt[] = [
   {
     q: "Name a kind of Indian bread",
     common: "Roti/Chapati/Phulka; Naan; Paratha; Puri/Poori; Kulcha; Bhatura/Bhatoora; Pav/Pao",
-    rare: "Thepla; Missi Roti; Rumali Roti; Tandoori Roti; Lachha Paratha; Appam; Bhakri; Makki Ki Roti; Bajra Roti; Jowar Roti; Sheermal; Bakarkhani/Baqarkhani; Luchi; Parotta/Kerala Parotta/Malabar Parotta; Akki Roti; Puran Poli; Khakhra; Litti; Baati/Bati; Garlic Naan; Butter Naan",
+    rare: "Thepla; Missi Roti; Rumali Roti; Tandoori Roti; Lachha Paratha; Appam; Bhakri; Makki Ki Roti; Bajra Roti; Jowar Roti; Sheermal; Bakarkhani/Baqarkhani; Luchi; Parotta/Kerala Parotta/Malabar Parotta; Akki Roti; Puran Poli; Khakhra; Litti; Baati/Bati; Garlic Naan; Butter Naan; Aloo Paratha; Gobi Paratha; Paneer Paratha; Methi Thepla; Amritsari Kulcha; Bedmi Puri; Ragi Roti/Ragi Mudde; Kuttu Ki Roti; Thalipeeth; Bun; Tawa Roti; Stuffed Paratha; Dal Puri; Radhaballavi",
     epic: "Taftan; Pathiri; Girda; Tchot/Kashmiri Roti; Koki; Jolada Rotti; Sannas; Pola; Dhebra; Rotla",
   },
   {
     q: "Name a hill station in India",
     common:
       "Shimla; Manali; Mussoorie; Darjeeling; Ooty/Udhagamandalam; Nainital; Munnar; Gangtok; Kasauli; Lonavala",
-    rare: "Mount Abu; Mahabaleshwar; Kodaikanal; Coorg/Kodagu; Dalhousie; Dharamshala/Dharamsala; McLeod Ganj/McLeodganj; Shillong; Auli; Lansdowne; Kasol; Matheran; Panchgani; Yercaud; Ranikhet; Almora; Mukteshwar; Chail; Kufri; Gulmarg; Pahalgam; Sonmarg; Tawang; Wayanad; Chikmagalur/Chikkamagaluru; Khandala; Pachmarhi",
+    rare: "Mount Abu; Mahabaleshwar; Kodaikanal; Coorg/Kodagu; Dalhousie; Dharamshala/Dharamsala; McLeod Ganj/McLeodganj; Shillong; Auli; Lansdowne; Kasol; Matheran; Panchgani; Yercaud; Ranikhet; Almora; Mukteshwar; Chail; Kufri; Gulmarg; Pahalgam; Sonmarg; Tawang; Wayanad; Chikmagalur/Chikkamagaluru; Khandala; Pachmarhi; Srinagar; Ladakh; Nandi Hills; Lavasa; Igatpuri; Bhimtal; Dhanaulti; Kanatal; Landour; Munsiyari; Palampur; Jibhi; Shoja; Chitkul; Sangla; Kheerganga; Tosh; Malana; Dirang; Bomdila; Aizawl; Kohima; Dzukou Valley; Mawlynnong; Sakleshpur; Agumbe; Kemmanagundi; Idukki; Thekkady; Valparai; Kolli Hills; Bhandardara; Amboli; Malshej Ghat; Toranmal; Chikhaldara; Mandu; Netarhat; Mainpat; Daringbadi",
     epic: "Coonoor; Kotagiri; Horsley Hills; Araku Valley/Araku; Saputara; Kalimpong; Kurseong; Mirik; Pelling; Lachung; Haflong; Chakrata; Binsar; Kausani; Chopta; Bir Billing/Bir; Khajjiar; Kalpa; Narkanda; Patnitop; Yelagiri; Ponmudi; Vagamon; Ziro; Cherrapunji/Sohra; Tirthan Valley/Tirthan; Spiti/Kaza; Leh",
   },
   {
@@ -198,20 +198,20 @@ export const BANK: Prompt[] = [
     common:
       "Neeraj Chopra/Neeraj; PV Sindhu/Sindhu; Mary Kom; Saina Nehwal/Saina; Abhinav Bindra/Bindra; Sakshi Malik; Mirabai Chanu; Manu Bhaker",
     rare: "Bajrang Punia/Bajrang; Ravi Dahiya/Ravi Kumar Dahiya; Lovlina Borgohain/Lovlina; Sushil Kumar; Yogeshwar Dutt; Vijender Singh/Vijender; Rajyavardhan Singh Rathore/Rajyavardhan Rathore; Gagan Narang; Vijay Kumar; Leander Paes; Karnam Malleswari; Aman Sehrawat; Swapnil Kusale; Sarabjot Singh; PR Sreejesh/Sreejesh; Harmanpreet Singh",
-    epic: "KD Jadhav/Khashaba Dadasaheb Jadhav; Norman Pritchard; Dhyan Chand; Balbir Singh Sr/Balbir Singh; Leslie Claudius; Manpreet Singh; Vasudevan Baskaran",
+    epic: "KD Jadhav/Khashaba Dadasaheb Jadhav; Norman Pritchard; Dhyan Chand; Balbir Singh Sr/Balbir Singh; Leslie Claudius; Manpreet Singh; Vasudevan Baskaran; Udham Singh; Ajit Pal Singh; Zafar Iqbal; Mohammed Shahid; Bir Bahadur Chettri; Gurbux Singh; Prithipal Singh; Shankar Laxman; Hardik Singh; Mandeep Singh; Lalit Upadhyay; Simranjeet Singh; Rupinder Pal Singh; Amit Rohidas; Varun Kumar; Gurjant Singh; Dilpreet Singh; Vivek Sagar Prasad; Jarmanpreet Singh; Sukhjeet Singh; Krishan Pathak; Sumit Walmiki; Shamsher Singh; Raj Kumar Pal; Nilakanta Sharma; Surender Kumar; Birendra Lakra; Kishan Lal; KD Singh Babu; Roop Singh; Jaipal Singh",
   },
   {
     q: "Name something you'd put in chai",
     common:
-      "Ginger/Adrak; Cardamom/Elaichi; Sugar; Milk; Tea Leaves/Chai Patti/Tea; Tulsi/Holy Basil",
-    rare: "Chai Masala/Masala; Cinnamon/Dalchini; Clove/Laung; Black Pepper/Kali Mirch/Pepper; Saffron/Kesar; Jaggery/Gud/Gur; Honey; Lemongrass; Mint/Pudina; Fennel/Saunf; Nutmeg/Jaiphal; Star Anise; Biscuit/Biscuits; Rusk",
+      "Ginger/Adrak; Cardamom/Elaichi/Ilaichi; Sugar/Cheeni/Shakkar; Milk/Doodh; Tea Leaves/Chai Patti/Tea/Patti; Tulsi/Holy Basil",
+    rare: "Chai Masala/Masala; Cinnamon/Dalchini; Clove/Laung/Cloves; Black Pepper/Kali Mirch/Pepper; Saffron/Kesar; Jaggery/Gud/Gur; Honey; Lemongrass; Mint/Pudina; Fennel/Saunf; Nutmeg/Jaiphal; Star Anise; Biscuit/Biscuits; Rusk; Tea Bag; Water; Lemon; Ice; Cream; Brown Sugar; Stevia/Sugar Free; Oat Milk; Almond Milk; Soy Milk; Turmeric/Haldi; Hari Patti",
     epic: "Salt; Butter; Rose; Ajwain; Mulethi/Licorice; Almonds/Badam; Pistachio; Condensed Milk; Bay Leaf/Tej Patta; Black Salt; Chocolate",
   },
   {
     q: "Name a river in India",
     common:
       "Ganga/Ganges; Yamuna/Jamuna; Brahmaputra; Godavari; Narmada; Krishna; Kaveri/Cauvery; Indus/Sindhu",
-    rare: "Sutlej/Satluj; Beas; Ravi; Chenab; Jhelum; Tapi/Tapti; Mahanadi; Saraswati; Son; Chambal; Gomti; Ghaghara/Ghaghra; Kosi; Gandak; Teesta; Hooghly/Hugli; Mahi; Sabarmati; Tungabhadra; Periyar; Betwa; Alaknanda; Bhagirathi; Mandovi; Zuari; Damodar",
+    rare: "Sutlej/Satluj; Beas; Ravi; Chenab; Jhelum; Tapi/Tapti; Mahanadi; Saraswati; Son; Chambal; Gomti; Ghaghara/Ghaghra; Kosi; Gandak; Teesta; Hooghly/Hugli; Mahi; Sabarmati; Tungabhadra; Periyar; Betwa; Alaknanda; Bhagirathi; Mandovi; Zuari; Damodar; Kshipra/Shipra; Hindon; Kali; Sarayu; Falgu/Phalgu; Sharda; Kabini; Bhavani; Thamirabarani/Tamirabarani; Musi; Mithi; Ulhas; Tawa; Sindh; Pench; Penganga; Wardha; Hemavati; Kali Sindh; Burhi Gandak; Rapti; Dhauliganga; Kangsabati; Ajay; Mayurakshi; Baitarani; Brahmani; Rushikulya; Vamsadhara; Nagavali; Manjira; Malaprabha; Ghataprabha; Kalinadi; Mahadayi/Mhadei; Chaliyar; Noyyal; Amaravathi; Palar; Ponnaiyar; Cooum; Adyar",
     epic: "Subarnarekha; Pennar/Penna; Vaigai; Bharathapuzha; Pamba; Netravati; Sharavati; Barak; Manas; Subansiri; Lohit; Dibang; Siang; Zanskar; Shyok; Nubra; Pindar; Mandakini; Ken; Tons; Ramganga; Rupnarayan; Mahananda; Luni; Ghaggar; Banas; Wainganga; Pranhita; Indravati; Bhima",
   },
   {
@@ -239,15 +239,15 @@ export const BANK: Prompt[] = [
   {
     q: "Name a vegetable",
     common:
-      "Potato/Aloo; Tomato; Onion/Pyaaz/Pyaz; Spinach/Palak; Cauliflower/Gobi/Phool Gobi; Cabbage/Patta Gobi/Band Gobi; Carrot/Gajar; Peas/Matar/Green Peas; Brinjal/Baingan/Eggplant/Aubergine; Okra/Bhindi/Lady Finger/Ladyfinger; Cucumber/Kheera",
-    rare: "Capsicum/Bell Pepper/Shimla Mirch; Radish/Mooli; Beetroot/Beet; Pumpkin/Kaddu; Bottle Gourd/Lauki/Doodhi/Ghiya; Bitter Gourd/Karela; Broccoli; Mushroom; Corn/Sweet Corn/Bhutta/Makka; Garlic/Lahsun; Ginger/Adrak; Beans/French Beans; Sweet Potato/Shakarkandi; Turnip/Shalgam; Lettuce; Zucchini/Courgette; Green Chilli/Chilli/Mirchi; Methi/Fenugreek; Ridge Gourd/Turai/Tori; Drumstick/Moringa/Sahjan; Raw Banana/Plantain; Spring Onion; Coriander/Dhaniya/Dhania; Celery; Asparagus; Kale",
-    epic: "Colocasia/Arbi/Taro; Yam/Suran/Jimikand; Lotus Stem/Kamal Kakdi/Nadru; Tinda/Round Gourd/Apple Gourd; Parwal/Pointed Gourd/Parval; Kundru/Tindora/Ivy Gourd/Tondli; Kantola/Spiny Gourd/Kakrol; Cluster Beans/Gawar/Guar; Snake Gourd/Chichinda; Ash Gourd; Artichoke; Brussels Sprouts; Leek; Fennel; Bok Choy/Pak Choi; Kohlrabi/Ganth Gobi/Knol Khol; Mustard Greens/Sarson; Bathua; Amaranth/Chaulai; Water Chestnut/Singhara; Raw Papaya; Banana Flower",
+      "Potato/Aloo/Alu; Tomato/Tamatar; Onion/Pyaaz/Pyaz/Kanda; Spinach/Palak; Cauliflower/Gobi/Phool Gobi; Cabbage/Patta Gobi/Band Gobi/Bandh Gobi; Carrot/Gajar; Peas/Matar/Green Peas; Brinjal/Baingan/Eggplant/Aubergine; Okra/Bhindi/Lady Finger/Ladyfinger; Cucumber/Kheera/Kakdi",
+    rare: "Capsicum/Bell Pepper/Shimla Mirch; Radish/Mooli; Beetroot/Beet/Chukandar; Pumpkin/Kaddu; Bottle Gourd/Lauki/Doodhi/Ghiya/Dudhi; Bitter Gourd/Karela; Broccoli; Mushroom/Mushrooms; Corn/Sweet Corn/Bhutta/Makka; Garlic/Lahsun; Ginger/Adrak; Beans/French Beans; Sweet Potato/Shakarkandi; Turnip/Shalgam; Lettuce; Zucchini/Courgette; Green Chilli/Chilli/Mirchi/Hari Mirch; Methi/Fenugreek; Ridge Gourd/Turai/Tori; Drumstick/Moringa/Sahjan; Raw Banana/Plantain/Kachha Kela; Spring Onion/Hara Pyaz; Coriander/Dhaniya/Dhania/Cilantro; Celery; Asparagus; Kale; Jackfruit/Kathal; Soybean; Green Beans; Broad Beans/Sem; Sprouts; Bamboo Shoot; Raw Mango; Curry Leaves; Red Cabbage; Cherry Tomato; Baby Corn; Arugula; Shallot; Gongura/Sorrel; Cowpea/Lobia; Moringa Leaves; Mint/Pudina; Lemon; Coriander Leaves; Avocado; Edamame; Olive",
+    epic: "Colocasia/Arbi/Taro; Yam/Suran/Jimikand; Lotus Stem/Kamal Kakdi/Nadru/Bhein; Tinda/Round Gourd/Apple Gourd; Parwal/Pointed Gourd/Parval; Kundru/Tindora/Ivy Gourd/Tondli; Kantola/Spiny Gourd/Kakrol; Cluster Beans/Gawar/Guar; Snake Gourd/Chichinda; Ash Gourd; Artichoke; Brussels Sprouts; Leek; Fennel; Bok Choy/Pak Choi; Kohlrabi/Ganth Gobi/Knol Khol; Mustard Greens/Sarson/Sarson Ka Saag; Bathua; Amaranth/Chaulai; Water Chestnut/Singhara; Raw Papaya; Banana Flower",
   },
   {
     q: "Name a famous monument in India",
     common:
       "Taj Mahal; Qutub Minar/Qutb Minar; Red Fort/Lal Qila; India Gate; Gateway of India; Hawa Mahal; Charminar; Golden Temple/Harmandir Sahib; Lotus Temple",
-    rare: "Victoria Memorial; Humayun's Tomb; Statue of Unity; Konark Sun Temple/Konark; Ajanta Caves/Ajanta; Ellora Caves/Ellora; Fatehpur Sikri; Amber Fort/Amer Fort/Amer; Mysore Palace; Sanchi Stupa/Sanchi; Khajuraho; Meenakshi Temple/Meenakshi Amman Temple; Jantar Mantar; Agra Fort; Mehrangarh Fort/Mehrangarh; Jaisalmer Fort/Sonar Qila; City Palace; Gol Gumbaz; Hampi; Akshardham; Rashtrapati Bhavan; Howrah Bridge; Chittorgarh Fort/Chittorgarh; Brihadeeswarar Temple/Brihadeshwara Temple; Elephanta Caves/Elephanta",
+    rare: "Victoria Memorial; Humayun's Tomb; Statue of Unity; Konark Sun Temple/Konark; Ajanta Caves/Ajanta; Ellora Caves/Ellora; Fatehpur Sikri; Amber Fort/Amer Fort/Amer; Mysore Palace; Sanchi Stupa/Sanchi; Khajuraho; Meenakshi Temple/Meenakshi Amman Temple; Jantar Mantar; Agra Fort; Mehrangarh Fort/Mehrangarh; Jaisalmer Fort/Sonar Qila; City Palace; Gol Gumbaz; Hampi; Akshardham; Rashtrapati Bhavan; Howrah Bridge; Chittorgarh Fort/Chittorgarh; Brihadeeswarar Temple/Brihadeshwara Temple; Elephanta Caves/Elephanta; Ram Mandir; Kashi Vishwanath Temple/Kashi Vishwanath; Somnath Temple/Somnath; Tirupati/Tirumala/Tirupati Balaji; Vaishno Devi; Jagannath Temple/Puri Jagannath; Padmanabhaswamy Temple; Ajmer Sharif/Ajmer Sharif Dargah; Haji Ali/Haji Ali Dargah; Siddhivinayak Temple/Siddhivinayak; Bandra-Worli Sea Link/Sea Link; Chhatrapati Shivaji Terminus/CST/VT/Victoria Terminus; Taj Hotel/Taj Mahal Palace Hotel; Vivekananda Rock Memorial; Thiruvalluvar Statue; Shaniwar Wada; Raigad Fort; Daulatabad Fort; Vidhana Soudha; Parliament/Sansad Bhavan; Raj Ghat; Sabarmati Ashram; Jallianwala Bagh; Wagah Border; Nalanda; Sarnath/Dhamekh Stupa; Kailasa Temple; Badami Caves; Pattadakal; Belur; Halebidu; Virupaksha Temple; Ramappa Temple; Thousand Pillar Temple; Statue of Equality; Kedarnath Temple/Kedarnath; Badrinath Temple/Badrinath; Amarnath; Rameswaram Temple/Ramanathaswamy Temple; Sri Harmandir Sahib; Dakshineswar Kali Temple/Dakshineswar; Kalighat; Belur Math; Prem Mandir; Banke Bihari Temple; Iskcon Temple; Bahai Temple; Dal Lake; Marine Drive; Juhu Beach; Chowmahalla Palace; Falaknuma Palace; Lalbagh; Tipu Sultan's Palace; Srirangapatna; Kanyakumari; Mattancherry Palace; Fort Kochi; Basilica of Bom Jesus/Bom Jesus; Se Cathedral; Aguada Fort; Chapora Fort; Hill Palace; Nahargarh Fort; Jaigarh Fort; Albert Hall; Lake Palace; Junagarh Fort; Bhangarh Fort; Rani Mahal; Jhansi Fort; Lucknow Residency; Allahabad Fort; Kumbh; Bhimbetka; Mandu",
     epic: "Rani ki Vav; Bibi Ka Maqbara; Itmad-ud-Daulah/Baby Taj; Buland Darwaza; Safdarjung's Tomb/Safdarjung Tomb; Jama Masjid; Sher Shah Suri's Tomb; Mahabodhi Temple; Shore Temple; Mahabalipuram/Mamallapuram; Kumbhalgarh Fort/Kumbhalgarh; Golconda Fort/Golconda; Bara Imambara; Rumi Darwaza; Birla Mandir/Lakshmi Narayan Temple; Modhera Sun Temple/Modhera; Chand Baori; Gwalior Fort; Orchha; Rock Garden; Dilwara Temples; Jal Mahal; Umaid Bhawan Palace; Laxmi Vilas Palace; Bekal Fort; Cellular Jail; Kangla Fort; Tawang Monastery; Hemis Monastery; Thiksey Monastery",
   },
   {
@@ -276,7 +276,7 @@ export const BANK: Prompt[] = [
     q: "Name a rice dish",
     common:
       "Biryani; Pulao/Pulav/Pilaf; Khichdi/Khichri; Jeera Rice; Fried Rice; Curd Rice/Dahi Chawal/Thayir Sadam; Lemon Rice",
-    rare: "Hyderabadi Biryani; Lucknowi Biryani/Awadhi Biryani; Kolkata Biryani; Chicken Biryani; Mutton Biryani; Veg Biryani; Dum Biryani; Tamarind Rice/Puliyogare/Pulihora; Bisi Bele Bath; Pongal/Ven Pongal; Tehri/Tahiri; Kheer; Rajma Chawal; Chole Chawal; Dal Chawal; Kadhi Chawal; Coconut Rice; Tomato Rice; Schezwan Fried Rice; Masala Bhat; Ghee Rice; Paella; Risotto; Sushi",
+    rare: "Hyderabadi Biryani; Lucknowi Biryani/Awadhi Biryani; Kolkata Biryani; Chicken Biryani; Mutton Biryani; Veg Biryani; Dum Biryani; Tamarind Rice/Puliyogare/Pulihora; Bisi Bele Bath; Pongal/Ven Pongal; Tehri/Tahiri; Kheer; Rajma Chawal; Chole Chawal; Dal Chawal; Kadhi Chawal; Coconut Rice; Tomato Rice; Schezwan Fried Rice; Masala Bhat; Ghee Rice; Paella; Risotto; Sushi; Egg Fried Rice; Chicken Fried Rice; Egg Biryani; Prawn Biryani; Fish Biryani; Moradabadi Biryani; Donne Biryani; Zarda/Meethe Chawal/Sweet Rice; Shahi Pulao; Mutton Pulao; Chicken Pulao; Dal Khichdi; Masala Khichdi; Phirni; Payasam; Mishti Pulao; Tawa Pulao; Onigiri; Congee; Burrito Bowl; Rice Bowl; Poha; Sambar Rice; Rasam Rice; Pakhala; Jadoh; Bamboo Rice; Keema Pulao; Hyderabadi Dum Biryani; Biryani Rice; Steamed Rice/Plain Rice/White Rice; Brown Rice; Pineapple Fried Rice; Mexican Rice; Spanish Rice; Kimchi Fried Rice; Thai Fried Rice; Nasi Lemak; Hainanese Chicken Rice; Gimbap",
     epic: "Thalassery Biryani; Ambur Biryani; Dindigul Biryani; Malabar Biryani; Sindhi Biryani; Bohri Biryani; Kacchi Biryani; Yakhni Pulao; Kashmiri Pulao; Navratan Pulao; Matar Pulao; Bagara Rice; Vangi Bath; Chitranna; Panta Bhat; Jambalaya; Bibimbap; Nasi Goreng; Arancini; Rice Pudding; Mandi; Kabsa; Sakkarai Pongal",
   },
   {
@@ -290,7 +290,7 @@ export const BANK: Prompt[] = [
     q: "Name a cartoon character",
     common:
       "Doraemon; Shinchan/Shin Chan/Shin-chan; Tom; Jerry; Mickey Mouse/Mickey; Chhota Bheem/Chota Bheem/Bheem; Pikachu; SpongeBob/SpongeBob SquarePants; Motu; Patlu",
-    rare: "Nobita; Donald Duck/Donald; Goofy; Bugs Bunny; Popeye; Scooby-Doo/Scooby; Ben 10/Ben Tennyson; Oggy; Ash Ketchum/Ash; Naruto; Goku; Peppa Pig/Peppa; Dora/Dora the Explorer; Noddy; Tweety; Winnie the Pooh/Pooh; Shizuka; Gian; Suneo; Ninja Hattori/Hattori; Johnny Bravo; Dexter; Pink Panther; Mowgli; Baloo; Simba; Bart Simpson/Bart; Homer Simpson/Homer; Garfield; Snoopy; Richie Rich; Courage/Courage the Cowardly Dog; Phineas; Ferb; Perry the Platypus/Perry; Daffy Duck; Road Runner; Wile E. Coyote; Taz/Tasmanian Devil; Kick Buttowski; Little Krishna; Motu Patlu/Motu/Patlu; Pokemon; Patrick Star/Patrick; Little Singham; Gattu Battu; Shiva; Pakdam Pakdai; Sylvester; Charlie Brown; Fred Flintstone; Casper; Shrek; Minions/Minion; Elsa; Olaf; Nemo; Bob the Builder; Thomas the Tank Engine/Thomas; Bagheera; Sher Khan/Shere Khan; Tenali Raman; Akbar Birbal; Chacha Chaudhary; Sabu; Billoo; Pinky; Suppandi; Tantri the Mantri; Bahadur; Nagraj; Doga; Super Commando Dhruva/Dhruva; Hanuman; Bal Ganesh; Krishna; Arjun; Kung Fu Panda/Po; Rick; Morty; Gumball; Finn; Jake; Mojo Jojo; Doremon",
+    rare: "Nobita; Donald Duck/Donald; Goofy; Bugs Bunny; Popeye; Scooby-Doo/Scooby; Ben 10/Ben Tennyson; Oggy; Ash Ketchum/Ash; Naruto; Goku; Peppa Pig/Peppa; Dora/Dora the Explorer; Noddy; Tweety; Winnie the Pooh/Pooh; Shizuka; Gian; Suneo; Ninja Hattori/Hattori; Johnny Bravo; Dexter; Pink Panther; Mowgli; Baloo; Simba; Bart Simpson/Bart; Homer Simpson/Homer; Garfield; Snoopy; Richie Rich; Courage/Courage the Cowardly Dog; Phineas; Ferb; Perry the Platypus/Perry; Daffy Duck; Road Runner; Wile E. Coyote; Taz/Tasmanian Devil; Kick Buttowski; Little Krishna; Motu Patlu; Pokemon; Patrick Star/Patrick; Little Singham; Gattu Battu; Shiva; Pakdam Pakdai; Sylvester; Charlie Brown; Fred Flintstone; Casper; Shrek; Minions/Minion; Elsa; Olaf; Nemo; Bob the Builder; Thomas the Tank Engine/Thomas; Bagheera; Sher Khan/Shere Khan; Tenali Raman; Akbar Birbal; Chacha Chaudhary; Sabu; Billoo; Pinky; Suppandi; Tantri the Mantri; Bahadur; Nagraj; Doga; Super Commando Dhruva/Dhruva; Hanuman; Bal Ganesh; Krishna; Arjun; Kung Fu Panda/Po; Rick; Morty; Gumball; Finn; Jake; Mojo Jojo; Doremon",
     epic: "Hagemaru; Perman; Kiteretsu; Mighty Raju; Roll No 21/Kris; Pinky and the Brain; Swat Kats; Captain Planet; He-Man; Scrooge McDuck/Scrooge; Darkwing Duck; Chip and Dale; Woody Woodpecker; Ed Edd n Eddy; Cow and Chicken; Samurai Jack; Aang/Avatar Aang; Powerpuff Girls; Mr. Bean",
   },
   // ---------- Day 9 ----------
@@ -312,7 +312,7 @@ export const BANK: Prompt[] = [
     q: "Name a South Indian dish",
     common:
       "Dosa; Masala Dosa; Idli; Medu Vada/Vada; Sambar; Uttapam/Uthappam; Upma; Rasam; Pongal; Appam",
-    rare: "Rava Dosa; Mysore Masala Dosa; Pesarattu; Puttu; Idiyappam/String Hoppers; Bisi Bele Bath; Curd Rice; Lemon Rice; Avial/Aviyal; Kootu; Poriyal; Thoran; Chettinad Chicken; Kerala Parotta/Parotta/Malabar Parotta; Neer Dosa; Set Dosa; Paniyaram/Kuzhi Paniyaram/Appe; Payasam; Mysore Pak; Rava Kesari/Kesari; Gongura Pachadi/Gongura; Hyderabadi Biryani; Chicken 65; Fish Moilee/Moilee; Kothu Parotta; Ragi Mudde; Akki Roti; Adai; Pulihora/Puliyogare/Tamarind Rice; Bonda; Mirchi Bajji; Filter Coffee",
+    rare: "Rava Dosa; Mysore Masala Dosa; Pesarattu; Puttu; Idiyappam/String Hoppers; Bisi Bele Bath; Curd Rice; Lemon Rice; Avial/Aviyal; Kootu; Poriyal; Thoran; Chettinad Chicken; Kerala Parotta/Parotta/Malabar Parotta; Neer Dosa; Set Dosa; Paniyaram/Kuzhi Paniyaram/Appe; Payasam; Mysore Pak; Rava Kesari/Kesari; Gongura Pachadi/Gongura; Hyderabadi Biryani; Chicken 65; Fish Moilee/Moilee; Kothu Parotta; Ragi Mudde; Akki Roti; Adai; Pulihora/Puliyogare/Tamarind Rice; Bonda; Mirchi Bajji; Filter Coffee; Coconut Chutney/Chutney; Masala Vada; Chicken Ghee Roast; Appam and Stew/Stew; Kerala Fish Curry/Meen Curry; Prawn Gassi; Sakkarai Pongal; Ven Pongal; Coconut Rice; Tomato Rice; Sambar Rice; Puri Masala; Idli Sambar; Podi Idli; Mini Idli; Gunpowder/Podi; Khara Bath/Kara Bath; Kesari Bath; Chow Chow Bath; Mutton Sukka; Chicken Chettinad; Banana Chips; Murukku; Dal Vada; Onion Uttapam; Paper Dosa; Cheese Dosa; Paneer Dosa; Egg Dosa; Kal Dosa; Mangalore Buns; Goli Baje; Neer Dosa and Chicken; Biryani; Chicken Biryani; Dindigul Biryani; Ambur Biryani; Malabar Biryani; Parotta and Salna/Salna; Beef Fry; Kappa/Tapioca; Kappa and Meen Curry; Puttu and Kadala; Pazham Pori/Banana Fritters; Sundal; Vadai; Thayir Sadam; Mysore Bonda; Gobi 65; Chilli Parotta; Andhra Meals; Gongura Mutton; Pesarattu Upma; Ragi Malt; Kozhi Curry; Mutton Chukka",
     epic: "Kadala Curry; Erissery; Olan; Kalan; Pachadi; Mor Kuzhambu; Vatha Kuzhambu; Pulissery; Unniyappam; Ela Ada; Kozhukattai; Pathiri; Pootharekulu; Ragi Dosa; Benne Dosa; Ghee Roast Dosa/Ghee Roast; Mangalorean Fish Curry; Kori Rotti; Pandi Curry; Karimeen Pollichathu/Karimeen; Semiya/Sevai; Thalassery Biryani",
   },
   {
@@ -361,7 +361,7 @@ export const BANK: Prompt[] = [
     q: "Name a superhero",
     common:
       "Spider-Man/Spiderman; Iron Man/Ironman; Batman; Superman; Captain America; Thor; Hulk; Black Panther; Wonder Woman; Black Widow; Doctor Strange/Dr Strange",
-    rare: "Ant-Man/Antman; Wolverine; Deadpool; Aquaman; The Flash/Flash; Green Lantern; Captain Marvel; Hawkeye; Scarlet Witch/Wanda; Vision; Groot; Star-Lord/Starlord; Rocket/Rocket Raccoon; Shang-Chi; Falcon; Winter Soldier/Bucky; Cyborg; Shazam; Storm; Cyclops; Jean Grey; Professor X; Daredevil; Punisher; Venom; Hellboy; Silver Surfer; Mr. Fantastic; Human Torch; Invisible Woman; The Thing; Ms. Marvel; Moon Knight; She-Hulk; Gamora; Drax; Batgirl; Robin; Supergirl; Krrish/Krish; Shaktimaan; Mr. India/Mr India; Hanu-Man/HanuMan; Flying Jatt/A Flying Jatt; Bhavesh Joshi; Captain Vyom; Aryamaan; Shaka Laka Boom Boom; Brahmastra/Shiva",
+    rare: "Ant-Man/Antman; Wolverine; Deadpool; Aquaman; The Flash/Flash; Green Lantern; Captain Marvel; Hawkeye; Scarlet Witch/Wanda; Vision; Groot; Star-Lord/Starlord; Rocket/Rocket Raccoon; Shang-Chi; Falcon; Winter Soldier/Bucky; Cyborg; Shazam; Storm; Cyclops; Jean Grey; Professor X; Daredevil; Punisher; Venom; Hellboy; Silver Surfer; Mr. Fantastic; Human Torch; Invisible Woman; The Thing; Ms. Marvel; Moon Knight; She-Hulk; Gamora; Drax; Batgirl; Robin; Supergirl; Krrish/Krish; Shaktimaan; Mr. India/Mr India; Hanu-Man/HanuMan; Flying Jatt/A Flying Jatt; Bhavesh Joshi; Captain Vyom; Aryamaan; Shaka Laka Boom Boom; Brahmastra/Shiva; Miles Morales; Spider-Woman; Spider-Gwen/Ghost-Spider; Batwoman; Superboy; Black Canary; Zatanna; Constantine; Invincible; Omni-Man; Hancock; Mr. Incredible; Elastigirl; Frozone; Dash; Violet; Static Shock/Static; Captain Britain; Sentry; Yelena Belova/Yelena; America Chavez; Squirrel Girl; Hercules; Ben 10; Power Rangers; Kamala Khan; Peter Parker; Tony Stark; Bruce Wayne; Clark Kent; Steve Rogers; Bruce Banner; Natasha Romanoff; Diana Prince; Captain Atom; The Atom; Firestorm; Plastic Man; Booster Gold; Doctor Fate; Elektra; Phoenix; Emma Frost; Psylocke; X-23; Bishop; Havok; Polaris; Dazzler; Silk; Echo; White Tiger; Hulkling; Wiccan; Ironheart; Kate Bishop; US Agent; Red Guardian; Bucky Barnes",
     epic: "Blue Beetle; Green Arrow; Hawkman; Black Adam; Catwoman; Nightwing; Raven; Starfire; Beast Boy; Martian Manhunter; Mantis; Wasp; Iron Fist; Luke Cage; Jessica Jones; Blade; Ghost Rider; Nova; Quicksilver; Nightcrawler; Rogue; Gambit; Colossus; Beast; Iceman; Cable; War Machine; Minnal Murali; G.One/Ra.One; Nagraj; Super Commando Dhruva/Dhruva; Doga",
   },
   // ---------- Day 11 ----------
@@ -397,7 +397,7 @@ export const BANK: Prompt[] = [
     common:
       "The Lion King/Lion King; Frozen; Toy Story; Finding Nemo; Aladdin; Moana; Cars; Coco; Inside Out; Up; Encanto; Zootopia; Monsters, Inc./Monsters Inc",
     rare: "Ratatouille; WALL-E/Wall E; The Incredibles/Incredibles; Tangled; Beauty and the Beast; Cinderella; Snow White and the Seven Dwarfs/Snow White; The Little Mermaid/Little Mermaid; Mulan; The Jungle Book/Jungle Book; Big Hero 6; Wreck-It Ralph; Brave; Soul; Luca; Turning Red; Elemental; Bambi; Dumbo; Pinocchio; Peter Pan; Sleeping Beauty; Pocahontas; Hercules; Tarzan; Lilo & Stitch; The Princess and the Frog/Princess and the Frog; Bolt; A Bug's Life; Wish; Raya and the Last Dragon/Raya; Inside Out 2; Moana 2; Frozen 2; Toy Story 2; Toy Story 3; Toy Story 4; Finding Dory; Cars 2; Cars 3; Incredibles 2; Monsters University; Zootopia 2",
-    epic: "The Emperor's New Groove/Emperors New Groove; Atlantis: The Lost Empire/Atlantis; Treasure Planet; Brother Bear; Home on the Range; Chicken Little; Meet the Robinsons; The Hunchback of Notre Dame/Hunchback of Notre Dame; Oliver & Company; The Rescuers; The Fox and the Hound; Robin Hood; The Aristocats/Aristocats; 101 Dalmatians; Alice in Wonderland; Fantasia; Lady and the Tramp; The Sword in the Stone; The Black Cauldron; The Great Mouse Detective; Onward; Lightyear; Strange World; Elio; The Good Dinosaur",
+    epic: "The Emperor's New Groove/Emperors New Groove; Atlantis: The Lost Empire/Atlantis; Treasure Planet; Brother Bear; Home on the Range; Chicken Little; Meet the Robinsons; The Hunchback of Notre Dame/Hunchback of Notre Dame; Oliver & Company; The Rescuers; The Fox and the Hound; Robin Hood; The Aristocats/Aristocats; 101 Dalmatians; Alice in Wonderland; Fantasia; Lady and the Tramp; The Sword in the Stone; The Black Cauldron; The Great Mouse Detective; Onward; Lightyear; Strange World; Elio; The Good Dinosaur; Toy Story 5; Hoppers; Ralph Breaks the Internet; Fantasia 2000; The Lion King II/Simba's Pride; Winnie the Pooh/The Many Adventures of Winnie the Pooh; Planes; Mufasa/Mufasa: The Lion King",
   },
   // ---------- Day 12 ----------
   {
@@ -405,28 +405,28 @@ export const BANK: Prompt[] = [
     common:
       "Jab We Met; Kabir Singh; Haider; Vivah; Udta Punjab; Padmaavat/Padmavat; Ishq Vishk; Jersey; Kaminey; Teri Baaton Mein Aisa Uljha Jiya",
     rare: "Shaandaar; R... Rajkumar/R Rajkumar; Phata Poster Nikhla Hero; Mausam; Chup Chup Ke; Dil Bole Hadippa; Bloody Daddy; Deva; Shikhar; Fida; Badmaash Company; Rangoon; Batti Gul Meter Chalu; Kismat Konnection; Paathshaala; Milenge Milenge",
-    epic: "Dil Maange More; Deewane Huye Paagal; 36 China Town; Vaah! Life Ho Toh Aisi; Chance Pe Dance; Teri Meri Kahaani",
+    epic: "Dil Maange More; Deewane Huye Paagal; 36 China Town; Vaah! Life Ho Toh Aisi; Chance Pe Dance; Teri Meri Kahaani; O'Romeo/O Romeo",
   },
   {
     q: "Name a game you can play with a deck of cards",
     common:
-      "Poker; Rummy; Teen Patti/Flash; Bridge; Solitaire/Patience/Klondike; Blackjack; Snap; Go Fish",
-    rare: "Bluff/Cheat; Mendikot/Mendicot; 29/Twenty Nine; Judgement/Kachuful; Donkey/Gadha; Sevens/Satte Pe Satta/Fan Tan; Hearts; Spades; Crazy Eights; Old Maid; War; Gin Rummy; Baccarat; Canasta; Andar Bahar; Court Piece/Rang/Coat Piece; Bhabhi/Get Away; Call Break/Callbreak",
+      "Poker; Rummy; Teen Patti/Flash/Flush/3 Patti; Bridge; Solitaire/Patience/Klondike; Blackjack; Snap; Go Fish",
+    rare: "Bluff/Cheat/I Doubt It; Mendikot/Mendicot/Mendhi Kot; 29/Twenty Nine; Judgement/Kachuful/Oh Hell; Donkey/Gadha/Gadha Chor; Sevens/Satte Pe Satta/Fan Tan; Hearts; Spades; Crazy Eights; Old Maid; War; Gin Rummy; Baccarat; Canasta; Andar Bahar; Court Piece/Rang/Coat Piece; Bhabhi/Get Away/Thulla/Bhabhi Thulla; Call Break/Callbreak; Uno; Seep/Sweep; Memory/Concentration; Slapjack; Kings Corner; Texas Hold'em/Hold'em; Paplu; Marriage; Dehla Pakad/Daihla Pakad; Teen Do Paanch/3-2-5; Chokdi; Higher or Lower; Kemps; Rummy 500; Omaha; Seven Card Stud; Lakdi",
     epic: "Cribbage; Euchre; Whist; Pinochle; Speed; Spit; Spoons; Egyptian Ratscrew; President; Durak; FreeCell/Free Cell; Spider Solitaire; Pyramid; Bezique; Skat; Piquet; Mau Mau",
   },
   {
     q: "Name a spice",
     common:
-      "Turmeric/Haldi; Cumin/Jeera; Red Chilli/Chilli/Lal Mirch/Chilli Powder; Black Pepper/Kali Mirch/Pepper; Cardamom/Elaichi; Cinnamon/Dalchini; Clove/Laung; Coriander/Dhania/Dhaniya; Garam Masala",
-    rare: "Mustard Seeds/Rai/Sarson; Fenugreek/Methi; Fennel/Saunf; Asafoetida/Hing; Ajwain/Carom Seeds; Nutmeg/Jaiphal; Mace/Javitri; Star Anise/Chakra Phool; Bay Leaf/Tej Patta; Saffron/Kesar; Dry Ginger/Saunth; Kalonji/Nigella; Amchur/Dry Mango Powder; Kasuri Methi; Black Cardamom/Badi Elaichi; Paprika; Oregano; Kashmiri Chilli/Kashmiri Mirch; Ginger; Garlic; Sesame/Til",
-    epic: "Kokum; Anardana; Black Salt/Kala Namak; Long Pepper/Pippali; Stone Flower/Dagad Phool; Kabab Chini/Cubeb; Radhuni; Shahi Jeera/Black Cumin; Sumac; Za'atar; Allspice; Juniper; Vanilla; Tamarind; Curry Leaves/Kadi Patta; Panch Phoron; Chaat Masala; Galangal; Sichuan Pepper/Szechuan Pepper; Celery Seed; Poppy Seeds/Khus Khus; Caraway",
+      "Turmeric/Haldi; Cumin/Jeera/Zeera; Red Chilli/Chilli/Lal Mirch/Chilli Powder; Black Pepper/Kali Mirch/Pepper; Cardamom/Elaichi/Ilaichi; Cinnamon/Dalchini; Clove/Laung/Cloves; Coriander/Dhania/Dhaniya; Garam Masala",
+    rare: "Mustard Seeds/Rai/Sarson; Fenugreek/Methi/Methi Seeds; Fennel/Saunf; Asafoetida/Hing/Heeng; Ajwain/Carom Seeds/Carom; Nutmeg/Jaiphal; Mace/Javitri; Star Anise/Chakra Phool; Bay Leaf/Tej Patta; Saffron/Kesar; Dry Ginger/Saunth/Sonth; Kalonji/Nigella; Amchur/Dry Mango Powder/Amchoor; Kasuri Methi; Black Cardamom/Badi Elaichi; Paprika; Oregano; Kashmiri Chilli/Kashmiri Mirch; Ginger/Adrak; Garlic/Lahsun; Sesame/Til; Sambar Masala; Chole Masala; Pav Bhaji Masala; Biryani Masala; Kitchen King; Meat Masala; Tandoori Masala; Rasam Powder; Chilli Flakes; Cayenne; Thyme; Rosemary; Basil; Peri Peri; Cajun; Five Spice; Dill; Sage; Lemongrass; White Pepper; Green Cardamom; Mustard; Coriander Powder; Cumin Powder; Jeera Powder; Mixed Herbs; Italian Seasoning; Chipotle",
+    epic: "Kokum; Anardana; Black Salt/Kala Namak; Long Pepper/Pippali; Stone Flower/Dagad Phool; Kabab Chini/Cubeb; Radhuni; Shahi Jeera/Black Cumin; Sumac; Za'atar; Allspice; Juniper; Vanilla; Tamarind; Curry Leaves/Kadi Patta; Panch Phoron; Chaat Masala; Galangal; Sichuan Pepper/Szechuan Pepper; Celery Seed; Poppy Seeds/Khus Khus/Khaskhas; Caraway",
   },
   {
     q: "Name the capital of an Indian state or UT",
     common:
       "Mumbai/Bombay; New Delhi/Delhi; Kolkata/Calcutta; Chennai/Madras; Bengaluru/Bangalore; Hyderabad; Jaipur; Lucknow; Patna; Bhopal; Chandigarh; Gandhinagar; Thiruvananthapuram/Trivandrum; Panaji/Panjim",
-    rare: "Bhubaneswar; Dispur; Ranchi; Raipur; Dehradun; Shimla; Srinagar; Jammu; Amaravati; Gangtok; Shillong; Leh; Puducherry/Pondicherry; Port Blair/Sri Vijaya Puram",
-    epic: "Imphal; Agartala; Aizawl; Kohima; Itanagar; Kavaratti; Daman; Silvassa",
+    rare: "Bhubaneswar; Dispur; Ranchi; Raipur; Dehradun; Shimla/Simla; Srinagar; Jammu; Amaravati; Gangtok; Shillong; Leh; Puducherry/Pondicherry; Port Blair/Sri Vijaya Puram",
+    epic: "Imphal; Agartala; Aizawl; Kohima; Itanagar; Kavaratti; Daman; Silvassa; Kargil; Nagpur; Dharamshala; Gairsain; Naya Raipur/Nava Raipur",
   },
   {
     q: "Name an Indian reality TV show",
@@ -441,7 +441,7 @@ export const BANK: Prompt[] = [
     common:
       "Devdas; Bajirao Mastani; Padmaavat/Padmavat; Gangubai Kathiawadi/Gangubai; Hum Dil De Chuke Sanam/HDDCS; Goliyon Ki Raasleela Ram-Leela/Ram-Leela/Ram Leela; Black",
     rare: "Khamoshi: The Musical/Khamoshi; Saawariya; Guzaarish; Heeramandi",
-    epic: "",
+    epic: "; Love & War/Love and War",
   },
   {
     q: "Name a famous Indian athlete (not a cricketer)",
@@ -454,7 +454,7 @@ export const BANK: Prompt[] = [
     q: "Name a chocolate (brand or bar)",
     common:
       "Dairy Milk/Cadbury Dairy Milk/Cadbury; KitKat/Kit Kat; 5 Star/Five Star; Munch; Perk; Snickers; Ferrero Rocher/Ferrero; Toblerone; Bournville; Dairy Milk Silk/Silk",
-    rare: "Gems/Cadbury Gems; Fuse; Milkybar/Milky Bar; Mars; Bounty; Twix; Galaxy; Lindt; Hershey's/Hersheys; Kinder Joy; Kinder Bueno; M&M's/M&Ms/MnMs; Amul Chocolate/Amul; Temptations; Celebrations; Eclairs; Ghirardelli; Godiva; Milka; Feastables; Smoor; Nutella; Kinder; Nestle; Mr. Beast/Feastables; Bar One; Crunch; Tobleron; Toffifee; Smoothies; Choclairs; Alpenliebe; Fabelle; Amul Dark; Hershey's Kisses; Lotte Choco Pie/Choco Pie",
+    rare: "Gems/Cadbury Gems; Fuse; Milkybar/Milky Bar; Mars; Bounty; Twix; Galaxy; Lindt; Hershey's/Hersheys; Kinder Joy; Kinder Bueno; M&M's/M&Ms/MnMs; Amul Chocolate/Amul; Temptations; Celebrations; Eclairs; Ghirardelli; Godiva; Milka; Feastables; Smoor; Nutella; Kinder; Nestle; Bar One; Crunch; Tobleron; Toffifee; Smoothies; Choclairs; Alpenliebe; Fabelle; Amul Dark; Hershey's Kisses; Lotte Choco Pie/Choco Pie",
     epic: "Paul and Mike; Mason & Co; Pascati; Manam; Kocoatrait; Milky Way; Aero; Crunchie; Wispa; Flake; Picnic; Reese's/Reeses; Butterfinger; Ritter Sport; Cote d'Or; Valrhona; Leonidas; Neuhaus; Guylian; Patchi; Royce; Meiji; Tony's Chocolonely",
   },
   {
@@ -540,6 +540,6 @@ export const BANK: Prompt[] = [
     common:
       "Yellow; Fix You; Viva La Vida; The Scientist; Paradise; Hymn for the Weekend; A Sky Full of Stars/Sky Full of Stars; Something Just Like This; My Universe; Clocks",
     rare: "Adventure of a Lifetime; Higher Power; Trouble; In My Place; Speed of Sound; Magic; Every Teardrop Is a Waterfall; Charlie Brown; Orphans; feelslikeimfallinginlove; We Pray; Up&Up/Up and Up; Princess of China; Talk; Violet Hill; Lovers in Japan; Shiver; Don't Panic; Green Eyes; Lost!; Christmas Lights; Champion of the World; Let Somebody Go; Coloratura; Humankind; Midnight; Ink; True Love; Hurts Like Heaven; Atlas; Everglow; Birds; Army of One; Daddy; Fun; Amazing Day",
-    epic: "Up in Flames; Life in Technicolor; Strawberry Swing; 42; Cemeteries of London; Death and All His Friends; Major Minus; Us Against the World; Daylight; Warning Sign; Amsterdam; Spies; Sparks; Square One; Swallowed in the Sea; X&Y; White Shadows; Twisted Logic; Arabesque; Politik; See You Soon; Everything's Not Lost",
+    epic: "Up in Flames; Life in Technicolor; Strawberry Swing; 42; Cemeteries of London; Death and All His Friends; Major Minus; Us Against the World; Daylight; Warning Sign; Amsterdam; Spies; Sparks; Square One; Swallowed in the Sea; X&Y; White Shadows; Twisted Logic; Arabesque; Politik; See You Soon; Everything's Not Lost; All My Love; Good Feelings; Aeterna; Moon Music; Jupiter; Man in the Moon; iAAM; Alien Hits/Alien Radio; One World; Sunrise; Rainy Day; Kaleidoscope; Up with the Birds; Gravity; Don't Let It Break Your Heart; U.F.O.; A Message; Low; The Hardest Part; What If; 'Til Kingdom Come/Til Kingdom Come; God Put a Smile upon Your Face; High Speed; Parachutes; Miracles (Someone Special)/Miracles; O; Oceans; Ghost Story; Another's Arms; Always in My Head; Fly On; Reign of Love; Yes; Glass of Water; Cry Cry Cry; Music of the Spheres; Infinity Sign; People of the Pride; Human Heart; Church; Trouble in Town; BrokEn; Guns; When I Need a Friend; Eko; Bani Adam; Old Friends; Bigger Stronger",
   },
 ];
