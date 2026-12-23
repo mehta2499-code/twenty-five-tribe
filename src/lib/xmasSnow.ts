@@ -335,6 +335,11 @@ function tick() {
     fx.width = Math.round(W * dpr);
     fx.height = Math.round(H * dpr);
   }
+  // Exactly the visible screen, in px: on phones 100vh is taller than what you
+  // see (it counts the space behind the browser bar), which would stretch the
+  // falling snow and put it lower than your finger.
+  fx.style.width = `${W}px`;
+  fx.style.height = `${H}px`;
   const ctx = fx.getContext("2d");
   if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
