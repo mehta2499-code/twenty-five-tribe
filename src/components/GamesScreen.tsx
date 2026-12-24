@@ -624,18 +624,11 @@ export function GamesScreen({ mode }: { mode: "home" | "more" }) {
           <GameTile
             tone="#2A3416"
             art="earworm"
-            badge="NEW"
             title="Name That Tune"
             onClick={() => (live ? setEar(true) : setToast("Sign in to play."))}
           />
-          <GameTile
-            tone="#2F5BE0"
-            art="connect4"
-            badge="NEW"
-            title="Connect 4"
-            onClick={() => setC4(true)}
-          />
-          <GameTile art="penfight" badge="NEW" title="Pen fight" onClick={() => setPen(true)} />
+          <GameTile tone="#2F5BE0" art="connect4" title="Connect 4" onClick={() => setC4(true)} />
+          <GameTile art="penfight" title="Pen fight" onClick={() => setPen(true)} />
           <GameTile
             tone="#1F8150"
             art="poker"

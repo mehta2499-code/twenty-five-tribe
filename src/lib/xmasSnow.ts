@@ -9,6 +9,10 @@
  * flung the way you brushed and fall with gravity, and what's left slumps
  * into soft slopes instead of a clean cut. Drips under it drop off too.
  *
+ * It comes back: clumps that fall onto another snowy card or the bottom bar
+ * stay there, and a moment after you stop brushing, snowflakes drift down onto
+ * the bare patches and build them up again until the snow is as it was.
+ *
  * About one card in three gets snow (picked at random each visit); the
  * bottom bar ([data-snow]) always does. The canvases never take taps
  * (pointer-events: none). Started and stopped by the Christmas switch.
@@ -19,6 +23,9 @@ const ABOVE = 9; // how far the snow can pile up above the card's edge (px)
 const BELOW = 18; // room for drips
 const BRUSH = 13; // the finger's reach (px)
 const SHARE = 0.35;
+const MOST = 8.5; // the deepest a pile can get (px), so it fits the canvas
+const REST = 2200; // how long after the last brush the snow starts coming back (ms)
+const REFILL = 14; // about how long it takes to build up again (s)
 
 type Cap = {
   el: HTMLElement;
@@ -29,10 +36,27 @@ type Cap = {
   /** Snow depth above the edge, and how far it hangs below it. */
   depth: Float32Array;
   hang: Float32Array;
+  /** What it looked like when it was untouched: the snow grows back to this. */
+  full: Float32Array;
+  fullHang: Float32Array;
+  /** When it was last brushed (0: nothing to grow back), and flakes owed. */
+  brushed: number;
+  owed: number;
   sparkle: [number, number][];
   dirty: boolean;
 };
+/** A snowflake on its way to a bare patch. */
+type Flake = {
+  c: Cap;
+  i: number;
+  y: number;
+  v: number;
+  r: number;
+  sway: number;
+};
 type Clump = {
+  /** The card it came off, so it doesn't land straight back on it. */
+  from: Cap | null;
   x: number;
   y: number;
   vx: number;
@@ -52,7 +76,10 @@ let mo: MutationObserver | null = null;
 let ro: ResizeObserver | null = null;
 let fx: HTMLCanvasElement | null = null;
 let clumps: Clump[] = [];
+let flakes: Flake[] = [];
 let raf = 0;
+let then = 0; // the last frame's time
+let wake: ReturnType<typeof setTimeout> | undefined;
 // Where each finger was last, so we know which way and how fast it's brushing.
 const last = new Map<number, { x: number; y: number; t: number }>();
 
@@ -109,6 +136,10 @@ function settle(c: Cap) {
     }
     c.hang[x] = h * t;
   }
+  c.full = c.depth.slice();
+  c.fullHang = c.hang.slice();
+  c.brushed = 0;
+  c.owed = 0;
   c.sparkle = Array.from({ length: Math.round(w / 6) }, () => [rand() * w, rand()]);
   c.dirty = true;
 }
@@ -213,8 +244,9 @@ function scan() {
     }
 }
 
-function clump(x: number, y: number, vx: number, vy: number, r: number): Clump {
+function clump(x: number, y: number, vx: number, vy: number, r: number, from: Cap | null): Clump {
   return {
+    from,
     x,
     y,
     vx,
@@ -264,18 +296,21 @@ function brushAt(x: number, y: number, vx: number, vy: number) {
         const drop = c.hang[i] - 1.2;
         c.hang[i] = 1.2 * (c.depth[i] / 1.2);
         if (Math.random() < 0.25)
-          clumps.push(clump(b.left + i, b.top + c.edge[i] + drop / 2, vx * 0.2, 0.5, 1 + drop / 5));
+          clumps.push(
+            clump(b.left + i, b.top + c.edge[i] + drop / 2, vx * 0.2, 0.5, 1 + drop / 5, c),
+          );
       } else if (c.depth[i] < 0.3) c.hang[i] *= 0.6;
     }
     if (carried <= 0) continue;
     c.dirty = true;
+    c.brushed = performance.now();
     // About a third is shoved along and heaps up just ahead of the finger...
     const pushed = carried * (speed > 6 ? 0.15 : 0.35);
     const ahead = Math.round(lx + dir * (BRUSH + 3));
     for (let k = -4; k <= 4; k++) {
       const i = ahead + k;
       if (i < 0 || i > c.w || c.depth[i] <= 0.2) continue;
-      c.depth[i] = Math.min(14, c.depth[i] + (pushed / 9) * (1 - Math.abs(k) / 5) * 1.8);
+      c.depth[i] = Math.min(MOST, c.depth[i] + (pushed / 9) * (1 - Math.abs(k) / 5) * 1.8);
     }
     // ...the rest breaks off in clumps flung the way you brushed.
     let rest = carried - pushed;
@@ -290,6 +325,7 @@ function brushAt(x: number, y: number, vx: number, vy: number) {
           vx * (0.35 + Math.random() * 0.35) + (Math.random() - 0.5),
           -(0.6 + Math.random() * 1.8) + vy * 0.15,
           r,
+          c,
         ),
       );
     }
@@ -318,10 +354,112 @@ function slump(c: Cap, from: number, to: number) {
     }
 }
 
-function tick() {
+/** Drop some snow on a pile: a soft little mound, no higher than `most` says. */
+function land(c: Cap, x: number, area: number, spread: number, most: (i: number) => number) {
+  const top = area / (spread * 1.77);
+  for (let i = Math.max(0, Math.ceil(x - spread * 2)); i <= Math.min(c.w, x + spread * 2); i++) {
+    const u = (i - x) / spread;
+    const room = most(i) - c.depth[i];
+    if (room > 0) c.depth[i] += Math.min(room, top * Math.exp(-u * u));
+  }
+  c.dirty = true;
+}
+
+/** Let brushed cards grow their snow back. True while there's more to come. */
+function regrow(now: number, dt: number, H: number) {
+  let busy = false;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const c of caps.values()) {
+    if (!c.brushed || now - c.brushed < REST) continue;
+    const b = c.cv.getBoundingClientRect();
+    // Scrolled away or on another page: it's simply back when you return.
+    if (!b.width || b.bottom < 0 || b.top > H || b.right < 0 || b.left > innerWidth) {
+      c.depth.set(c.full);
+      c.hang.set(c.fullHang);
+      c.brushed = 0;
+      c.dirty = true;
+      continue;
+    }
+    let bare = 0;
+    let all = 0;
+    let off = 0;
+    for (let i = 0; i <= c.w; i++) {
+      all += c.full[i];
+      bare += Math.max(0, c.full[i] - c.depth[i]);
+      // Heaps you pushed up settle, and drips creep back once there's snow above them.
+      if (c.depth[i] > c.full[i]) c.depth[i] += (c.full[i] - c.depth[i]) * Math.min(1, dt * 0.35);
+      if (c.depth[i] > c.full[i] * 0.7)
+        c.hang[i] += (c.fullHang[i] - c.hang[i]) * Math.min(1, dt * 0.5);
+      off += Math.abs(c.fullHang[i] - c.hang[i]) + Math.abs(c.full[i] - c.depth[i]);
+    }
+    c.dirty = true;
+    if (off < c.w * 0.03) {
+      c.depth.set(c.full);
+      c.hang.set(c.fullHang);
+      c.brushed = 0;
+      continue;
+    }
+    busy = true;
+    // The last thin gaps close by themselves (or all of it, with reduced motion).
+    if (calm || bare < all * 0.08)
+      for (let i = 0; i <= c.w; i++)
+        if (c.depth[i] < c.full[i]) c.depth[i] += (c.full[i] - c.depth[i]) * Math.min(1, dt * 0.8);
+    if (calm) continue;
+    // Send flakes, mostly to where there's least snow.
+    c.owed += (dt * Math.max(bare, all * 0.15)) / 9 / (REFILL / 2.5);
+    while (c.owed >= 1) {
+      c.owed--;
+      if (flakes.length > 90) continue;
+      let i = 0;
+      let need = -1;
+      for (let k = 0; k < 5; k++) {
+        const j = Math.floor(Math.random() * (c.w + 1));
+        const n = c.full[j] - c.depth[j];
+        if (n > need) {
+          need = n;
+          i = j;
+        }
+      }
+      if (need < 0.2) continue;
+      flakes.push({
+        c,
+        i,
+        y: Math.max(-10, b.top - 120 - Math.random() * 260),
+        v: 95 + Math.random() * 75,
+        r: 1.1 + Math.random() * 1.5,
+        sway: Math.random() * 6,
+      });
+    }
+  }
+  return busy;
+}
+
+/** Wake up when the first brushed card is ready to grow its snow back. */
+function sleep(now: number) {
+  let next = Infinity;
+  for (const c of caps.values()) if (c.brushed) next = Math.min(next, c.brushed + REST - now);
+  clearTimeout(wake);
+  if (next < Infinity)
+    wake = setTimeout(
+      () => {
+        if (!raf) raf = requestAnimationFrame(tick);
+      },
+      Math.max(0, next) + 20,
+    );
+}
+
+function tick(now: number) {
   raf = 0;
-  for (const c of caps.values()) if (c.dirty) draw(c);
-  if (!clumps.length) return;
+  // Seconds since the last frame (a fresh start counts as one ordinary frame).
+  const dt = now - then > 100 || now <= then ? 1 / 60 : (now - then) / 1000;
+  then = now;
+  const busy = regrow(performance.now(), dt, innerHeight);
+  if (!clumps.length && !flakes.length) {
+    for (const c of caps.values()) if (c.dirty) draw(c);
+    if (busy) raf = requestAnimationFrame(tick);
+    else sleep(performance.now());
+    return;
+  }
   if (!fx) {
     fx = document.createElement("canvas");
     fx.className = "xmas-fx";
@@ -344,8 +482,37 @@ function tick() {
   if (!ctx) return;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  // Where each snowy card is right now, for things to land on.
+  const at = new Map<Cap, DOMRect>();
+  for (const c of caps.values()) {
+    const b = c.cv.getBoundingClientRect();
+    if (b.width && b.bottom > 0 && b.top < H) at.set(c, b);
+  }
+  const drifting: Flake[] = [];
+  ctx.fillStyle = "#FFFFFF";
+  for (const f of flakes) {
+    const b = at.get(f.c);
+    if (!b || !f.c.el.isConnected || f.i > f.c.w) continue;
+    f.y += f.v * dt;
+    const ground = b.top + f.c.edge[f.i] - f.c.depth[f.i];
+    if (f.y >= ground) {
+      const { full } = f.c;
+      land(f.c, f.i, 9 + f.r * 3, 4 + f.r, (i) => full[i]);
+      continue;
+    }
+    // Sways on the way down, straightening out as it gets close.
+    const x = b.left + f.i + Math.sin(f.y / 34 + f.sway) * Math.min(9, (ground - f.y) / 9);
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath();
+    ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+    drifting.push(f);
+  }
+  flakes = drifting;
+  ctx.globalAlpha = 1;
   const next: Clump[] = [];
-  for (const k of clumps) {
+  clump: for (const k of clumps) {
+    const was = k.y;
     // Gravity, a little air drag, and a tumble.
     k.vy += 0.32;
     k.vx *= 0.985;
@@ -353,12 +520,32 @@ function tick() {
     k.x += k.vx;
     k.y += k.vy;
     k.a += k.spin;
-    k.life -= 0.012;
+    k.life -= 0.008;
+    // Falling onto another snowy card or the bottom bar: it stays there.
+    if (k.vy > 0)
+      for (const [c, b] of at) {
+        if (c === k.from) continue;
+        const i = Math.round(k.x - b.left);
+        if (i < 0 || i > c.w) continue;
+        const ground = b.top + c.edge[i] - c.depth[i];
+        if (was > ground || k.y < ground) continue;
+        const { full } = c;
+        land(c, i, k.r * k.r * 2.2, k.r + 3, (j) => Math.min(MOST, full[j] + 3));
+        if (!c.brushed) c.brushed = performance.now(); // the extra settles in time
+        continue clump;
+      }
     // Big clumps sometimes break apart in the air.
     if (k.r > 2.6 && Math.random() < 0.025) {
       for (let s = 0; s < 3; s++)
         next.push(
-          clump(k.x, k.y, k.vx + (Math.random() - 0.5) * 1.5, k.vy - Math.random(), k.r * 0.5),
+          clump(
+            k.x,
+            k.y,
+            k.vx + (Math.random() - 0.5) * 1.5,
+            k.vy - Math.random(),
+            k.r * 0.5,
+            k.from,
+          ),
         );
       continue;
     }
@@ -380,8 +567,10 @@ function tick() {
     ctx.restore();
   }
   clumps = next.slice(-220);
-  if (clumps.length) raf = requestAnimationFrame(tick);
-  else ctx.clearRect(0, 0, W, H);
+  for (const c of caps.values()) if (c.dirty) draw(c);
+  if (!clumps.length && !flakes.length) ctx.clearRect(0, 0, W, H);
+  if (clumps.length || flakes.length || busy) raf = requestAnimationFrame(tick);
+  else sleep(performance.now());
 }
 
 function move(id: number, x: number, y: number) {
@@ -445,6 +634,10 @@ export function stopSnowCaps() {
   fx?.remove();
   fx = null;
   clumps = [];
+  flakes = [];
+  clearTimeout(wake);
+  cancelAnimationFrame(raf);
+  raf = 0;
   last.clear();
   document.removeEventListener("touchstart", onTouch);
   document.removeEventListener("touchmove", onTouch);
