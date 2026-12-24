@@ -13,17 +13,23 @@
  * stay there, and a moment after you stop brushing, snowflakes drift down onto
  * the bare patches and build them up again until the snow is as it was.
  *
+ * And it piles up: every few seconds a little flurry drops on a random spot of
+ * a random card, so uneven heaps slowly build until someone brushes them off.
+ * A heap that's gone stays gone; the next one forms somewhere else. Same for
+ * drips: once one breaks off (brushed, or now and then by itself), the next
+ * one grows at a new random spot.
+ *
  * About one card in three gets snow (picked at random each visit); the
  * bottom bar ([data-snow]) always does. The canvases never take taps
  * (pointer-events: none). Started and stopped by the Christmas switch.
  */
 
 const SEL = ".card, .snowcap, [data-snow]";
-const ABOVE = 9; // how far the snow can pile up above the card's edge (px)
-const BELOW = 18; // room for drips
+const ABOVE = 24; // how far the snow can pile up above the card's edge (px)
+const BELOW = 25; // room for drips
 const BRUSH = 13; // the finger's reach (px)
 const SHARE = 0.35;
-const MOST = 8.5; // the deepest a pile can get (px), so it fits the canvas
+const MOST = 22; // the deepest a pile can get (px), so it fits the canvas
 const REST = 2200; // how long after the last brush the snow starts coming back (ms)
 const REFILL = 14; // about how long it takes to build up again (s)
 
@@ -36,15 +42,26 @@ type Cap = {
   /** Snow depth above the edge, and how far it hangs below it. */
   depth: Float32Array;
   hang: Float32Array;
-  /** What it looked like when it was untouched: the snow grows back to this. */
+  /** The even layer it started with, without heaps. */
+  base: Float32Array;
+  /** How much higher than that heaps get on this card (px); 0: no heaps. */
+  heap: number;
+  /** Cards that cut off whatever sticks out have no room for heaps. */
+  clip: boolean;
+  /** What it's growing towards: the even layer plus heaps. */
   full: Float32Array;
   fullHang: Float32Array;
+  /** The thin even rim under the snow, and the drips hanging from it. */
+  rim: Float32Array;
+  drips: Drip[];
+  round: number;
   /** When it was last brushed (0: nothing to grow back), and flakes owed. */
   brushed: number;
   owed: number;
   sparkle: [number, number][];
   dirty: boolean;
 };
+type Drip = { x: number; len: number; wid: number };
 /** A snowflake on its way to a bare patch. */
 type Flake = {
   c: Cap;
@@ -79,7 +96,9 @@ let clumps: Clump[] = [];
 let flakes: Flake[] = [];
 let raf = 0;
 let then = 0; // the last frame's time
+let frame = 0;
 let wake: ReturnType<typeof setTimeout> | undefined;
+let gust: ReturnType<typeof setTimeout> | undefined;
 // Where each finger was last, so we know which way and how fast it's brushing.
 const last = new Map<number, { x: number; y: number; t: number }>();
 
@@ -106,17 +125,14 @@ function settle(c: Cap) {
   // Some cards caught a lot of snow, some only a dusting.
   const amount = bar ? 1.15 : 0.55 + rand() * 0.75;
   const ph = [rand() * 9, rand() * 9, rand() * 9, rand() * 9];
-  const drips = Array.from(
-    { length: Math.round(rand() * (w / 70) * amount) + (bar ? 2 : 0) },
-    () => ({
-      x: r + 10 + rand() * Math.max(10, w - 2 * r - 20),
-      len: (4 + rand() * 11) * amount,
-      wid: 3 + rand() * 4,
-    }),
+  c.round = r;
+  c.drips = Array.from({ length: Math.round(rand() * (w / 70) * amount) + (bar ? 2 : 0) }, () =>
+    drip(c),
   );
   c.edge = new Float32Array(w + 1);
   c.depth = new Float32Array(w + 1);
-  c.hang = new Float32Array(w + 1);
+  c.rim = new Float32Array(w + 1);
+  c.fullHang = new Float32Array(w + 1);
   for (let x = 0; x <= w; x++) {
     const d = x < r ? r - x : x > w - r ? x - (w - r) : 0;
     c.edge[x] = ABOVE + (r ? r - Math.sqrt(Math.max(0, r * r - d * d)) : 0);
@@ -129,19 +145,91 @@ function settle(c: Cap) {
       0.9 * Math.sin(x / 9 + ph[1]) +
       0.5 * Math.sin(x / 4.3 + ph[2]);
     c.depth[x] = Math.max(0, lump * amount * ease);
-    let h = 1.6 + 0.7 * Math.sin(x / 13 + ph[3]);
-    for (const p of drips) {
-      const u = (x - p.x) / p.wid;
-      if (Math.abs(u) < 1.6) h += p.len * Math.exp(-u * u * 1.6);
-    }
-    c.hang[x] = h * t;
+    c.rim[x] = (1.6 + 0.7 * Math.sin(x / 13 + ph[3])) * t;
   }
+  c.base = c.depth.slice();
   c.full = c.depth.slice();
-  c.fullHang = c.hang.slice();
+  // Some cards get big heaps, some small. A few are there from the start.
+  c.heap = c.clip ? 0 : 8 + rand() * 10;
+  for (let k = 1 + Math.round(rand() * 2) + (bar ? 1 : 0); k > 0; k--) pile(c);
+  c.depth.set(c.full);
+  hangDrips(c);
+  c.hang = c.fullHang.slice();
   c.brushed = 0;
   c.owed = 0;
   c.sparkle = Array.from({ length: Math.round(w / 6) }, () => [rand() * w, rand()]);
   c.dirty = true;
+}
+
+/** A drip at a random spot, not where the last one (`not`) was. */
+function drip(c: Cap, not = -999): Drip {
+  const room = Math.max(10, c.w - 2 * c.round - 20);
+  let x = 0;
+  for (let k = 0; k < 8; k++) {
+    x = c.round + 10 + Math.random() * room;
+    // Clear of the old spot and of the other drips, when there's space.
+    if (Math.abs(x - not) > 40 && !c.drips?.some((d) => Math.abs(d.x - x) < 16)) break;
+  }
+  return { x, len: 5 + Math.random() * 11, wid: 3 + Math.random() * 4 };
+}
+
+/** Work out how far the snow should hang, from the rim and the drips. */
+function hangDrips(c: Cap) {
+  c.fullHang.set(c.rim);
+  for (const p of c.drips)
+    for (
+      let x = Math.max(0, Math.ceil(p.x - p.wid * 1.6));
+      x <= Math.min(c.w, p.x + p.wid * 1.6);
+      x++
+    ) {
+      const u = (x - p.x) / p.wid;
+      c.fullHang[x] += p.len * Math.exp(-u * u * 1.6);
+    }
+}
+
+/** A drip lets go by itself and falls; another starts growing elsewhere. */
+function letGo(c: Cap, b: DOMRect) {
+  const k = Math.floor(Math.random() * c.drips.length);
+  const old = c.drips[k];
+  if (!old) return;
+  for (
+    let x = Math.max(0, Math.ceil(old.x - old.wid * 1.6));
+    x <= Math.min(c.w, old.x + old.wid * 1.6);
+    x++
+  )
+    c.hang[x] = Math.min(c.hang[x], c.rim[x]);
+  const at = Math.round(old.x);
+  for (let n = 0; n < 2; n++)
+    clumps.push(
+      clump(
+        b.left + old.x + (Math.random() - 0.5) * 3,
+        b.top + c.edge[at] + old.len * (0.35 + n * 0.4),
+        (Math.random() - 0.5) * 0.4,
+        0.2,
+        1.2 + old.len / 9,
+        c,
+      ),
+    );
+  c.drips[k] = drip(c, old.x);
+  hangDrips(c);
+}
+
+/** Raise a heap at a random spot (only in `full`; flakes then fill it in). */
+function pile(c: Cap) {
+  const x = 24 + Math.random() * (c.w - 48);
+  const up = 4 + Math.random() * 5;
+  // Never quite even: steeper on one side.
+  const left = 12 + Math.random() * 26;
+  const right = 12 + Math.random() * 26;
+  for (let i = 0; i <= c.w; i++) {
+    const u = (i - x) / (i < x ? left : right);
+    if (Math.abs(u) > 2.4) continue;
+    const corner = Math.min(1, Math.min(i, c.w - i) / 36);
+    const top = Math.min(MOST, c.base[i] + c.heap * corner);
+    // Slows down as it nears the top, so heaps end round, not flat.
+    const room = Math.max(0, top - c.full[i]) / Math.max(1, c.heap);
+    c.full[i] += up * Math.exp(-u * u) * Math.min(1, room * 1.6) * corner;
+  }
 }
 
 function draw(c: Cap) {
@@ -226,7 +314,7 @@ function attach(el: HTMLElement) {
   cv.setAttribute("aria-hidden", "true");
   // Cards that clip their edges get the snow just inside the top instead.
   cv.style.top = `${clip ? -ABOVE + 4 : -ABOVE}px`;
-  const c = { el, cv, w: 0 } as Cap;
+  const c = { el, cv, w: 0, clip } as Cap;
   el.appendChild(cv);
   caps.set(el, c);
   settle(c);
@@ -304,6 +392,17 @@ function brushAt(x: number, y: number, vx: number, vy: number) {
     if (carried <= 0) continue;
     c.dirty = true;
     c.brushed = performance.now();
+    // The heap you brushed off doesn't come back here, only the even layer.
+    for (let i = from; i <= to; i++) c.full[i] = Math.min(c.full[i], c.base[i]);
+    slope(c.full, from - 30, to + 30);
+    // Same for drips that broke off: the next ones grow somewhere else.
+    let moved = false;
+    c.drips.forEach((d, k) => {
+      if (d.x < from || d.x > to || c.hang[Math.round(d.x)] > d.len * 0.5) return;
+      c.drips[k] = drip(c, d.x);
+      moved = true;
+    });
+    if (moved) hangDrips(c);
     // About a third is shoved along and heaps up just ahead of the finger...
     const pushed = carried * (speed > 6 ? 0.15 : 0.35);
     const ahead = Math.round(lx + dir * (BRUSH + 3));
@@ -352,6 +451,14 @@ function slump(c: Cap, from: number, to: number) {
         }
       }
     }
+}
+
+/** Take the cliffs out of a shape (without moving snow about). */
+function slope(d: Float32Array, from: number, to: number) {
+  const a = Math.max(1, from);
+  const z = Math.min(d.length - 1, to);
+  for (let i = a; i <= z; i++) d[i] = Math.min(d[i], d[i - 1] + 0.7);
+  for (let i = z; i >= a; i--) d[i - 1] = Math.min(d[i - 1], d[i] + 0.7);
 }
 
 /** Drop some snow on a pile: a soft little mound, no higher than `most` says. */
@@ -412,7 +519,7 @@ function regrow(now: number, dt: number, H: number) {
       if (flakes.length > 90) continue;
       let i = 0;
       let need = -1;
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < 12; k++) {
         const j = Math.floor(Math.random() * (c.w + 1));
         const n = c.full[j] - c.depth[j];
         if (n > need) {
@@ -434,6 +541,31 @@ function regrow(now: number, dt: number, H: number) {
   return busy;
 }
 
+/** Every few seconds: a flurry on one random card you can see. */
+function flurry() {
+  gust = setTimeout(flurry, 900 + Math.random() * 1600);
+  if (document.hidden) return;
+  const now = performance.now();
+  const seen = [...caps.values()].filter((c) => {
+    const b = c.cv.getBoundingClientRect();
+    return b.width > 0 && b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth;
+  });
+  const any = <T>(l: T[]): T | undefined => l[Math.floor(Math.random() * l.length)];
+  // Now and then a drip lets go (but not under a finger that's still brushing).
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const d = any(seen.filter((c) => c.drips.length && (!c.brushed || now - c.brushed > REST)));
+  if (d && !calm && Math.random() < 0.4) {
+    letGo(d, d.cv.getBoundingClientRect());
+    d.brushed ||= now - REST;
+  }
+  const c = any(seen.filter((k) => !k.brushed && k.heap));
+  if (c) {
+    pile(c);
+    c.brushed = now - REST; // growing, starting now
+  }
+  if ((c || d) && !raf) raf = requestAnimationFrame(tick);
+}
+
 /** Wake up when the first brushed card is ready to grow its snow back. */
 function sleep(now: number) {
   let next = Infinity;
@@ -448,14 +580,26 @@ function sleep(now: number) {
     );
 }
 
+/** Redraw what changed. Slow growth doesn't need every frame; brushing does. */
+function paint(all: boolean) {
+  if (!all && ++frame % 2) return;
+  for (const c of caps.values()) if (c.dirty) draw(c);
+}
+
 function tick(now: number) {
   raf = 0;
+  // Drifting flakes and slow growth look fine at half speed, and it's lighter
+  // on phones. Brushed-off clumps get every frame.
+  if (!clumps.length && now > then && now - then < 25) {
+    raf = requestAnimationFrame(tick);
+    return;
+  }
   // Seconds since the last frame (a fresh start counts as one ordinary frame).
   const dt = now - then > 100 || now <= then ? 1 / 60 : (now - then) / 1000;
   then = now;
   const busy = regrow(performance.now(), dt, innerHeight);
   if (!clumps.length && !flakes.length) {
-    for (const c of caps.values()) if (c.dirty) draw(c);
+    paint(!busy);
     if (busy) raf = requestAnimationFrame(tick);
     else sleep(performance.now());
     return;
@@ -567,7 +711,7 @@ function tick(now: number) {
     ctx.restore();
   }
   clumps = next.slice(-220);
-  for (const c of caps.values()) if (c.dirty) draw(c);
+  paint(clumps.length > 0 || (!flakes.length && !busy));
   if (!clumps.length && !flakes.length) ctx.clearRect(0, 0, W, H);
   if (clumps.length || flakes.length || busy) raf = requestAnimationFrame(tick);
   else sleep(performance.now());
@@ -618,6 +762,7 @@ export function startSnowCaps() {
   });
   mo.observe(document.body, { childList: true, subtree: true });
   scan();
+  gust = setTimeout(flurry, 2500);
   document.addEventListener("touchstart", onTouch, { passive: true });
   document.addEventListener("touchmove", onTouch, { passive: true });
   document.addEventListener("touchend", onTouchEnd, { passive: true });
@@ -636,6 +781,7 @@ export function stopSnowCaps() {
   clumps = [];
   flakes = [];
   clearTimeout(wake);
+  clearTimeout(gust);
   cancelAnimationFrame(raf);
   raf = 0;
   last.clear();

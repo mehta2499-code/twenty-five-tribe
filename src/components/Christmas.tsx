@@ -3,7 +3,7 @@
  * Christmas tree that takes the Table's place (your 25 hang on it as baubles).
  */
 import { useEffect, useMemo, useState } from "react";
-import { christmasYear } from "@/lib/christmas";
+import { christmasYear, isChristmasDay } from "@/lib/christmas";
 import { Glyph3D } from "@/components/Glyph3D";
 import { Confetti } from "@/components/SocialUI";
 import { useGems } from "@/lib/gems";
@@ -120,11 +120,11 @@ export function ChristmasTree({ width, height }: { width: number; height: number
           top: g.baseY - g.ih * 0.02,
           width: g.iw,
           height: g.ih * 0.12,
-          background: "radial-gradient(closest-side, rgba(255,170,90,0.22), transparent)",
+          background: "radial-gradient(closest-side, rgba(255,170,90,0.34), transparent)",
         }}
       />
       <img
-        src="/assets/xmas/tree.webp"
+        src="/assets/xmas/tree.webp?v=2"
         alt=""
         draggable={false}
         className="absolute select-none"
@@ -248,6 +248,7 @@ export function TreeSnowPuff({ width, height }: { width: number; height: number 
 export function ChristmasGreeting() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
+    if (!isChristmasDay()) return; // the theme stays till New Year, the greeting doesn't
     const k = `tf.xmas.greet.${christmasYear()}`;
     try {
       if (localStorage.getItem(k)) return;

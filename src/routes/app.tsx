@@ -285,7 +285,7 @@ function AppLayout() {
             </>
           ) : (
             // Returning: just a quiet loader while your 25 loads (in Christmas
-            // colours with a Santa hat on the 25th).
+            // colours with a Santa hat, 25 to 31 December).
             <SeatMark loading size={120} label="Loading your 25" />
           )}
           {!s.loading && s.error && (

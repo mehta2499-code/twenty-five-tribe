@@ -1,6 +1,7 @@
 /**
- * Christmas Day: every year the app dresses up from 12:00 AM on 25 December
- * to 12:00 AM on 26 December, India time, then goes back to normal by itself.
+ * Christmas: every year the app dresses up from 12:00 AM on 25 December until
+ * New Year (the last minute of 31 December), India time, then goes back to
+ * normal by itself. The greeting and the push are for the 25th only.
  * Add ?xmas=1 to any app link to preview it on another day (?xmas=0 stops).
  *
  * One shared clock for the whole app (avatars use it too), and while it's on
@@ -22,10 +23,16 @@ function preview(): boolean | null {
   }
 }
 
-/** Is it 25 December in India right now? (Any year.) */
+/** Is it 25 to 31 December in India right now? (Any year.) */
 export function isChristmas(now = Date.now()) {
   const ist = new Date(now + 5.5 * 3600_000);
-  return ist.getUTCMonth() === 11 && ist.getUTCDate() === 25;
+  return ist.getUTCMonth() === 11 && ist.getUTCDate() >= 25;
+}
+
+/** Is it Christmas Day itself (or a preview)? For the "Merry Christmas" greeting. */
+export function isChristmasDay(now = Date.now()) {
+  const ist = new Date(now + 5.5 * 3600_000);
+  return preview() ?? (ist.getUTCMonth() === 11 && ist.getUTCDate() === 25);
 }
 
 let on = false;
@@ -54,7 +61,7 @@ function subscribe(f: () => void) {
   };
 }
 
-/** True all Christmas Day; turns itself on at midnight and off when the 26th starts. */
+/** True from 25 to 31 December; turns itself on and off at midnight. */
 export function useChristmas() {
   return useSyncExternalStore(
     subscribe,
