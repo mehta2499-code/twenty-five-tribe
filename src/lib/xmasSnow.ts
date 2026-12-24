@@ -19,8 +19,8 @@
  * drips: once one breaks off (brushed, or now and then by itself), the next
  * one grows at a new random spot.
  *
- * About one card in three gets snow (picked at random each visit); the
- * bottom bar ([data-snow]) always does. The canvases never take taps
+ * The first card on a screen always gets snow, and about one in three of the
+ * others (picked at random each visit); the bottom bar ([data-snow]) always does. The canvases never take taps
  * (pointer-events: none). Started and stopped by the Christmas switch.
  */
 
@@ -311,9 +311,9 @@ function place(c: Cap) {
   if (cv.style.top !== top) cv.style.top = top;
 }
 
-function attach(el: HTMLElement) {
-  if (caps.has(el) || bare.has(el) || el.clientWidth < 100) return;
-  if (!el.dataset.snow && Math.random() > SHARE) {
+function attach(el: HTMLElement, always: boolean) {
+  if (caps.has(el) || (bare.has(el) && !always) || el.clientWidth < 100) return;
+  if (!always && Math.random() > SHARE) {
     bare.add(el);
     return;
   }
@@ -339,7 +339,13 @@ function attach(el: HTMLElement) {
 }
 
 function scan() {
-  document.querySelectorAll<HTMLElement>(SEL).forEach(attach);
+  let first = true;
+  document.querySelectorAll<HTMLElement>(SEL).forEach((el) => {
+    const bar = !!el.dataset.snow;
+    // A bare card at the top of a screen looks like its snow failed to load.
+    attach(el, bar || first);
+    if (!bar && el.clientWidth >= 100) first = false;
+  });
   for (const [el, c] of caps)
     if (!el.isConnected) {
       caps.delete(el);
@@ -556,6 +562,11 @@ function regrow(now: number, dt: number, H: number) {
     }
   }
   return busy;
+}
+
+/** Phones can wipe drawings while the app is in the background: draw them again. */
+function onShow() {
+  if (document.visibilityState === "visible") caps.forEach(draw);
 }
 
 /** Every few seconds: a flurry on one random card you can see. */
@@ -787,6 +798,7 @@ export function startSnowCaps() {
   document.addEventListener("touchend", onTouchEnd, { passive: true });
   document.addEventListener("touchcancel", onTouchEnd, { passive: true });
   document.addEventListener("pointermove", onMouse, { passive: true });
+  document.addEventListener("visibilitychange", onShow);
 }
 
 export function stopSnowCaps() {
@@ -809,4 +821,5 @@ export function stopSnowCaps() {
   document.removeEventListener("touchend", onTouchEnd);
   document.removeEventListener("touchcancel", onTouchEnd);
   document.removeEventListener("pointermove", onMouse);
+  document.removeEventListener("visibilitychange", onShow);
 }
