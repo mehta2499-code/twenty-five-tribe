@@ -44,9 +44,9 @@ type Cap = {
   hang: Float32Array;
   /** The even layer it started with, without heaps. */
   base: Float32Array;
-  /** How much higher than that heaps get on this card (px); 0: no heaps. */
+  /** How much higher than that heaps get on this card (px). */
   heap: number;
-  /** Cards that cut off whatever sticks out have no room for heaps. */
+  /** This card cuts off whatever sticks out, so its snow lies beside it in the page. */
   clip: boolean;
   /** What it's growing towards: the even layer plus heaps. */
   full: Float32Array;
@@ -150,7 +150,7 @@ function settle(c: Cap) {
   c.base = c.depth.slice();
   c.full = c.depth.slice();
   // Some cards get big heaps, some small. A few are there from the start.
-  c.heap = c.clip ? 0 : 8 + rand() * 10;
+  c.heap = 8 + rand() * 10;
   for (let k = 1 + Math.round(rand() * 2) + (bar ? 1 : 0); k > 0; k--) pile(c);
   c.depth.set(c.full);
   hangDrips(c);
@@ -302,6 +302,16 @@ function draw(c: Cap) {
   ctx.stroke();
 }
 
+/** Keep snow that lies outside its card lined up with it. */
+function place(c: Cap) {
+  if (!c.clip) return;
+  const { el, cv } = c;
+  const left = `${el.offsetLeft + el.clientLeft}px`;
+  const top = `${el.offsetTop + el.clientTop - ABOVE}px`;
+  if (cv.style.left !== left) cv.style.left = left;
+  if (cv.style.top !== top) cv.style.top = top;
+}
+
 function attach(el: HTMLElement) {
   if (caps.has(el) || bare.has(el) || el.clientWidth < 100) return;
   if (!el.dataset.snow && Math.random() > SHARE) {
@@ -312,10 +322,17 @@ function attach(el: HTMLElement) {
   const cv = document.createElement("canvas");
   cv.className = "xmas-cap";
   cv.setAttribute("aria-hidden", "true");
-  // Cards that clip their edges get the snow just inside the top instead.
-  cv.style.top = `${clip ? -ABOVE + 4 : -ABOVE}px`;
   const c = { el, cv, w: 0, clip } as Cap;
-  el.appendChild(cv);
+  // Cards that clip their edges would slice the snow off flat, so there it's
+  // laid over the card from outside (just before it, so spacing rules that
+  // look at the last item don't change).
+  if (clip && el.parentElement) {
+    el.parentElement.insertBefore(cv, el);
+    place(c);
+  } else {
+    cv.style.top = `${-ABOVE}px`;
+    el.appendChild(cv);
+  }
   caps.set(el, c);
   settle(c);
   draw(c);
@@ -329,7 +346,7 @@ function scan() {
       caps.delete(el);
       ro?.unobserve(el);
       c.cv.remove();
-    }
+    } else place(c);
 }
 
 function clump(x: number, y: number, vx: number, vy: number, r: number, from: Cap | null): Clump {
@@ -545,6 +562,7 @@ function regrow(now: number, dt: number, H: number) {
 function flurry() {
   gust = setTimeout(flurry, 900 + Math.random() * 1600);
   if (document.hidden) return;
+  caps.forEach(place);
   const now = performance.now();
   const seen = [...caps.values()].filter((c) => {
     const b = c.cv.getBoundingClientRect();
@@ -558,7 +576,7 @@ function flurry() {
     letGo(d, d.cv.getBoundingClientRect());
     d.brushed ||= now - REST;
   }
-  const c = any(seen.filter((k) => !k.brushed && k.heap));
+  const c = any(seen.filter((k) => !k.brushed));
   if (c) {
     pile(c);
     c.brushed = now - REST; // growing, starting now
@@ -747,6 +765,7 @@ function onMouse(e: PointerEvent) {
 export function startSnowCaps() {
   if (mo) return;
   ro = new ResizeObserver((entries) => {
+    caps.forEach(place);
     for (const en of entries) {
       const c = caps.get(en.target as HTMLElement);
       if (c && Math.abs((en.target as HTMLElement).clientWidth - c.w) > 1) {

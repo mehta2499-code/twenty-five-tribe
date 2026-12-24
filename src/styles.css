@@ -2698,6 +2698,8 @@ h1,
 .xmas-cap {
   position: absolute;
   left: 0;
+  margin: 0;
+  border: 0;
   pointer-events: none;
   z-index: 3;
 }
