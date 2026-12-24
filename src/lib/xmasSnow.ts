@@ -30,8 +30,7 @@ const BELOW = 25; // room for drips
 const BRUSH = 13; // the finger's reach (px)
 const SHARE = 0.35;
 const MOST = 22; // the deepest a pile can get (px), so it fits the canvas
-const REST = 2200; // how long after the last brush the snow starts coming back (ms)
-const REFILL = 14; // about how long it takes to build up again (s)
+const REST = 3000; // how long after the last brush the snow starts coming back (ms)
 
 type Cap = {
   el: HTMLElement;
@@ -513,7 +512,7 @@ function regrow(now: number, dt: number, H: number) {
       // Heaps you pushed up settle, and drips creep back once there's snow above them.
       if (c.depth[i] > c.full[i]) c.depth[i] += (c.full[i] - c.depth[i]) * Math.min(1, dt * 0.35);
       if (c.depth[i] > c.full[i] * 0.7)
-        c.hang[i] += (c.fullHang[i] - c.hang[i]) * Math.min(1, dt * 0.5);
+        c.hang[i] += (c.fullHang[i] - c.hang[i]) * Math.min(1, dt * 0.35);
       off += Math.abs(c.fullHang[i] - c.hang[i]) + Math.abs(c.full[i] - c.depth[i]);
     }
     c.dirty = true;
@@ -527,16 +526,17 @@ function regrow(now: number, dt: number, H: number) {
     // The last thin gaps close by themselves (or all of it, with reduced motion).
     if (calm || bare < all * 0.08)
       for (let i = 0; i <= c.w; i++)
-        if (c.depth[i] < c.full[i]) c.depth[i] += (c.full[i] - c.depth[i]) * Math.min(1, dt * 0.8);
+        if (c.depth[i] < c.full[i]) c.depth[i] += (c.full[i] - c.depth[i]) * Math.min(1, dt * 0.45);
     if (calm) continue;
-    // Send flakes, mostly to where there's least snow.
-    c.owed += (dt * Math.max(bare, all * 0.15)) / 9 / (REFILL / 2.5);
+    // A light, steady snowfall: a few flakes a second however much is missing,
+    // landing here and there, so it never rushes in to fill the gap.
+    c.owed += dt * (2.2 + 3 * Math.min(1, bare / (all * 0.4)));
     while (c.owed >= 1) {
       c.owed--;
-      if (flakes.length > 90) continue;
+      if (flakes.length > 36) continue;
       let i = 0;
       let need = -1;
-      for (let k = 0; k < 12; k++) {
+      for (let k = 0; k < 3; k++) {
         const j = Math.floor(Math.random() * (c.w + 1));
         const n = c.full[j] - c.depth[j];
         if (n > need) {
@@ -549,7 +549,7 @@ function regrow(now: number, dt: number, H: number) {
         c,
         i,
         y: Math.max(-10, b.top - 120 - Math.random() * 260),
-        v: 95 + Math.random() * 75,
+        v: 70 + Math.random() * 50,
         r: 1.1 + Math.random() * 1.5,
         sway: Math.random() * 6,
       });
@@ -659,7 +659,7 @@ function tick(now: number) {
     const ground = b.top + f.c.edge[f.i] - f.c.depth[f.i];
     if (f.y >= ground) {
       const { full } = f.c;
-      land(f.c, f.i, 9 + f.r * 3, 4 + f.r, (i) => full[i]);
+      land(f.c, f.i, 9 + f.r * 4, 6 + f.r * 2, (i) => full[i]);
       continue;
     }
     // Sways on the way down, straightening out as it gets close.
