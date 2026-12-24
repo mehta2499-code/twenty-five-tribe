@@ -39,7 +39,7 @@ export function isChristmas(now = Date.now()) {
 /** Is it Christmas Day itself (or a preview)? For the "Merry Christmas" greeting. */
 export function isChristmasDay(now = Date.now()) {
   const ist = new Date(now + 5.5 * 3600_000);
-  return preview() ?? (ist.getUTCMonth() === 11 && ist.getUTCDate() === 25);
+  return isChristmas(now) ? ist.getUTCDate() === 25 : !!preview();
 }
 
 let on = false;
@@ -80,10 +80,11 @@ export function useChristmas() {
 /**
  * Things that happen once a year, the first time you open the app: the
  * greeting ("hello") and the music ("tune"). A preview keeps its own marks, so
- * trying it early doesn't use up the real one.
+ * trying it early doesn't use up the real one, even on a phone still in
+ * preview when Christmas starts.
  */
 const markKey = (what: "hello" | "tune") =>
-  `tf.xmas.${what}.${preview() ? "try" : new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear()}`;
+  `tf.xmas.${what}.${!isChristmas() && preview() ? "try" : new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear()}`;
 export function firstTime(what: "hello" | "tune") {
   try {
     return !localStorage.getItem(markKey(what));
