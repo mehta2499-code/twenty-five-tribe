@@ -30,7 +30,7 @@ import {
 } from "@/lib/polls";
 import { REVEAL_COST, myReveals, revealVoter, useGems, type Reveal } from "@/lib/gems";
 import { LastRound, RoundCard, RoundResults, useRound } from "@/components/FriendRound";
-import { isRoundWeek, lastRoundWeek } from "@/lib/friendRound";
+import { isRoundWeek, lastRoundWeek, pollsTitle } from "@/lib/friendRound";
 
 /** "tomorrow at 9 PM" / "Thursday at 9 PM": when the next polls come out. */
 const newPollsIn = () => newPollsWhen();
@@ -81,10 +81,10 @@ function Polls() {
   return (
     <div className="pb-8">
       <PageBand
-        title="Weekly Polls"
+        title={pollsTitle()}
         sub={
           roundWeek
-            ? "Once a month: what would your 25 do? Guess, then answer for yourself."
+            ? "What would your 25 do? Guess, then answer for yourself."
             : "Anonymous compliments. They'll know someone picked them, not who (unless they spend gems to see one)."
         }
         back

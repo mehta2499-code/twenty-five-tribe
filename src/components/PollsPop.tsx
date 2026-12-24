@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Glyph3D } from "@/components/Glyph3D";
 import { buzz } from "@/components/SocialUI";
-import { PER_WEEK, myVotesThisWeek, pollWeek, questionsFor } from "@/lib/polls";
+import { PER_WEEK, pollWeek, questionsFor } from "@/lib/polls";
+import { isRoundWeek, pollsLeft } from "@/lib/friendRound";
 import { useSocial } from "@/lib/social";
 
 export function PollsPop() {
@@ -17,7 +18,7 @@ export function PollsPop() {
   const [left, setLeft] = useState(PER_WEEK);
 
   useEffect(() => {
-    const key = `tf.polls.pop.${pollWeek()}`;
+    const key = `tf.polls.pop.${pollWeek()}${isRoundWeek() ? ".round" : ""}`;
     try {
       if (localStorage.getItem(key)) return;
     } catch {
@@ -25,8 +26,7 @@ export function PollsPop() {
     }
     let stop = false;
     let tries = 0;
-    void myVotesThisWeek().then((v) => {
-      const n = Math.max(0, PER_WEEK - Object.keys(v).length);
+    void pollsLeft().then((n) => {
       if (!n || stop) return;
       setLeft(n);
       // Let a birthday pop-up go first.
@@ -50,7 +50,8 @@ export function PollsPop() {
   }, [s.mode]);
 
   if (!open) return null;
-  const peek = questionsFor()[0];
+  const round = isRoundWeek();
+  const peek = round ? null : questionsFor()[0];
   const close = () => setOpen(false);
   return (
     <div
@@ -59,7 +60,7 @@ export function PollsPop() {
       onClick={close}
       role="dialog"
       aria-modal="true"
-      aria-label="New weekly polls"
+      aria-label={round ? "Monthly polls" : "New weekly polls"}
     >
       <div
         className="animate-soft-in w-full max-w-[340px] rounded-[30px] px-6 pt-7 pb-6 text-center"
@@ -72,19 +73,21 @@ export function PollsPop() {
         onClick={(e) => e.stopPropagation()}
       >
         <span className="inline-block" style={{ lineHeight: 0 }}>
-          <Glyph3D emoji="🌶️" size={72} />
+          <Glyph3D emoji={round ? "🎯" : "🌶️"} size={72} />
         </span>
         <p
           className="mt-3 text-[13px] font-extrabold tracking-[0.18em] uppercase"
           style={{ color: "#FF8A6B" }}
         >
-          New this week
+          {round ? "Monthly polls" : "New this week"}
         </p>
         <h2 className="title mt-1" style={{ fontSize: 27, lineHeight: 1.1 }}>
-          Spicy polls are out!
+          {round ? "What would your 25 do?" : "Spicy polls are out!"}
         </h2>
         <p className="mt-2 text-[15px]" style={{ color: "var(--ink-2)" }}>
-          {left} questions about your 25. Nobody sees who you picked.
+          {round
+            ? "Guess what your friends would do, then answer for yourself. Right guesses win gems 💎"
+            : `${left} questions about your 25. Nobody sees who you picked.`}
         </p>
         {peek && (
           <p
@@ -101,7 +104,7 @@ export function PollsPop() {
           }}
           className="btn-primary w-full mt-5"
         >
-          Vote now
+          {round ? "Start guessing" : "Vote now"}
         </button>
         <button
           onClick={close}

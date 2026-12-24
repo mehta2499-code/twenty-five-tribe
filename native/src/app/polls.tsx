@@ -11,7 +11,7 @@ import Animated, { FadeIn, FadeInDown, FadeInRight } from "react-native-reanimat
 import { REVEAL_COST, answerAsk, myReveals, revealVoter, shareAnswer, skipAsk, useGems, type AskForMe, type Reveal } from "@/lib/gems";
 import { PER_WEEK, myPicks, myVotesThisWeek, newPollsWhen, optionsFor, questionsFor, vote, type Pick } from "@/lib/polls";
 import { _get, mutualFriends, timeAgo, useSocial } from "@/lib/social";
-import { isRoundWeek } from "@/lib/friendRound";
+import { isRoundWeek, pollsTitle } from "@/lib/friendRound";
 import { personOf } from "~/lib/people";
 import { Avatar, Button, buzz, Card, Press, T } from "~/ui/kit";
 import { Confetti, Empty, Page, useToast } from "~/ui/page";
@@ -141,7 +141,7 @@ export default function Polls() {
   return (
     <View style={{ flex: 1 }}>
       <Page
-        title="Weekly Polls"
+        title={pollsTitle()}
         sub="Anonymous compliments. They'll know someone picked them, not who (unless they spend gems to see one)."
         right={<GemChip />}
       >

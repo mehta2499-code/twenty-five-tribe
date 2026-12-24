@@ -7,7 +7,7 @@ import Animated, { FadeInDown, FadeOutDown, SlideInDown, SlideOutDown } from "re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ARCADE_META } from "@/lib/arcadeMeta";
 import { cutScoreOf, gameFor, today, untilMidnight, useDaily } from "@/lib/daily";
-import { myVotesThisWeek, PER_WEEK } from "@/lib/polls";
+import { pollsLeft as countPollsLeft, pollsTitle } from "@/lib/friendRound";
 import { seatedFriends, useSocial, type Person } from "@/lib/social";
 import { unreadCount, useActivity } from "@/lib/activity";
 import { Bell as BellIcon } from "lucide-react-native";
@@ -138,7 +138,7 @@ export default function Home() {
                 <BarChart3 size={15} strokeWidth={2.6} color={C.pink} />
               </View>
               <T size={14} weight="extrabold" color={C.onAccent}>
-                Weekly Polls
+                {pollsTitle()}
               </T>
               <T size={12.5} weight="bold" color="rgba(23,21,31,0.7)">
                 · {pollsLeft} left
@@ -155,13 +155,13 @@ export default function Home() {
 }
 
 function usePollsLeft() {
-  const [voted, setVoted] = useState<number | null>(null);
+  const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    void myVotesThisWeek()
-      .then((v) => setVoted(Object.keys(v).length))
-      .catch(() => setVoted(PER_WEEK));
+    void countPollsLeft()
+      .then(setLeft)
+      .catch(() => setLeft(0));
   }, []);
-  return voted === null ? null : Math.max(0, PER_WEEK - voted);
+  return left;
 }
 
 function EmptyTable() {

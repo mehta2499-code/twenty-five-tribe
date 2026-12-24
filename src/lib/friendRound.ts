@@ -19,7 +19,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { _get, mutualFriends, type Person } from "@/lib/social";
 import { addDays } from "@/lib/daily";
-import { pollWeek } from "@/lib/polls";
+import { PER_WEEK, myVotesThisWeek, pollWeek } from "@/lib/polls";
 
 /** Gems for a right guess. Keep in sync with public.fr_answer / fr_guess. */
 export const GUESS_GEMS = 10;
@@ -508,6 +508,9 @@ const month = (key: string) => key.slice(0, 7);
 
 /** Is this poll week (its key, "YYYY-MM-DD", the Thursday it began) a round? */
 export function isRoundWeek(key = pollWeek()) {
+  // December 2026's round was moved a week earlier (one-off; fr_round_week too).
+  if (key === "2026-12-24") return true;
+  if (key === "2026-12-31") return false;
   // The last Thursday of a month: a week later it's a new month.
   return key >= "2026-11-26" && month(addDays(key, 7)) !== month(key);
 }
@@ -651,3 +654,16 @@ export function score(s: RoundState) {
 
 export const daysLeft = (week = pollWeek()) =>
   Math.max(0, Math.ceil((Date.parse(`${addDays(week, 7)}T21:00:00+05:30`) - Date.now()) / DAY));
+
+// ---------- For the polls buttons around the app ----------
+/** What this week's polls are called. */
+export const pollsTitle = () => (isRoundWeek() ? "Monthly Polls" : "Weekly Polls");
+
+/** How many of this week's questions you still have to answer. */
+export async function pollsLeft(): Promise<number> {
+  if (!isRoundWeek()) return Math.max(0, PER_WEEK - Object.keys(await myVotesThisWeek()).length);
+  const r = await roundState();
+  const guessed = new Set(r.guesses.map((g) => g.subject));
+  const me = questionsAbout(_get().me?.id ?? "me").filter((q) => r.mine[q] === undefined);
+  return me.length + myGuessList().filter((g) => !guessed.has(g.person.id)).length;
+}

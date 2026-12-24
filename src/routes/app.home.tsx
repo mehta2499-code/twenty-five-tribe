@@ -79,7 +79,8 @@ import { daysUntil, upcoming, useBirthdays } from "@/lib/birthdays";
 import { BirthdayPop } from "@/components/BirthdayPop";
 import { PollsPop } from "@/components/PollsPop";
 import { dropTime, loadDrops, phaseOf } from "@/lib/drop";
-import { PER_WEEK, myVotesThisWeek, newPollsWhen } from "@/lib/polls";
+import { newPollsWhen } from "@/lib/polls";
+import { pollsLeft as countPollsLeft, pollsTitle } from "@/lib/friendRound";
 
 export const Route = createFileRoute("/app/home")({
   component: clientOnly(Home),
@@ -1728,7 +1729,7 @@ function TodayTiles() {
   const [at, setAt] = useState<number | null>(null);
   const [dropped, setDropped] = useState<boolean | null>(null);
   const [othersDropped, setOthersDropped] = useState(0);
-  const [voted, setVoted] = useState<number | null>(null);
+  const [picksLeft, setPicksLeft] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
   const [newDrop] = useState(() => !seen("drop"));
   const [newPolls] = useState(() => !seen("polls"));
@@ -1742,15 +1743,14 @@ function TodayTiles() {
         setOthersDropped(d.others.length);
       })
       .catch(() => setDropped(false));
-    void myVotesThisWeek()
-      .then((v) => setVoted(Object.keys(v).length))
-      .catch(() => setVoted(0));
+    void countPollsLeft()
+      .then(setPicksLeft)
+      .catch(() => setPicksLeft(null));
     const t = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(t);
   }, []);
   const phase = at ? phaseOf(at, now) : "before";
   const live = phase === "now" && dropped === false;
-  const picksLeft = voted === null ? null : Math.max(0, PER_WEEK - voted);
   const pollsHot = picksLeft !== null && picksLeft > 0;
 
   const dropStatus = dropped
@@ -1822,7 +1822,7 @@ function TodayTiles() {
           <Vote size={19} strokeWidth={2.4} aria-hidden="true" />
         </span>
         <span className="min-w-0">
-          <span className="block font-extrabold text-[14.5px] leading-tight">Weekly Polls</span>
+          <span className="block font-extrabold text-[14.5px] leading-tight">{pollsTitle()}</span>
           <span className="block text-[12px] font-bold opacity-80 truncate">{pollStatus}</span>
         </span>
       </Link>
@@ -2136,19 +2136,19 @@ function Home() {
 
 /** Picks left in this week's polls (null while loading). */
 function usePollsLeft() {
-  const [voted, setVoted] = useState<number | null>(null);
+  const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    void myVotesThisWeek()
-      .then((v) => setVoted(Object.keys(v).length))
-      .catch(() => setVoted(PER_WEEK));
+    void countPollsLeft()
+      .then(setLeft)
+      .catch(() => setLeft(0));
   }, []);
-  return voted === null ? null : Math.max(0, PER_WEEK - voted);
+  return left;
 }
 
 /** Weekly Polls while you still have picks: a full bar under the table. */
 function PollsBar({ left }: { left: number }) {
   return (
-    <section className="px-5 mt-1 flex justify-center" aria-label="Weekly Polls">
+    <section className="px-5 mt-1 flex justify-center" aria-label={pollsTitle()}>
       <Link
         to="/app/polls"
         className="pulse-pink rounded-full pl-1.5 pr-3.5 py-1.5 inline-flex items-center gap-2"
@@ -2165,7 +2165,7 @@ function PollsBar({ left }: { left: number }) {
         >
           <BarChart3 size={15} strokeWidth={2.6} aria-hidden="true" />
         </span>
-        <span className="font-extrabold text-[14px] whitespace-nowrap">Weekly Polls</span>
+        <span className="font-extrabold text-[14px] whitespace-nowrap">{pollsTitle()}</span>
         <span className="text-[12.5px] font-bold opacity-75 whitespace-nowrap">· {left} left</span>
         <ChevronRight size={16} strokeWidth={2.6} aria-hidden="true" />
       </Link>
@@ -2175,18 +2175,17 @@ function PollsBar({ left }: { left: number }) {
 
 /** Weekly Polls, as a round button in the table's corner: picks left as a badge. */
 function PollsButton() {
-  const [voted, setVoted] = useState<number | null>(null);
+  const [left, setLeft] = useState(0);
   const [newPolls] = useState(() => !seen("polls"));
   useEffect(() => {
-    void myVotesThisWeek()
-      .then((v) => setVoted(Object.keys(v).length))
-      .catch(() => setVoted(0));
+    void countPollsLeft()
+      .then(setLeft)
+      .catch(() => setLeft(0));
   }, []);
-  const left = voted === null ? 0 : Math.max(0, PER_WEEK - voted);
   return (
     <Link
       to="/app/polls"
-      aria-label={left ? `Weekly Polls, ${left} picks left` : "Weekly Polls"}
+      aria-label={left ? `${pollsTitle()}, ${left} left` : pollsTitle()}
       className={`w-10 h-10 rounded-full flex items-center justify-center relative ${left && newPolls ? "pulse-pink" : ""}`}
       style={{
         background: "var(--fill)",
