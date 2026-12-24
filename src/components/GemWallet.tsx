@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Gem } from "@/components/Leaderboard";
 import { Sheet } from "@/components/SocialUI";
-import { ASK_COST, REVEAL_COST, useGems, type GemEntry } from "@/lib/gems";
+import { REVEAL_COST, useGems, type GemEntry } from "@/lib/gems";
 import { timeAgo } from "@/lib/social";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
@@ -73,9 +73,9 @@ export function WalletSheet({ onClose }: { onClose: () => void }) {
               </b>
             </li>
             <li className="flex justify-between gap-3">
-              <span>Ask a friend your own poll question, anonymously</span>
+              <span>Guess right in the monthly "What would they do?" round</span>
               <b className="inline-flex items-center gap-1 tabular-nums whitespace-nowrap">
-                <Gem size={13} /> {ASK_COST}
+                +<Gem size={13} /> 10
               </b>
             </li>
           </ul>

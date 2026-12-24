@@ -1,17 +1,18 @@
 /**
  * Weekly Polls, pinned at the top of Scenes: the next unanswered question,
- * voted on right here. Tap the header for all polls, Picked you and Ask.
+ * voted on right here. Tap the header for all polls and Picked you. Once a
+ * month it shows "What would they do?" instead.
  */
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronRight, Lock, Shuffle } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { EmojiText } from "@/components/Glyph3D";
-import { Gem } from "@/components/Leaderboard";
 import { Blocks, ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { buzz } from "@/components/SocialUI";
 import { mutualFriends } from "@/lib/social";
-import { askedForMe, type AskForMe } from "@/lib/gems";
+import { RoundCard, useRound } from "@/components/FriendRound";
+import { isRoundWeek } from "@/lib/friendRound";
 import {
   PER_WEEK,
   myVotesThisWeek,
@@ -25,25 +26,35 @@ const TONES = [PASTEL.lilac, PASTEL.peach, PASTEL.mint, PASTEL.sky];
 const first = (n: string) => n.split(" ")[0];
 
 export function PollPin() {
+  if (mutualFriends().length < 2) return null;
+  return isRoundWeek() ? <RoundPin /> : <WeekPin />;
+}
+
+/** Once a month: "What would they do?" */
+function RoundPin() {
+  const round = useRound();
+  if (!round.s) return null;
+  return (
+    <section className="px-4 pb-3">
+      <RoundCard round={round} small />
+    </section>
+  );
+}
+
+function WeekPin() {
   const [votes, setVotes] = useState<Record<string, string> | null>(null);
-  const [asks, setAsks] = useState<AskForMe[] | null>(null);
   const [shuffle, setShuffle] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => {
     void myVotesThisWeek()
       .then(setVotes)
       .catch(() => setVotes({}));
-    void askedForMe()
-      .then(setAsks)
-      .catch(() => setAsks([]));
   }, []);
-  if (mutualFriends().length < 2 || !votes || !asks) return null;
+  if (!votes) return null;
 
-  const pending = asks.filter((a) => a.status === "pending");
-  const qs = questionsFor().slice(0, Math.max(0, PER_WEEK - asks.length));
-  const total = asks.length + qs.length;
-  const done =
-    asks.filter((a) => a.status === "answered").length + qs.filter((q) => votes[q]).length;
+  const qs = questionsFor().slice(0, PER_WEEK);
+  const total = qs.length;
+  const done = qs.filter((q) => votes[q]).length;
   const q = qs.find((x) => !votes[x]);
   const index = q ? qs.indexOf(q) : 0;
 
@@ -78,19 +89,6 @@ export function PollPin() {
             All polls <ChevronRight size={15} />
           </span>
         </Link>
-        {pending.length > 0 && (
-          <Link
-            to="/app/polls"
-            className="mt-2 flex items-center gap-2 rounded-2xl px-3 py-2 text-[13px] font-bold"
-            style={{ background: "rgba(0,0,0,0.08)" }}
-          >
-            <Gem size={14} />{" "}
-            {pending.length === 1
-              ? "A friend asked you something"
-              : `${pending.length} friends asked you something`}
-            <ChevronRight size={15} className="ml-auto" />
-          </Link>
-        )}
         {q ? (
           <div key={q} className="animate-soft-in">
             <h2 className="display mt-2" style={{ fontSize: 22, lineHeight: 1.15 }}>

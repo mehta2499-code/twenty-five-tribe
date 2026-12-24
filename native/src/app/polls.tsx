@@ -6,11 +6,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Eye, Flag, Gem, Lock, MessageCircleQuestion, Share2, Shuffle, Users, Vote } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { Linking, Pressable, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeInRight } from "react-native-reanimated";
-import { ASK_COST, ASK_IDEAS, REVEAL_COST, answerAsk, askQuestion, askedForMe, myAsks, myReveals, revealVoter, shareAnswer, sharedPeople, skipAsk, useGems, type AskForMe, type MyAsk, type Reveal } from "@/lib/gems";
+import { REVEAL_COST, answerAsk, myReveals, revealVoter, shareAnswer, skipAsk, useGems, type AskForMe, type Reveal } from "@/lib/gems";
 import { PER_WEEK, myPicks, myVotesThisWeek, newPollsWhen, optionsFor, questionsFor, vote, type Pick } from "@/lib/polls";
 import { _get, mutualFriends, timeAgo, useSocial } from "@/lib/social";
+import { isRoundWeek } from "@/lib/friendRound";
 import { personOf } from "~/lib/people";
 import { Avatar, Button, buzz, Card, Press, T } from "~/ui/kit";
 import { Confetti, Empty, Page, useToast } from "~/ui/page";
@@ -18,7 +19,7 @@ import { Sheet } from "~/ui/Sheet";
 import { C, F } from "~/ui/theme";
 
 const TONES = [C.lime, C.pink, C.sky, C.sun];
-type Tab = "vote" | "picked" | "asked";
+type Tab = "vote" | "picked";
 type Item = { kind: "q"; text: string } | { kind: "ask"; ask: AskForMe };
 
 function who(id: string) {
@@ -31,9 +32,10 @@ const first = (n: string) => n.split(" ")[0];
 export default function Polls() {
   useSocial();
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<Tab>(params.tab === "picked" || params.tab === "asked" ? params.tab : "vote");
+  const [tab, setTab] = useState<Tab>(params.tab === "picked" ? "picked" : "vote");
   const [votes, setVotes] = useState<Record<string, string> | null>(null);
-  const [asks, setAsks] = useState<AskForMe[] | null>(null);
+  // Friends' questions ("Ask") are gone; old code paths below just never see one.
+  const [asks, setAsks] = useState<AskForMe[] | null>([]);
   const [shuffle, setShuffle] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [picks, setPicks] = useState<Pick[] | null>(null);
@@ -49,9 +51,6 @@ export default function Polls() {
       // ignore
     }
     void myVotesThisWeek().then(setVotes);
-    void askedForMe()
-      .then(setAsks)
-      .catch(() => setAsks([]));
   }, []);
   useEffect(() => {
     if (tab === "picked" && !picks) void myPicks().then(setPicks);
@@ -153,7 +152,6 @@ export default function Polls() {
             items={[
               { v: "vote", label: `This week · ${done}/${total}` },
               { v: "picked", label: "Picked you" },
-              { v: "asked", label: "Ask" },
             ]}
           />
         </View>
@@ -167,6 +165,18 @@ export default function Polls() {
                 body="Polls pick from people you're in each other's 25 with. Get 2 or more and polls unlock."
                 action={<Button title="Find your people" onPress={() => router.push("/people")} />}
               />
+            ) : isRoundWeek() ? (
+              // The monthly "What would they do?" round is on the web for now.
+              <Card style={{ padding: 20, alignItems: "center", gap: 10 }}>
+                <T style={{ fontSize: 34 }}>🎯</T>
+                <T style={{ fontFamily: F.extrabold, fontSize: 21 }} center>
+                  What would your 25 do?
+                </T>
+                <T color={C.ink2} center>
+                  This week's polls are the monthly round: guess what your friends would do, and answer for yourself. Right guesses win gems.
+                </T>
+                <Button title="Play on the web" onPress={() => void Linking.openURL("https://the25.world/app/polls")} />
+              </Card>
             ) : !votes || !asks ? (
               <T color={C.ink2} center style={{ marginTop: 30 }}>
                 Loading…
@@ -301,7 +311,6 @@ export default function Polls() {
           </View>
         )}
         {tab === "picked" && <PickedYou picks={picks} say={say} />}
-        {tab === "asked" && <AskTab say={say} />}
       </Page>
       <Confetti fire={party} />
       {toast}
@@ -472,228 +481,5 @@ function PickedYou({ picks, say }: { picks: Pick[] | null; say: (t: string) => v
         </Sheet>
       )}
     </View>
-  );
-}
-
-const STATUS: Record<MyAsk["status"], string> = {
-  pending: "Waiting for an answer",
-  answered: "Answered",
-  skipped: `Skipped · ${ASK_COST} gems back`,
-  expired: `Not answered in time · ${ASK_COST} gems back`,
-  reported: "Removed after a report",
-};
-
-function AskTab({ say }: { say: (t: string) => void }) {
-  const [list, setList] = useState<MyAsk[] | null>(null);
-  const [open, setOpen] = useState(false);
-  const load = () =>
-    void myAsks()
-      .then(setList)
-      .catch(() => setList([]));
-  useEffect(load, []);
-  return (
-    <View style={{ paddingHorizontal: 20, marginTop: 18 }}>
-      <Card style={{ alignItems: "center", padding: 20 }}>
-        <MessageCircleQuestion size={40} color={C.sky} />
-        <T weight="extrabold" size={19} style={{ marginTop: 8 }}>
-          Ask a friend anything
-        </T>
-        <T size={14} color={C.ink2} center style={{ marginTop: 4, lineHeight: 20 }}>
-          Your question replaces one of their weekly polls. They pick from 4 people you choose (you can be one). They never know it was you. You see who they pick.
-        </T>
-        <Button title={`Ask a question · ${ASK_COST} gems`} onPress={() => setOpen(true)} style={{ marginTop: 14 }} />
-      </Card>
-      <View style={{ marginTop: 24, gap: 10 }}>
-        <Caps>Your questions</Caps>
-        {!list ? (
-          <T color={C.ink2}>Loading…</T>
-        ) : list.length === 0 ? (
-          <T color={C.ink2}>You haven't asked anyone yet.</T>
-        ) : (
-          list.map((a) => {
-            const t = who(a.target);
-            const tName = first(t.name === "Someone" ? a.target_name : t.name);
-            const ans = a.answer ? who(a.answer) : null;
-            return (
-              <Card key={a.id}>
-                <T size={12} color={C.ink2}>
-                  To {tName} · {timeAgo(Date.parse(a.created_at))}
-                </T>
-                <T weight="bold" style={{ marginTop: 2 }}>
-                  {a.question}
-                </T>
-                {a.status === "answered" && ans ? (
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
-                    <Avatar src={ans.avatar} initials={ans.initials} color={ans.color} size={28} />
-                    <T weight="extrabold">
-                      {tName} picked {ans.name === "You" ? "you 😳" : first(ans.name === "Someone" ? (a.answer_name ?? "someone") : ans.name)}
-                    </T>
-                  </View>
-                ) : (
-                  <T size={13} color={C.ink2} style={{ marginTop: 6 }}>
-                    {STATUS[a.status]}
-                  </T>
-                )}
-                {a.status === "answered" && !!a.reply && (
-                  <View style={{ marginTop: 8, backgroundColor: C.fill2, borderRadius: 14, padding: 10 }}>
-                    <T size={14}>“{a.reply}”</T>
-                  </View>
-                )}
-                {a.status === "answered" && a.shared && (
-                  <T size={12} color={C.ink2} style={{ marginTop: 6 }}>
-                    They shared it to Scenes. You're still anonymous.
-                  </T>
-                )}
-              </Card>
-            );
-          })
-        )}
-      </View>
-      {open && (
-        <AskSheet
-          onClose={() => setOpen(false)}
-          onSent={(name) => {
-            setOpen(false);
-            say(`Sent to ${name}. Anonymously 🤫`);
-            load();
-          }}
-        />
-      )}
-    </View>
-  );
-}
-
-function AskSheet({ onClose, onSent }: { onClose: () => void; onSent: (name: string) => void }) {
-  const friends = mutualFriends();
-  const w = useGems();
-  const [target, setTarget] = useState<string | null>(null);
-  const [question, setQuestion] = useState("");
-  const [shared, setShared] = useState<string[] | null>(null);
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    setShared(null);
-    setChosen([]);
-    if (target)
-      void sharedPeople(target)
-        .then(setShared)
-        .catch(() => setShared([]));
-  }, [target]);
-  const t = target ? who(target) : null;
-  const tName = first(t?.name ?? "they");
-  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length < 4 ? [...c, id] : c));
-  const q = question.trim();
-  const ready = !!target && q.length >= 5 && chosen.length === 4;
-  const send = async () => {
-    if (!ready || !target) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await askQuestion(target, q, chosen);
-      buzz("success");
-      onSent(first(t?.name ?? "them"));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <Sheet title={t ? `Ask ${first(t.name)}` : "Who do you want to ask?"} onClose={onClose}>
-      {!target ? (
-        friends.length === 0 ? (
-          <T color={C.ink2}>You need people you're in each other's 25 with.</T>
-        ) : (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-            {friends.map((p) => (
-              <Press key={p.id} onPress={() => setTarget(p.id)} accessibilityLabel={p.name} style={{ width: 96, alignItems: "center", gap: 6, paddingVertical: 10, borderRadius: 18, backgroundColor: C.fill }}>
-                <Avatar src={p.avatar || undefined} initials={p.initials} color={p.color} size={48} />
-                <T size={13} weight="bold" numberOfLines={1}>
-                  {first(p.name)}
-                </T>
-              </Press>
-            ))}
-          </View>
-        )
-      ) : (
-        <Animated.View entering={FadeIn} style={{ gap: 14 }}>
-          <Pressable onPress={() => setTarget(null)}>
-            <T size={14} weight="semibold" color={C.ink2}>
-              ← Pick someone else
-            </T>
-          </Pressable>
-          <View>
-            <T weight="extrabold">Your question</T>
-            <TextInput
-              value={question}
-              onChangeText={(v) => setQuestion(v.slice(0, 80))}
-              multiline
-              placeholder="Who would you call at 3 AM?"
-              placeholderTextColor={C.ink2}
-              keyboardAppearance="dark"
-              style={{ marginTop: 6, minHeight: 64, borderRadius: 14, padding: 12, backgroundColor: C.fill, color: C.ink, fontFamily: F.medium, fontSize: 15, textAlignVertical: "top" }}
-            />
-            <T size={11.5} color={C.ink2} style={{ textAlign: "right" }}>
-              {q.length}/80
-            </T>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-              {ASK_IDEAS.map((idea) => (
-                <Pressable key={idea} onPress={() => setQuestion(idea)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99, backgroundColor: C.fill2 }}>
-                  <T size={13}>{idea}</T>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
-          <View>
-            <T weight="extrabold">
-              Pick 4 options <T color={C.ink2}>({chosen.length}/4)</T>
-            </T>
-            <T size={12} color={C.ink2}>
-              People you and {tName} both have. You can add yourself.
-            </T>
-            {!shared ? (
-              <T color={C.ink2} style={{ marginTop: 8 }}>
-                Loading…
-              </T>
-            ) : shared.length < 4 ? (
-              <T color={C.ink2} style={{ marginTop: 8 }}>
-                You and {tName} need at least 4 people in common (you count). Try someone else.
-              </T>
-            ) : (
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-                {shared.map((id) => {
-                  const p = who(id);
-                  const on = chosen.includes(id);
-                  return (
-                    <Pressable
-                      key={id}
-                      onPress={() => toggle(id)}
-                      accessibilityState={{ selected: on }}
-                      accessibilityLabel={p.name}
-                      style={{ width: 74, alignItems: "center", gap: 4, paddingVertical: 8, borderRadius: 16, backgroundColor: on ? C.lime : C.fill, opacity: !on && chosen.length === 4 ? 0.45 : 1 }}
-                    >
-                      <Avatar src={p.avatar} initials={p.initials} color={p.color} size={40} />
-                      <T size={12} weight="bold" numberOfLines={1} color={on ? C.onAccent : C.ink}>
-                        {first(p.name)}
-                      </T>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-          </View>
-          {!!error && (
-            <T size={14} weight="semibold" color={C.pink}>
-              {error}
-            </T>
-          )}
-          <Button title={busy ? "Sending…" : `Ask anonymously · ${ASK_COST} gems`} disabled={!ready} busy={busy} onPress={() => void send()} />
-          <T size={12} color={C.ink2} center>
-            You have {w ? w.balance : "…"} gems. If they skip it or don't answer this week, you get the {ASK_COST} back.
-          </T>
-        </Animated.View>
-      )}
-    </Sheet>
   );
 }

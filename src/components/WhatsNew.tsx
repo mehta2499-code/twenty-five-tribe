@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Sheet } from "@/components/SocialUI";
 import { Gem } from "@/components/Leaderboard";
-import { ASK_COST, REVEAL_COST, useGems } from "@/lib/gems";
+import { REVEAL_COST, useGems } from "@/lib/gems";
 
 const KEY = "tf.new.gems";
 
@@ -55,17 +55,6 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
       ),
     },
     {
-      emoji: "🤫",
-      title: "Ask a friend anything",
-      body: (
-        <>
-          For {ASK_COST} gems, your question replaces one of their weekly polls. You choose 4 people
-          they can pick from (you can be one). You see their answer. They never know it was you.
-          They can reply and share it to Scenes.
-        </>
-      ),
-    },
-    {
       emoji: "🏆",
       title: "Season 2 starts 11 Dec",
       body: (
@@ -103,11 +92,11 @@ export function WhatsNew({ onClose }: { onClose: () => void }) {
             <button
               onClick={() => {
                 done();
-                navigate({ to: "/app/polls", search: { tab: "asked" } as never });
+                navigate({ to: "/app/polls" });
               }}
               className="btn-primary w-full"
             >
-              Ask someone now
+              Open Weekly Polls
             </button>
           ) : (
             <button onClick={() => setStep(step + 1)} className="btn-primary w-full">
