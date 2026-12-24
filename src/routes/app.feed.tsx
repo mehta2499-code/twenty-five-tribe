@@ -7,6 +7,7 @@ import { EmojiText } from "@/components/Glyph3D";
 import { GameCallCard } from "@/components/GameCallCard";
 import { ZoomablePhoto } from "@/components/PhotoZoom";
 import { Tour } from "@/components/Tour";
+import { PollPin } from "@/components/PollPin";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
@@ -467,6 +468,7 @@ function Scenes() {
         ]}
       />
       <PageBand ring title="Scenes" sub="What your 25 are up to. Nobody else sees it." />
+      <PollPin />
       {/* New scene: a glass + that stays at the bottom right, above the tab bar. */}
       <button
         onClick={() => navigate({ to: "/app/scenes/new" })}
