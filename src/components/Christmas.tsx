@@ -3,7 +3,8 @@
  * Christmas tree that takes the Table's place (your 25 hang on it as baubles).
  */
 import { useEffect, useMemo, useState } from "react";
-import { christmasYear, isChristmasDay } from "@/lib/christmas";
+import { firstTime, isChristmasDay, markSeen } from "@/lib/christmas";
+import { playClip, soundOn } from "@/lib/sfx";
 import { Glyph3D } from "@/components/Glyph3D";
 import { Confetti } from "@/components/SocialUI";
 import { useGems } from "@/lib/gems";
@@ -244,20 +245,60 @@ export function TreeSnowPuff({ width, height }: { width: number; height: number 
   );
 }
 
+/**
+ * About 10 seconds of "Jingle Bells", once a year: the first time you open the
+ * app while it's dressed up. Phones only allow sound after a tap, so it starts
+ * with your first one (usually the greeting's button). Off if game sounds are.
+ */
+export function ChristmasTune() {
+  useEffect(() => {
+    if (!soundOn() || !firstTime("tune")) return;
+    // Fetched ahead, so it starts right with the tap.
+    const file = fetch("/assets/xmas/jingle.mp3").then((r) => {
+      if (!r.ok) throw new Error("no tune");
+      return r.arrayBuffer();
+    });
+    file.catch(() => undefined);
+    let stop: (() => void) | undefined;
+    let gone = false;
+    const off = () => {
+      document.removeEventListener("click", start, true);
+    };
+    const start = () => {
+      off();
+      if (!soundOn()) return;
+      void playClip(file, 0.55)
+        .then((s) => {
+          if (gone) return s();
+          stop = s;
+          markSeen("tune");
+        })
+        .catch(() => undefined);
+    };
+    const hide = () => {
+      if (document.visibilityState === "hidden") stop?.();
+    };
+    document.addEventListener("click", start, true);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      gone = true;
+      off();
+      document.removeEventListener("visibilitychange", hide);
+      stop?.();
+    };
+  }, []);
+  return null;
+}
+
 /** "Merry Christmas from 25": once on the day, the first time you open the app. */
 export function ChristmasGreeting() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!isChristmasDay()) return; // the theme stays till New Year, the greeting doesn't
-    const k = `tf.xmas.greet.${christmasYear()}`;
-    try {
-      if (localStorage.getItem(k)) return;
-    } catch {
-      return;
-    }
+    if (!firstTime("hello")) return;
     const t = setTimeout(() => {
       // Marked as seen once it actually shows.
-      localStorage.setItem(k, "1");
+      markSeen("hello");
       setOpen(true);
     }, 900);
     return () => clearTimeout(t);

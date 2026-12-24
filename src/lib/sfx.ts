@@ -8,6 +8,8 @@ import { useEffect, useSyncExternalStore } from "react";
 const KEY = "tf.sound";
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+/** Stops the sound file that is playing (or did last). */
+let clip: (() => void) | undefined;
 const subs = new Set<() => void>();
 
 function readOn() {
@@ -29,8 +31,10 @@ export function setSound(next: boolean) {
   } catch {
     // ignore
   }
-  if (!next) stopMusic();
-  else if (wantMusic) startMusic();
+  if (!next) {
+    clip?.();
+    stopMusic();
+  } else if (wantMusic) startMusic();
   subs.forEach((f) => f());
 }
 export function useSound() {
@@ -79,6 +83,29 @@ if (typeof window !== "undefined") {
     if (document.visibilityState === "hidden") stopMusic();
     else if (wantMusic && on) startMusic();
   });
+}
+
+/**
+ * Play a short sound file. Call it from a tap (the audio is woken up right
+ * away, before the file is ready). Returns a way to fade it out early.
+ */
+export async function playClip(file: Promise<ArrayBuffer>, gain = 0.6): Promise<() => void> {
+  const c = audio();
+  if (!c || !master) throw new Error("no audio");
+  const buf = await c.decodeAudioData(await file);
+  if (c.state !== "running") await c.resume();
+  const g = c.createGain();
+  g.gain.value = gain;
+  g.connect(master);
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.connect(g);
+  src.start();
+  clip = () => {
+    g.gain.setTargetAtTime(0, c.currentTime, 0.08);
+    src.stop(c.currentTime + 0.5);
+  };
+  return clip;
 }
 
 /** One note with a quick attack and a soft tail. */

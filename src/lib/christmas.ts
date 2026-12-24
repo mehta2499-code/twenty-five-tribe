@@ -12,10 +12,17 @@ import { startSnowCaps, stopSnowCaps } from "@/lib/xmasSnow";
 
 const KEY = "tf.xmas.preview";
 
+let replayed = false;
+
 function preview(): boolean | null {
   try {
     const q = new URLSearchParams(location.search).get("xmas");
-    if (q === "1") localStorage.setItem(KEY, "1");
+    if (q === "1") {
+      localStorage.setItem(KEY, "1");
+      // Opening the preview link again shows the first-time things again.
+      if (!replayed) for (const w of ["hello", "tune"]) localStorage.removeItem(`tf.xmas.${w}.try`);
+      replayed = true;
+    }
     if (q === "0") localStorage.removeItem(KEY);
     return localStorage.getItem(KEY) === "1" ? true : null;
   } catch {
@@ -70,5 +77,24 @@ export function useChristmas() {
   );
 }
 
-/** This year, in India time: for things shown once on the day (the greeting). */
-export const christmasYear = () => new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear();
+/**
+ * Things that happen once a year, the first time you open the app: the
+ * greeting ("hello") and the music ("tune"). A preview keeps its own marks, so
+ * trying it early doesn't use up the real one.
+ */
+const markKey = (what: "hello" | "tune") =>
+  `tf.xmas.${what}.${preview() ? "try" : new Date(Date.now() + 5.5 * 3600_000).getUTCFullYear()}`;
+export function firstTime(what: "hello" | "tune") {
+  try {
+    return !localStorage.getItem(markKey(what));
+  } catch {
+    return false; // can't remember it, so it would come back every time
+  }
+}
+export function markSeen(what: "hello" | "tune") {
+  try {
+    localStorage.setItem(markKey(what), "1");
+  } catch {
+    // ignore
+  }
+}

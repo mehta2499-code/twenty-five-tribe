@@ -21,6 +21,7 @@ import { embedded, handledByApp, toApp } from "@/lib/embed";
 import { useChristmas } from "@/lib/christmas";
 import {
   ChristmasGreeting,
+  ChristmasTune,
   FairyLights,
   GemConfetti,
   Sleigh,
@@ -308,6 +309,7 @@ function AppLayout() {
       {xmas && !embedded && <FairyLights />}
       {xmas && !embedded && <Sleigh />}
       {xmas && <ChristmasGreeting />}
+      {xmas && !embedded && <ChristmasTune />}
       {xmas && <GemConfetti />}
       {/* Pages scroll inside this box, not the whole page: on iPhone a scrolling
           page can leave the bottom tab bar stuck halfway up the screen. */}
