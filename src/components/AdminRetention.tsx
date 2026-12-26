@@ -296,9 +296,9 @@ export function AdminRetention({ refresh }: { refresh?: string }) {
         )}
       </div>
       <p className="meta mt-2" style={{ fontSize: 11.5 }}>
-        Days are India-time calendar days; signup day is day 0. "Active" = any real use that day
-        (taps, chats, posts, Drops, games). A cell shows "-" until its day or window is over for
-        everyone in it; people too new for a column are left out of it and of the average.
+        Days are India-time calendar days; signup day is day 0. "Active" = opened or used the app
+        that day. A cell shows "-" until its day or window is over for everyone in it; people too
+        new for a column are left out of it and of the average.
       </p>
       {open && data && (
         <Drawer

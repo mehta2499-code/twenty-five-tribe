@@ -86,7 +86,7 @@ const LABEL: Record<string, string> = {
   reaction: "Message reactions",
   seat: "Seated someone",
   vibe_quiz: "Vibe quiz (guessing)",
-  weekly_poll: "Weekly polls",
+  weekly_poll: "Polls (weekly + monthly)",
   birthday_card: "Birthday cards",
   profile_song: "Profile song",
 };
@@ -127,7 +127,7 @@ const SCREEN: Record<string, string> = {
   games: "Games",
   arcade: "Arcade",
   play: "In a game",
-  polls: "Weekly polls",
+  polls: "Polls",
   people: "People",
   profile: "Profile",
   activity: "Activity",
@@ -151,10 +151,22 @@ function labelOf(key: string) {
   return pretty(key);
 }
 
+/** Things people do now and then by nature: "barely used" would be unfair. */
+const OCCASIONAL = new Set(["seat", "birthday_card", "vibe_quiz", "profile_song"]);
+/** Only the latest one per person is stored, so there's no "before" to compare. */
+const NO_TREND = new Set(["profile_song"]);
+
 type Verdict = { text: string; color: string; why: string; rank: number };
 function verdictOf(f: Feature, active: number): Verdict {
   const share = active ? f.users / active : 0;
   const repeat = f.users_prev ? f.again / f.users_prev : null;
+  if (OCCASIONAL.has(f.key))
+    return {
+      text: "Now and then",
+      color: "var(--ink-3)",
+      why: "Something people only do once in a while, so it isn't judged on weekly use.",
+      rank: 6,
+    };
   if (f.users_28 === 0)
     return {
       text: "Unused",
@@ -452,8 +464,9 @@ export function AdminInsights({ refresh }: { refresh: string }) {
             </thead>
             <tbody>
               {shown.map(({ f, v }) => {
-                const again = pc(f.again, f.users_prev);
-                const back = pc(f.returned, f.users_prev);
+                const trend = !NO_TREND.has(f.key);
+                const again = trend ? pc(f.again, f.users_prev) : null;
+                const back = trend ? pc(f.returned, f.users_prev) : null;
                 return (
                   <tr key={f.key} style={{ borderTop: "1px solid var(--line)" }}>
                     <td className="px-3 py-2">
@@ -472,7 +485,7 @@ export function AdminInsights({ refresh }: { refresh: string }) {
                     </td>
                     <td className="px-2 py-2 text-right tabular-nums font-bold whitespace-nowrap">
                       {f.users}
-                      <Delta now={f.users} prev={f.users_prev} />
+                      {trend && <Delta now={f.users} prev={f.users_prev} />}
                     </td>
                     <td className="px-2 py-2 text-right tabular-nums">
                       {pc(f.users, data.active) ?? 0}%
@@ -522,8 +535,9 @@ export function AdminInsights({ refresh }: { refresh: string }) {
         <p className="meta mt-2" style={{ fontSize: 11.5 }}>
           Again: of last period's users, how many used it again. Back: of last period's users, how
           many came back to the app at all (green/red when 5+ points above/below everyone's{" "}
-          {base ?? "–"}%). That shows what goes with coming back, not what causes it. Solo games and
-          screens are counted from Dec 2026, when tracking started.
+          {base ?? "–"}%). That shows what goes with coming back, not what causes it. Games with
+          friends count whoever set the game up and everyone who took part, not everyone invited.
+          Solo games and screens are counted from Dec 2026, when tracking started.
         </p>
       </section>
 

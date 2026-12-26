@@ -19,6 +19,15 @@ export const Route = createFileRoute("/admin")({
   component: clientOnly(Admin),
 });
 
+type NewPeople = {
+  from: string;
+  to: string;
+  arrived: number;
+  signed_up: number;
+  seated: number;
+  mutual: number;
+  home_screen: number;
+};
 type Stats = {
   generated_at: string;
   cards: {
@@ -29,7 +38,8 @@ type Stats = {
     active_today: number;
     active_7d: number;
   };
-  funnel: { step: string; n: number }[];
+  /** People who were new in the last 28 days, and how far they've got. */
+  funnel_new?: { now?: NewPeople; prev?: NewPeople };
   features_7d: Record<string, number>;
   /** The weekly numbers to watch (this week vs the week before). */
   health?: {
@@ -100,12 +110,8 @@ function Admin() {
 
         {/* Top cards */}
         <section className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <Card
-            label="Visitors"
-            value={c.visitors}
-            hint="unique people (one per person once signed in)"
-          />
-          <Card label="Sign-ups" value={c.signups} />
+          <Card label="Visitors" value={c.visitors} hint="unique people since tracking began" />
+          <Card label="Sign-ups" value={c.signups} hint="all time" />
           <Card
             label="Home-screen users"
             value={c.home_screen_users}
@@ -121,19 +127,27 @@ function Admin() {
         {s.health && (
           <Section
             title="Weekly health"
-            note="Last 7 full days vs the 7 before. Active = any real use that day."
+            note="Last 7 full days vs the 7 before. Active = opened or used the app that day."
           >
             <Health h={s.health} />
           </Section>
         )}
 
         {/* Funnel */}
-        <Section title="Funnel" note="Visitors are counted from when tracking went live.">
-          <Funnel steps={s.funnel} />
-        </Section>
+        {s.funnel_new?.now && (
+          <Section
+            title="New people"
+            note={`Everyone who first turned up ${span(s.funnel_new.now)}, and how far they've got.`}
+          >
+            <Funnel now={s.funnel_new.now} prev={s.funnel_new.prev} />
+          </Section>
+        )}
 
         {/* Daily chart */}
-        <Section title="Last 30 days" note="Bars: sign-ups. Line: active signed-in users.">
+        <Section
+          title="Last 30 days"
+          note="Bars: sign-ups. Line: signed-in people who opened or used the app."
+        >
           <DailyChart rows={s.daily} />
         </Section>
 
@@ -287,40 +301,63 @@ function Section({
   );
 }
 
-function Funnel({ steps }: { steps: Stats["funnel"] }) {
-  const top = Math.max(1, ...steps.map((x) => x.n));
+const shortDay = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+const span = (p: NewPeople) => `${shortDay(p.from)} – ${shortDay(p.to)}`;
+
+function Funnel({ now, prev }: { now: NewPeople; prev?: NewPeople }) {
+  type Key = "arrived" | "signed_up" | "seated" | "mutual" | "home_screen";
+  // Each step as a share of an earlier one.
+  const steps: { key: Key; label: string; of?: Key; ofLabel?: string }[] = [
+    { key: "arrived", label: "Visited" },
+    { key: "signed_up", label: "Signed up", of: "arrived", ofLabel: "visitors" },
+    { key: "seated", label: "Seated someone", of: "signed_up", ofLabel: "sign-ups" },
+    { key: "mutual", label: "Got a mutual seat", of: "signed_up", ofLabel: "sign-ups" },
+    { key: "home_screen", label: "On home screen", of: "signed_up", ofLabel: "sign-ups" },
+  ];
+  const top = Math.max(1, now.arrived);
   return (
-    <ol className="card p-4 grid gap-3">
-      {steps.map((st, i) => (
-        <li key={st.step}>
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="font-semibold">
-              {i + 1}. {st.step}
-            </span>
-            <span className="tabular-nums">
-              <b>{fmt(st.n)}</b>
-              {i > 0 && (
-                <span className="meta ml-2" style={{ fontSize: 12 }}>
-                  {pct(st.n, steps[i - 1].n)} of previous
-                </span>
-              )}
-            </span>
-          </div>
-          <div
-            className="mt-1.5 h-3 rounded-full overflow-hidden"
-            style={{ background: "var(--fill)" }}
-          >
+    <div className="card p-4">
+      <ol className="grid gap-3">
+        {steps.map((st, i) => (
+          <li key={st.key}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-semibold">{st.label}</span>
+              <span className="tabular-nums text-right">
+                <b>{fmt(now[st.key])}</b>
+                {st.of && (
+                  <span className="meta ml-2" style={{ fontSize: 12 }}>
+                    {pct(now[st.key], now[st.of])} of {st.ofLabel}
+                    {prev && ` (was ${pct(prev[st.key], prev[st.of])})`}
+                  </span>
+                )}
+              </span>
+            </div>
             <div
-              className="h-full rounded-full"
-              style={{
-                width: `${Math.max(2, (st.n / top) * 100)}%`,
-                background: i === 0 ? "var(--sky)" : "var(--lime)",
-              }}
-            />
-          </div>
-        </li>
-      ))}
-    </ol>
+              className="mt-1.5 h-3 rounded-full overflow-hidden"
+              style={{ background: "var(--fill)" }}
+            >
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: `${Math.max(2, (now[st.key] / top) * 100)}%`,
+                  background: i === 0 ? "var(--sky)" : "var(--lime)",
+                }}
+              />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="meta mt-3" style={{ fontSize: 11.5 }}>
+        {prev
+          ? `"Was" = people who were new ${span(prev)}. They've had longer to get through the steps.`
+          : "A comparison with the 28 days before shows up once tracking has run for 56 days."}
+      </p>
+    </div>
   );
 }
 
