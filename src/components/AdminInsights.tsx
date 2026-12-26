@@ -41,30 +41,14 @@ type Data = {
     trivia_packs: { name: string; n: number }[];
     scene_calls: { name: string; posted: number; started: number }[];
     poll_questions: { name: string; n: number }[];
-    daily_games: { name: string; days: number; players: number; per_day: number; tries: number }[];
   };
 };
 
 const GAME: Record<string, string> = {
-  "tap-rush": "Tap Rush",
-  "quick-math": "Quick Maths",
-  "colour-clash": "Colour Clash",
-  "pair-up": "Pair Up",
-  "odd-one-out": "Odd One Out",
-  pattern: "Pattern Recall",
-  reflex: "Reflex",
-  sec25: "25 Sec",
-  "tile-dash": "Tile Dash",
-  "stack-up": "Stack Up",
-  "arrow-swipe": "Arrow Swipe",
-  "one-to-25": "1 to 25",
-  rickshaw: "Rickshaw Run",
-  "chai-catch": "Chai Catch",
-  "hot-cold": "Hot or Cold",
-  pitch: "Perfect Pitch",
   word: "Word Up",
   word_up: "Word Up",
   earworm: "Earworm",
+  deepcut: "Deep Cut",
   kachuful: "Judgement",
   judgement: "Judgement",
   trivia: "Trivia",
@@ -157,12 +141,13 @@ const SCREEN: Record<string, string> = {
 const pretty = (s: string) => s.replace(/[_-]/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 function labelOf(key: string) {
   if (LABEL[key]) return LABEL[key];
+  if (key === "daily:arcade") return "Daily arcade game";
+  if (key === "arcade:all") return "Arcade high scores";
   const [kind, id] = key.split(":");
   const name = GAME[id] ?? pretty(id ?? key);
   if (kind === "daily") return name;
   if (kind === "online") return name;
   if (kind === "solo") return `${name} (vs bots / solo)`;
-  if (kind === "arcade") return `${name} (arcade)`;
   return pretty(key);
 }
 
@@ -671,30 +656,11 @@ function Picks({ p }: { p: Data["picks"] }) {
       <p className="meta mt-0.5">Last 28 days.</p>
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="card p-4">
-          <p className="font-bold mb-1">Daily game, by game</p>
-          <p className="meta mb-2" style={{ fontSize: 11.5 }}>
-            The game changes daily, so compare players per day it ran.
-          </p>
-          {p.daily_games.length === 0 ? (
-            <p className="meta">None yet.</p>
-          ) : (
-            <ul className="grid gap-1.5 text-[13px]">
-              {p.daily_games.map((g) => (
-                <li key={g.name} className="flex justify-between gap-2">
-                  <span className="font-semibold">{GAME[g.name] ?? pretty(g.name)}</span>
-                  <span className="tabular-nums meta">
-                    <b style={{ color: "var(--cream)" }}>{g.per_day}</b>/day · {g.days}d · {g.tries}{" "}
-                    tries
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div className="card p-4">
           <p className="font-bold mb-2">Trivia topics chosen</p>
           {chips(p.trivia_packs)}
-          <p className="font-bold mt-4 mb-2">Game calls on Scenes</p>
+        </div>
+        <div className="card p-4">
+          <p className="font-bold mb-2">Game calls on Scenes</p>
           {p.scene_calls.length === 0 ? (
             <p className="meta">None yet.</p>
           ) : (
