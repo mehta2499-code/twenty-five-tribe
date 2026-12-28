@@ -113,7 +113,16 @@ export function distance(a: string, b: string, max = 9): number {
 const allowed = (len: number) => (len <= 4 ? 0 : len <= 7 ? 1 : len <= 12 ? 2 : 3);
 
 // ---------- Prompts ----------
-type Entry = CutAnswer & { keys: string[]; plain: string[]; names: string[]; more: boolean };
+type Word = { word: string; key: string };
+type Look = { bare: string; words: Word[]; key: string };
+type Entry = CutAnswer & {
+  keys: string[];
+  plain: string[];
+  names: string[];
+  more: boolean;
+  /** Each name ready to compare with a guess, worked out once (some lists have thousands). */
+  looks?: Look[];
+};
 const bare = (s: string) => clean(s).replace(/ /g, "");
 const cache = new Map<string, Entry[]>();
 
@@ -181,12 +190,12 @@ export function match(p: Prompt, input: string): CutAnswer | null {
   for (const e of entries(p)) {
     for (const key of e.keys) {
       if (key === k) return { name: e.name, key: e.key, tier: e.tier };
-      if (digits(key) !== digits(k)) continue;
       // The long lists hold many look-alikes, so they forgive one typo less.
       const tol = Math.min(allowed(key.length), allowed(k.length)) - (e.more ? 1 : 0);
       // Typos are forgiven in the middle: the first letter has to be right, and
       // on short answers the last one too, so "Gambia" never passes for "Gambit".
       if (tol <= 0 || key[0] !== k[0] || (key.length <= 7 && key.at(-1) !== k.at(-1))) continue;
+      if (digits(key) !== digits(k)) continue;
       const d = distance(k, key, tol);
       if (d <= tol && (!best || d < best.d)) best = { e, d };
     }
@@ -194,11 +203,19 @@ export function match(p: Prompt, input: string): CutAnswer | null {
   return best ? { name: best.e.name, key: best.e.key, tier: best.e.tier } : null;
 }
 
+const toWord = (word: string): Word => ({ word, key: loose(word) });
+const looksOf = (e: Entry) =>
+  (e.looks ??= e.names.map((n) => ({
+    bare: bare(n),
+    words: clean(n).split(" ").map(toWord),
+    key: loose(n),
+  })));
+
 /** Is this typed word the same as this answer word, give or take one slip? */
-function sameWord(typed: string, word: string) {
-  if (typed === word) return true;
-  const a = loose(typed);
-  const b = loose(word);
+function sameWord(typed: Word, answer: Word) {
+  if (typed.word === answer.word) return true;
+  const a = typed.key;
+  const b = answer.key;
   if (a === b) return true;
   return a.length >= 4 && a[0] === b[0] && distance(a, b, 1) <= 1;
 }
@@ -215,21 +232,17 @@ export function closeAnswers(p: Prompt, input: string, max = 2): CutAnswer[] {
   const typed = clean(input);
   const b = bare(typed);
   if (b.length < 4) return [];
-  const words = typed.split(" ").filter(Boolean);
+  const words = typed.split(" ").filter(Boolean).map(toWord);
   const k = loose(typed);
   const scored: { e: Entry; s: number }[] = [];
   for (const e of entries(p)) {
     let best = 0;
-    for (const name of e.names) {
-      const c = clean(name);
-      const cb = bare(name);
+    for (const { bare: cb, words: nw, key } of looksOf(e)) {
       const share = b.length / cb.length;
       // Most of it, every typed word a word of the answer.
-      const nw = c.split(" ");
       if (share >= 0.6 && share <= 1.2 && words.every((w) => nw.some((x) => sameWord(w, x))))
         best = Math.max(best, 1 + share);
       // The whole thing, a little misspelt.
-      const key = loose(name);
       if (key.length >= 5 && key[0] === k[0] && Math.abs(key.length - k.length) <= 2) {
         // The long lists would offer a free answer for almost any wrong guess.
         const tol = allowed(key.length) + (e.more ? 0 : 1);

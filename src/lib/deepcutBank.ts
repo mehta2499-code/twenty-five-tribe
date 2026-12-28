@@ -542,4 +542,555 @@ export const BANK: Prompt[] = [
     rare: "Adventure of a Lifetime; Higher Power; Trouble; In My Place; Speed of Sound; Magic; Every Teardrop Is a Waterfall; Charlie Brown; Orphans; feelslikeimfallinginlove; We Pray; Up&Up/Up and Up; Princess of China; Talk; Violet Hill; Lovers in Japan; Shiver; Don't Panic; Green Eyes; Lost!; Christmas Lights; Champion of the World; Let Somebody Go; Coloratura; Humankind; Midnight; Ink; True Love; Hurts Like Heaven; Atlas; Everglow; Birds; Army of One; Daddy; Fun; Amazing Day",
     epic: "Up in Flames; Life in Technicolor; Strawberry Swing; 42; Cemeteries of London; Death and All His Friends; Major Minus; Us Against the World; Daylight; Warning Sign; Amsterdam; Spies; Sparks; Square One; Swallowed in the Sea; X&Y; White Shadows; Twisted Logic; Arabesque; Politik; See You Soon; Everything's Not Lost; All My Love; Good Feelings; Aeterna; Moon Music; Jupiter; Man in the Moon; iAAM; Alien Hits/Alien Radio; One World; Sunrise; Rainy Day; Kaleidoscope; Up with the Birds; Gravity; Don't Let It Break Your Heart; U.F.O.; A Message; Low; The Hardest Part; What If; 'Til Kingdom Come/Til Kingdom Come; God Put a Smile upon Your Face; High Speed; Parachutes; Miracles (Someone Special)/Miracles; O; Oceans; Ghost Story; Another's Arms; Always in My Head; Fly On; Reign of Love; Yes; Glass of Water; Cry Cry Cry; Music of the Spheres; Infinity Sign; People of the Pride; Human Heart; Church; Trouble in Town; BrokEn; Guns; When I Need a Friend; Eko; Bani Adam; Old Friends; Bigger Stronger",
   },
+
+  // ---------- Day 16 ----------
+  {
+    q: "Name a Kajol movie",
+    common:
+      "Dilwale Dulhania Le Jayenge/DDLJ; Kuch Kuch Hota Hai/KKHH; Kabhi Khushi Kabhie Gham/K3G; My Name Is Khan/MNIK; Fanaa; Dilwale; Baazigar/Bazigar; Tanhaji: The Unsung Warrior/Tanhaji; Ishq",
+    rare: "Karan Arjun; Gupt: The Hidden Truth/Gupt; Pyaar To Hona Hi Tha; Pyaar Kiya To Darna Kya; Dushman; We Are Family; Kuch Khatti Kuch Meethi; Raju Chacha; Kal Ho Naa Ho/KHNH; Om Shanti Om/OSO; Salaam Venky; Do Patti; Lust Stories 2; Maa; Helicopter Eela; Toonpur Ka Superrhero; U Me Aur Hum; Hum Aapke Dil Mein Rehte Hain; Sarzameen; Tribhanga",
+    epic: "Bekhudi; Yeh Dillagi; Minsara Kanavu/Sapnay; VIP 2/Velaiilla Pattadhari 2",
+  },
+  {
+    q: "Name a cocktail",
+    common:
+      "Mojito; Margarita; Martini; Cosmopolitan/Cosmo; Bloody Mary; Pina Colada; Long Island Iced Tea/LIIT/Long Island; Old Fashioned; Sex on the Beach",
+    rare: "Negroni; Whiskey Sour/Whisky Sour; Daiquiri; Espresso Martini; Moscow Mule; Manhattan; Screwdriver; Mai Tai; Tequila Sunrise; Aperol Spritz; Gin and Tonic/G&T/GnT; Mimosa; Bellini; Blue Lagoon; Sangria; White Russian; Black Russian; Irish Coffee; Tom Collins; Caipirinha; Caipiroska; Dark and Stormy/Dark 'n' Stormy; Cuba Libre/Rum and Coke; Paloma; Mint Julep; Singapore Sling; French 75; Hurricane; Gimlet; Sidecar; Kamikaze; Jagerbomb/Jager Bomb; B-52; Picante; Zombie; Bramble; Blue Hawaii; Electric Lemonade; Vodka Martini; Dirty Martini; Dry Martini; Strawberry Daiquiri; Whisky Soda; Vodka Soda; Highball",
+    epic: "Penicillin; Aviation; Corpse Reviver; Paper Plane; Boulevardier; Sazerac; Vesper; Last Word; Pisco Sour; Vieux Carre",
+  },
+  {
+    q: "Name a cricketer who has played for India (men's)",
+    common:
+      "Virat Kohli/Kohli; MS Dhoni/Dhoni/Mahendra Singh Dhoni; Rohit Sharma/Rohit; Sachin Tendulkar/Sachin; Hardik Pandya/Hardik; Jasprit Bumrah/Bumrah; Ravindra Jadeja/Jadeja; KL Rahul/Lokesh Rahul; Shubman Gill/Gill; Rishabh Pant/Pant; Suryakumar Yadav/SKY/Suryakumar; Yuvraj Singh/Yuvraj; Virender Sehwag/Sehwag",
+    rare: "Rahul Dravid/Dravid; Sourav Ganguly/Ganguly; Kapil Dev; Sunil Gavaskar/Gavaskar; Anil Kumble/Kumble; Harbhajan Singh/Harbhajan; Zaheer Khan; Shikhar Dhawan/Dhawan; Suresh Raina/Raina; Gautam Gambhir/Gambhir; Ravichandran Ashwin/Ashwin/R Ashwin; Mohammed Shami/Shami; Mohammed Siraj/Siraj; Bhuvneshwar Kumar/Bhuvi; Kuldeep Yadav/Kuldeep; Yuzvendra Chahal/Chahal; Ajinkya Rahane/Rahane; Cheteshwar Pujara/Pujara; Shreyas Iyer; Ishan Kishan; Sanju Samson; Yashasvi Jaiswal/Jaiswal; Abhishek Sharma; Arshdeep Singh/Arshdeep; Axar Patel/Axar; Washington Sundar; Rinku Singh; Tilak Varma; Shivam Dube; Irfan Pathan; Yusuf Pathan; Dinesh Karthik; Ishant Sharma; VVS Laxman/Laxman; Mohammad Azharuddin/Azharuddin/Azhar; Ravi Shastri/Shastri; Krishnamachari Srikkanth/Kris Srikkanth/Srikkanth; Navjot Singh Sidhu/Sidhu; Ajay Jadeja; Javagal Srinath/Srinath; Sreesanth/S Sreesanth; Ashish Nehra/Nehra; Umesh Yadav; Mohammad Kaif/Kaif; Parthiv Patel; Robin Uthappa; Ambati Rayudu; Manish Pandey; Varun Chakravarthy/Varun Chakaravarthy; Harshit Rana; Nitish Kumar Reddy; Prithvi Shaw; Ruturaj Gaikwad; Shardul Thakur; Venkatesh Prasad",
+    epic: "Bishan Singh Bedi; Erapalli Prasanna; Farokh Engineer; Vinod Kambli; Sairaj Bahutule; Stuart Binny; Joginder Sharma",
+  },
+  {
+    q: "Name a Shreya Ghoshal song",
+    common:
+      "Teri Ore; Sunn Raha Hai/Sun Raha Hai; Deewani Mastani; Ghoomar; Manwa Laage; Dola Re Dola/Dola Re; Barso Re; Chikni Chameli; Pal/Pal Ek Pal; Saans; Samjhawan",
+    rare: "Mere Dholna/Ami Je Tomar; Bairi Piya; Silsila Ye Chaahat Ka; Piyu Bole; Yeh Ishq Haaye; Jaadu Hai Nasha Hai; Nagada Sang Dhol; Agar Tum Mil Jao; Ooh La La; Radha; Thodi Der; Mohe Rang Do Laal; Ghar More Pardesiya; Param Sundari; Tum Kya Mile; Ve Kamleya; Zihaal e Miskin/Zihaal-e-Miskin; Bahara; Tujh Mein Rab Dikhta Hai; Main Agar Kahoon; Tere Bina; Morey Piya; Kaise Mujhe; Pinga; Angaaron/The Couple Song",
+    epic: "",
+  },
+  {
+    q: "Name a country in South America",
+    common: "Brazil; Argentina; Chile; Colombia; Peru",
+    rare: "Uruguay; Venezuela; Bolivia; Ecuador; Paraguay",
+    epic: "Guyana; Suriname; French Guiana; Falkland Islands",
+  },
+
+  // ---------- Day 17 ----------
+  {
+    q: "Name a Priyanka Chopra movie",
+    common:
+      "Fashion; Barfi!/Barfi; Mary Kom; Krrish; Don; Mujhse Shaadi Karogi; Dostana; Bajirao Mastani; Andaaz",
+    rare: "Aitraaz; Don 2; Krrish 3; Agneepath; Kaminey; 7 Khoon Maaf; Dil Dhadakne Do; Gunday; Baywatch; The Sky Is Pink; The White Tiger; The Matrix Resurrections/Matrix; Love Again; Anjaana Anjaani; Pyaar Impossible; What's Your Raashee?; Waqt: The Race Against Time/Waqt; Bluffmaster!/Bluffmaster; Jai Gangaajal; Isn't It Romantic; A Kid Like Jake; Heads of State; Salaam-e-Ishq; Teri Meri Kahaani; Zanjeer; Love Story 2050; The Hero: Love Story of a Spy/The Hero; Ra.One; The Bluff; Varanasi",
+    epic: "Thamizhan; Plan; Kismat; Yakeen; Big Brother; Drona; God Tussi Great Ho; Chamku",
+  },
+  {
+    q: "Name a dog breed",
+    common:
+      "Labrador/Labrador Retriever/Lab; German Shepherd/Alsatian/GSD; Golden Retriever; Pug; Beagle; Husky/Siberian Husky; Pomeranian; Shih Tzu; Rottweiler; Bulldog; Indie/Indian Pariah/Desi Dog",
+    rare: "Poodle; Doberman/Dobermann; Dachshund/Sausage Dog; Chihuahua; Great Dane; Boxer; Dalmatian; Cocker Spaniel; Pit Bull/Pitbull; Corgi/Pembroke Welsh Corgi; Maltese; Saint Bernard/St Bernard; French Bulldog/Frenchie; Border Collie; Lhasa Apso; Akita; Shiba Inu; Greyhound; Yorkshire Terrier/Yorkie; Jack Russell Terrier/Jack Russell; Chow Chow; Samoyed; Rajapalayam; Mudhol Hound; Cane Corso; Bull Terrier; Tibetan Mastiff; Spitz/Indian Spitz; Toy Poodle; Bernese Mountain Dog; Australian Shepherd; Belgian Malinois/Malinois; Maltipoo; Labradoodle; Cavalier King Charles Spaniel; Schnauzer; Basset Hound; Bloodhound; Great Pyrenees; Alaskan Malamute; Irish Setter; Weimaraner; Bichon Frise; Pekingese; Pointer; Collie/Rough Collie; Terrier; Mastiff; Spaniel; Hound; English Bulldog",
+    epic: "Kombai; Chippiparai; Kanni; Rampur Hound; Bakharwal; Gaddi Kutta; Caravan Hound; Goldendoodle; Cockapoo; Puggle",
+  },
+  {
+    q: "Name a movie based on Marvel comics",
+    common:
+      "Avengers: Endgame/Endgame; Iron Man; The Avengers/Avengers; Avengers: Infinity War/Infinity War; Spider-Man; Black Panther; Thor; Deadpool; Doctor Strange/Dr Strange; Captain America: Civil War/Civil War; Spider-Man: No Way Home/No Way Home; Guardians of the Galaxy; Ant-Man",
+    rare: "Captain America: The First Avenger/Captain America; Captain America: The Winter Soldier/Winter Soldier; Thor: Ragnarok/Ragnarok; Avengers: Age of Ultron/Age of Ultron; Captain Marvel; Spider-Man: Homecoming/Homecoming; Spider-Man: Far From Home/Far From Home; Iron Man 2; Iron Man 3; Thor: The Dark World/The Dark World; Thor: Love and Thunder/Love and Thunder; Black Widow; Eternals; Shang-Chi and the Legend of the Ten Rings/Shang-Chi; The Incredible Hulk/Incredible Hulk; Hulk; Black Panther: Wakanda Forever/Wakanda Forever; Guardians of the Galaxy Vol. 2/Guardians of the Galaxy 2; Guardians of the Galaxy Vol. 3/Guardians of the Galaxy 3; Ant-Man and the Wasp; Ant-Man and the Wasp: Quantumania/Quantumania; Doctor Strange in the Multiverse of Madness/Multiverse of Madness; The Marvels; Deadpool & Wolverine; Deadpool 2; Captain America: Brave New World/Brave New World; Thunderbolts*/Thunderbolts/The New Avengers; The Fantastic Four: First Steps/First Steps; Fantastic Four; Venom; Venom: Let There Be Carnage/Venom 2; Venom: The Last Dance/Venom 3; Logan; X-Men; The Wolverine; Spider-Man 2; Spider-Man 3; The Amazing Spider-Man; The Amazing Spider-Man 2; Spider-Man: Into the Spider-Verse/Into the Spider-Verse; Spider-Man: Across the Spider-Verse/Across the Spider-Verse; Spider-Man: Brand New Day/Brand New Day; Avengers: Doomsday/Doomsday; Ghost Rider; Blade; Daredevil; Morbius; Madame Web; Kraven the Hunter; X-Men: Days of Future Past/Days of Future Past; X-Men: First Class/First Class; X-Men: Apocalypse; Big Hero 6",
+    epic: "Howard the Duck; Elektra; Punisher: War Zone; Blade II; Blade: Trinity; Man-Thing; Kingsman: The Secret Service/Kingsman; Men in Black",
+  },
+  {
+    q: "Name an AP Dhillon song",
+    common: "Brown Munde; Excuses; Insane; With You; Summer High; Desires; Spaceship",
+    rare: "Toxic; Saada Pyaar; Fake; Majhail; Tere Te; Ma Belle; Foreigns; Dil Nu; True Stories; Hills; Against All Odds; War; Sleepless; Scars; Old Money; Bora Bora; Problems Over Peace; After Midnight; Final Thoughts; Wo Noor; Lifestyle; All Night; Chances; Deadly; Drip; Goat; Hustlin; Kirsaan; Thodi Si Daaru; Without Me; Afsos; Stfu",
+    epic: "",
+  },
+  {
+    q: "Name the capital city of a country",
+    common:
+      "New Delhi/Delhi; London; Paris; Washington DC/Washington, D.C./Washington; Tokyo; Beijing; Moscow; Rome; Berlin; Madrid; Dhaka; Kathmandu; Islamabad; Colombo; Canberra",
+    rare: "Bangkok; Singapore; Kuala Lumpur; Jakarta; Seoul; Abu Dhabi; Doha; Riyadh; Tehran; Baghdad; Kabul; Cairo; Nairobi; Ottawa; Wellington; Amsterdam; Brussels; Vienna; Athens; Lisbon; Dublin; Stockholm; Oslo; Copenhagen; Helsinki; Warsaw; Prague; Budapest; Bern; Kyiv/Kiev; Ankara; Jerusalem; Hanoi; Manila; Thimphu; Male; Buenos Aires; Brasilia; Lima; Santiago; Bogota; Havana; Mexico City; Cape Town; Pretoria; Kuwait City; Muscat; Manama; Vatican City; Monaco; Luxembourg; Reykjavik; Harare; Accra; Addis Ababa; Sri Jayawardenepura Kotte/Kotte; Naypyidaw; Phnom Penh; Caracas; Abuja; Baku; Tashkent; Astana",
+    epic: "Ouagadougou; Antananarivo; Nouakchott; Funafuti; Ngerulmud; Porto-Novo; Yamoussoukro; Bloemfontein",
+  },
+
+  // ---------- Day 18 ----------
+  {
+    q: "Name an Ajay Devgn movie",
+    common:
+      "Singham; Drishyam; Golmaal: Fun Unlimited/Golmaal; Phool Aur Kaante; Hum Dil De Chuke Sanam/HDDCS; Raid; Tanhaji: The Unsung Warrior/Tanhaji; Drishyam 2; Ishq; Gangaajal; Singham Returns; Shaitaan",
+    rare: "Golmaal Returns; Golmaal 3; Golmaal Again; Bol Bachchan; Son of Sardaar; Son of Sardaar 2; Singham Again; Raid 2; Once Upon a Time in Mumbaai/OUATIM; Company; Omkara; The Legend of Bhagat Singh; Khakee; Yuva; All the Best: Fun Begins/All the Best; Total Dhamaal; De De Pyaar De; De De Pyaar De 2; Maidaan; Runway 34; Bholaa; Shivaay; Baadshaho; Raincoat; Apaharan; Raajneeti/Rajneeti; Zakhm; Pyaar To Hona Hi Tha; Dilwale; Gangubai Kathiawadi; RRR; Sooryavanshi; Halla Bol; London Dreams; Action Jackson; Himmatwala; Satyagraha; Jigar; Diljale; Major Saab; Hum Kisise Kum Nahin; Kaal; Tarzan: The Wonder Car/Tarzan; U Me Aur Hum; Auron Mein Kahan Dum Tha; Azaad; Naam; Thank God; Sunday; Bhuj: The Pride of India/Bhuj; Deewangee; Qayamat: City Under Threat/Qayamat; Bhoot; Kachche Dhaage; LOC Kargil; Lajja; Main Aisa Hi Hoon; Atithi Tum Kab Jaoge?; Toonpur Ka Superrhero; Tezz",
+    epic: "",
+  },
+  {
+    q: "Name a type of pasta",
+    common: "Spaghetti; Penne; Macaroni; Lasagna/Lasagne; Fusilli; Ravioli; Fettuccine/Fettuccini",
+    rare: "Linguine; Farfalle/Bow Tie; Tagliatelle; Rigatoni; Gnocchi; Tortellini; Orzo; Vermicelli; Conchiglie/Shells/Shell; Angel Hair/Capellini; Pappardelle; Orecchiette; Cannelloni; Bucatini; Ziti; Rotini; Ditalini; Cavatappi; Tortelloni; Rotelle/Wagon Wheels; Alphabet Pasta",
+    epic: "Paccheri; Trofie; Mafaldine; Campanelle; Casarecce; Strozzapreti; Radiatori; Manicotti; Garganelli; Squid Ink Pasta",
+  },
+  {
+    q: "Name a WWE wrestler (past or present)",
+    common:
+      "John Cena/Cena; The Undertaker/Undertaker; The Rock/Dwayne Johnson; Triple H/HHH; Roman Reigns; Brock Lesnar; Randy Orton; Rey Mysterio; The Great Khali/Khali; The Big Show/Big Show; Batista/Dave Bautista",
+    rare: "Stone Cold Steve Austin/Stone Cold/Steve Austin; Shawn Michaels/HBK; Edge; Kane; CM Punk; Seth Rollins; Dean Ambrose/Jon Moxley; Hulk Hogan; Jeff Hardy; Matt Hardy; Chris Jericho/Jericho; Cody Rhodes; Bret Hart; Kurt Angle; Eddie Guerrero; Goldberg; Ric Flair; The Miz/Miz; Daniel Bryan/Bryan Danielson; AJ Styles; Finn Balor; Braun Strowman; Sheamus; Dolph Ziggler; Kofi Kingston; Big E; Xavier Woods; Becky Lynch; Charlotte Flair; Sasha Banks; Bayley; Ronda Rousey; Rhea Ripley; Bianca Belair; Alexa Bliss; Nikki Bella; Brie Bella; Trish Stratus; Lita; Chyna; Liv Morgan; Bray Wyatt/The Fiend; Mankind/Mick Foley; Logan Paul; LA Knight; Jey Uso; Jimmy Uso; Solo Sikoa; Gunther; Drew McIntyre; Kevin Owens; Sami Zayn; Jinder Mahal; Mark Henry; Booker T; Shane McMahon; Vince McMahon; Andre the Giant; Randy Savage/Macho Man; Ultimate Warrior; Yokozuna; Dominik Mysterio; Damian Priest; Paul Heyman; JBL; Santino Marella; Hornswoggle; Umaga; Kelly Kelly; Stephanie McMahon; The Hurricane; Rikishi; Sting; Bobby Lashley; Ricochet; Jacob Fatu; Tiffany Stratton; Jade Cargill; Iyo Sky; Asuka; Bron Breakker; Veer Mahaan; Shinsuke Nakamura; Zack Ryder; John Morrison; Eve Torres; AJ Lee; Paige; Carlito; Chris Benoit",
+    epic: "Boogeyman; Papa Shango; Doink the Clown; The Honky Tonk Man; Bastion Booger; Tiger Ali Singh; Shanky",
+  },
+  {
+    q: "Name an Ed Sheeran song",
+    common:
+      "Shape of You; Perfect; Thinking Out Loud; Photograph; Bad Habits; Shivers; Castle on the Hill; Sapphire; Galway Girl",
+    rare: "The A Team; Lego House; Give Me Love; Happier; Sing; Don't; Kiss Me; Dive; Eyes Closed; Azizam; Celestial; Visiting Hours; Overpass Graffiti; Afterglow; I See Fire; Beautiful People; I Don't Care; South of the Border; Drunk; Small Bump; Supermarket Flowers; Tenerife Sea; Bloodstream; How Would You Feel (Paean)/How Would You Feel; 2step; Boat; Camera; Old Phone; River; Peru; Nancy Mulligan; Eraser; Barcelona; New Man; Save Myself; What Do I Know?; Wake Me Up; You Need Me, I Don't Need You; Everything Has Changed; Antisocial; Cross Me; Best Part of Me; Take Me Back to London; Joker and the Queen/The Joker and the Queen; Afire Love; One; Nina; Runaway; Curtains; Life Goes On",
+    epic: "",
+  },
+  {
+    q: "Name a Prime Minister of India",
+    common:
+      "Narendra Modi/Modi; Manmohan Singh; Jawaharlal Nehru/Nehru; Indira Gandhi; Atal Bihari Vajpayee/Vajpayee; Rajiv Gandhi",
+    rare: "Lal Bahadur Shastri/Shastri; PV Narasimha Rao/Narasimha Rao; Morarji Desai; HD Deve Gowda/Deve Gowda; VP Singh; Chandra Shekhar; IK Gujral/Inder Kumar Gujral/Gujral",
+    epic: "Gulzarilal Nanda; Charan Singh/Chaudhary Charan Singh",
+  },
+
+  // ---------- Day 19 ----------
+  {
+    q: "Name a Katrina Kaif movie",
+    common:
+      "Ek Tha Tiger; Zindagi Na Milegi Dobara/ZNMD; Namastey London; Tiger Zinda Hai; Jab Tak Hai Jaan/JTHJ; Bang Bang!/Bang Bang; Singh Is Kinng; Dhoom 3; Welcome; Ajab Prem Ki Ghazab Kahani; Raajneeti/Rajneeti",
+    rare: "Tiger 3; New York; Race; Partner; Bharat; Mere Brother Ki Dulhan; Sooryavanshi; Merry Christmas; Phone Bhoot; Jagga Jasoos; Fitoor; Baar Baar Dekho; Phantom; Zero; Thugs of Hindostan; De Dana Dan; Tees Maar Khan; Apne; Sarkar; Maine Pyaar Kyun Kiya?; Boom; Yuvvraaj; Blue; Humko Deewana Kar Gaye; Hello; Agneepath; Bodyguard; Bombay Talkies",
+    epic: "Malliswari; Allari Pidugu; Balram vs. Tharadas/Balram vs Taradas",
+  },
+  {
+    q: "Name a flower",
+    common:
+      "Rose/Gulab; Lotus/Kamal; Sunflower/Surajmukhi; Marigold/Genda; Jasmine/Mogra/Chameli/Juhi; Lily; Tulip; Hibiscus/Gudhal; Orchid",
+    rare: "Daisy; Daffodil; Lavender; Carnation; Dahlia; Peony; Cherry Blossom/Sakura; Chrysanthemum/Guldaudi; Bougainvillea; Tuberose/Rajnigandha; Champa/Frangipani/Plumeria; Hydrangea; Iris; Poppy; Pansy; Petunia; Magnolia; Gerbera; Gladiolus; Lilac; Violet; Periwinkle/Sadabahar; Dandelion; Bluebell; Forget-Me-Not; Baby's Breath; Geranium; Snapdragon; Zinnia; Anthurium; Water Lily; Oleander/Kaner; Raat Ki Rani/Night Blooming Jasmine; Parijat/Harsingar/Shiuli; Ixora; Gardenia; Camellia; Azalea; Begonia; Hyacinth; Cosmos; Snowdrop; Primrose; Buttercup; Aparajita/Butterfly Pea; Palash/Flame of the Forest; Gulmohar; Balsam; Morning Glory; Foxglove; Kadamba/Kadam; Bird of Paradise; Lantana; Calla Lily; Rhododendron/Buransh; Crocus; Heliconia; Anemone; Phlox; Verbena; Touch Me Not",
+    epic: "Rafflesia; Brahma Kamal; Neelakurinji/Kurinji; Ranunculus; Edelweiss; Nerium; Delphinium; Protea; Corpse Flower; Blue Poppy",
+  },
+  {
+    q: "Name a footballer who has won the Ballon d'Or (men's or women's)",
+    common:
+      "Lionel Messi/Messi; Cristiano Ronaldo/Ronaldo/CR7; Kaka; Ronaldinho; Zinedine Zidane/Zidane; Luka Modric/Modric; Karim Benzema/Benzema",
+    rare: "Harry Kane/Kane; Ousmane Dembele/Dembele; Rodri; Ronaldo Nazario/R9/Ronaldo Lima; Rivaldo; Luis Figo/Figo; Michael Owen/Owen; Fabio Cannavaro/Cannavaro; Andriy Shevchenko/Shevchenko; Pavel Nedved/Nedved; George Weah/Weah; Marco van Basten/Van Basten; Johan Cruyff/Cruyff; Michel Platini/Platini; Franz Beckenbauer/Beckenbauer; Ruud Gullit/Gullit; Roberto Baggio/Baggio; Aitana Bonmati/Bonmati; Alexia Putellas/Putellas; Ada Hegerberg/Hegerberg; Megan Rapinoe/Rapinoe; Matthias Sammer/Sammer; Lothar Matthaus/Matthaus",
+    epic: "Hristo Stoichkov/Stoichkov; Jean-Pierre Papin/Papin; Igor Belanov/Belanov; Oleg Blokhin/Blokhin; Allan Simonsen/Simonsen; Kevin Keegan/Keegan; Karl-Heinz Rummenigge/Rummenigge; Paolo Rossi; Gerd Muller/Muller; Gianni Rivera/Rivera; George Best/Best; Florian Albert; Bobby Charlton/Charlton; Eusebio; Denis Law; Lev Yashin/Yashin; Josef Masopust/Masopust; Omar Sivori/Sivori; Luis Suarez Miramontes/Luis Suarez; Raymond Kopa/Kopa; Alfredo Di Stefano/Di Stefano; Stanley Matthews",
+  },
+  {
+    q: "Name a Diljit Dosanjh song",
+    common:
+      "Lover; Do You Know; Born to Shine; GOAT/G.O.A.T.; 5 Taara; Patiala Peg; Lemonade; Ikk Kudi; Proper Patola",
+    rare: "Naina; Raat Di Gedi; Vibe; Case; Hass Hass; Khutti; Laembadgini; High End; Clash; Kinni Kinni; Icon; Peaches; Chauffeur; Welcome To My Hood; Putt Jatt Da; Peed; Champagne; Black & White; Umbrella; Jatt Fire Karda; Jind Mahi; El Sueno; Muchh; Thug Life; Mombatiye; Kharku; Lalkara; Crew/Choli Ke Peeche; Charmer; Kufar; Water; Senorita; Palpita; Don; Magic; Whiskey; Big Scene; Poppin'; Beautiful Billo; Radio; Veervaar; Aar Nanak Paar Nanak",
+    epic: "",
+  },
+  {
+    q: "Name an Indian language",
+    common:
+      "Hindi; Tamil; Telugu; Bengali/Bangla; Marathi; Gujarati; Punjabi; Kannada; Malayalam; Urdu",
+    rare: "Odia/Oriya; Assamese; Sanskrit; Bhojpuri; Konkani; Kashmiri; Sindhi; Maithili; Nepali; Marwari; Rajasthani; Haryanvi; Tulu; Manipuri/Meitei; Dogri; Santali; Bodo; Kutchi/Kachchhi; Garhwali; Kumaoni; Awadhi; Braj/Braj Bhasha; Magahi; Chhattisgarhi; Khasi; Mizo; Garo; Kodava/Coorgi; English; Pahari",
+    epic: "Sora; Ho; Mundari; Kurukh; Gondi; Bhili; Khandeshi; Angika; Bajjika; Toda; Badaga; Ao; Angami; Kokborok; Lepcha; Ladakhi; Shina; Balti; Karbi; Saurashtra; Halbi; Nagamese; Beary; Pali; Prakrit; Bundeli; Mewari",
+  },
+
+  // ---------- Day 20 ----------
+  {
+    q: "Name a Varun Dhawan movie",
+    common:
+      "Student of the Year/SOTY; Badlapur; Badrinath Ki Dulhania; Humpty Sharma Ki Dulhania; Judwaa 2; ABCD 2; Bhediya; Main Tera Hero; Dilwale; Baby John; Bawaal",
+    rare: "October; Sui Dhaaga/Sui Dhaaga: Made in India; Dishoom; Kalank; Street Dancer 3D; Coolie No. 1; Jugjugg Jeeyo; Stree 2; Munjya; Sunny Sanskari Ki Tulsi Kumari; Border 2; Hai Jawani Toh Ishq Hona Hai; Thamma",
+    epic: "",
+  },
+  {
+    q: "Name a character from Friends",
+    common:
+      "Rachel Green/Rachel; Ross Geller/Ross; Monica Geller/Monica; Chandler Bing/Chandler; Joey Tribbiani/Joey; Phoebe Buffay/Phoebe",
+    rare: "Janice/Janice Hosenstein; Gunther; Mike Hannigan/Mike; Emma/Emma Geller-Green; Ben/Ben Geller; Ursula/Ursula Buffay; Richard Burke/Richard; Carol/Carol Willick; Susan/Susan Bunch; Emily/Emily Waltham; Paolo; Tag/Tag Jones; Jack Geller/Jack; Judy Geller/Judy; Estelle/Estelle Leonard; Marcel; Mr. Heckles/Heckles; Charlie Wheeler/Charlie; Barry/Barry Farber; Frank Buffay Jr./Frank Jr/Frank; Eddie/Eddie Menuek; David/David the Scientist Guy; Pete Becker/Pete; Kathy; Julie; Paul Stevens/Paul; Nora Bing/Nora; Charles Bing; Amy Green/Amy; Jill Green/Jill; Dr. Leonard Green/Leonard Green; Fun Bobby; Elizabeth Stevens/Elizabeth; Mona; Joshua; Mindy; Erica; Alice/Alice Knight; Rosita; Ken Adams; Regina Phalange; Dr. Drake Ramoray/Drake Ramoray; Ugly Naked Guy; Joanna; Mark; Hugsy; The Chick and the Duck/The Duck/The Chick",
+    epic: "Princess Consuela Banana-Hammock/Princess Consuela; Russ; Mr. Treeger/Treeger; Gavin Mitchell; Parker; Will Colbert; Danny; Zelner; Bonnie",
+  },
+  {
+    q: "Name a bird",
+    common:
+      "Parrot/Tota; Peacock/Mor/Peahen/Peafowl; Sparrow; Crow; Pigeon/Kabootar; Eagle; Owl; Penguin; Ostrich; Duck; Swan; Flamingo; Hen/Chicken/Rooster/Cock",
+    rare: "Kingfisher; Woodpecker; Vulture; Hawk; Falcon; Kite; Cuckoo/Koel; Hummingbird; Turkey; Goose; Crane; Stork; Pelican; Toucan; Macaw; Cockatoo; Parakeet/Budgie/Budgerigar; Lovebird; Canary; Robin; Nightingale/Bulbul; Myna/Maina; Dove; Seagull/Gull; Emu; Kiwi; Raven; Magpie; Swallow; Finch; Quail; Heron; Egret; Hornbill; Lark; Swift; Oriole; Cormorant; Albatross; Blue Jay/Jay; Cardinal; Ibis; Osprey; Partridge; Pheasant; Puffin; Blackbird; Cockatiel; Dodo; Guinea Fowl; Great Indian Bustard/Bustard; Sarus Crane; Weaver Bird/Baya Weaver; Sunbird; Tailorbird; Hoopoe; Lapwing; Starling; Wren; Tit; Thrush; Condor; Buzzard; Drongo",
+    epic: "Cassowary; Shoebill; Kookaburra; Secretary Bird; Lyrebird; Bird of Paradise; Roadrunner; Bee-eater; Jacana; Painted Stork; Paradise Flycatcher; Barbet; Hoatzin; Avocet",
+  },
+  {
+    q: "Name a Badshah song",
+    common:
+      "DJ Waley Babu; Genda Phool; Paagal; Mercy; Jugnu; Kala Chashma; Abhi Toh Party Shuru Hui Hai/Abhi Toh Party; Saturday Saturday; Garmi",
+    rare: "Proper Patola; Kar Gayi Chull/Chull; Tareefan; Wakhra Swag; Kareja; She Move It Like; Heartless; Buzz; Voodoo; Sanak; Gone Girl; Bad Boy x Bad Girl/Bad Boy Bad Girl; Tabahi; Top Tucker; Fly; Naina; Let's Nacho; The Breakup Song; Morni; Players; Soulmate; God Damn; Selfie Le Le Re; Baby Ko Bass Pasand Hai; Humma Song/The Humma Song; Bandook; Kamaal; Tere Naal Nachna; Aaj Raat Ka Scene; Issa Vibe; Driving Slow; O Sajna; Jawaab; Chandigarh Mein; Bachpan Ka Pyaar",
+    epic: "",
+  },
+  {
+    q: "Name a city in India",
+    common:
+      "Mumbai/Bombay; Delhi/New Delhi; Bengaluru/Bangalore; Kolkata/Calcutta; Chennai/Madras; Hyderabad; Pune; Ahmedabad; Jaipur; Lucknow; Surat",
+    rare: "Chandigarh; Indore; Bhopal; Nagpur; Kochi/Cochin; Goa/Panaji/Panjim; Vadodara/Baroda; Rajkot; Kanpur; Varanasi/Banaras/Kashi; Agra; Amritsar; Ludhiana; Patna; Ranchi; Guwahati; Bhubaneswar; Visakhapatnam/Vizag; Vijayawada; Coimbatore; Madurai; Mysuru/Mysore; Mangaluru/Mangalore; Thiruvananthapuram/Trivandrum; Udaipur; Jodhpur; Kota; Ajmer; Dehradun; Gurugram/Gurgaon; Noida; Ghaziabad; Faridabad; Prayagraj/Allahabad; Ayodhya; Meerut; Nashik; Thane; Navi Mumbai; Aurangabad/Chhatrapati Sambhajinagar; Raipur; Jabalpur; Gwalior; Ujjain; Srinagar; Jammu; Shimla; Leh; Gangtok; Shillong; Imphal; Puri; Cuttack; Jamshedpur; Dhanbad; Gaya; Howrah; Siliguri; Gandhinagar; Bhavnagar; Jamnagar; Kozhikode/Calicut; Tiruchirappalli/Trichy; Salem; Tirupati; Warangal; Puducherry/Pondicherry; Hubballi/Hubli; Belagavi/Belgaum; Kolhapur; Solapur; Bikaner; Jaisalmer; Jalandhar; Patiala; Mathura; Aligarh; Haridwar; Rishikesh; Thrissur; Vellore; Anand; Bharuch",
+    epic: "Tirunelveli; Nanded; Bilaspur; Asansol; Dibrugarh; Silchar; Aizawl; Kohima; Agartala; Itanagar; Port Blair/Sri Vijaya Puram",
+  },
+
+  // ---------- Day 21 ----------
+  {
+    q: "Name a Saif Ali Khan movie",
+    common:
+      "Hum Tum; Kal Ho Naa Ho/KHNH; Race; Dil Chahta Hai/DCH; Omkara; Cocktail; Hum Saath-Saath Hain/Hum Saath Saath Hain; Love Aaj Kal; Salaam Namaste; Tanhaji: The Unsung Warrior/Tanhaji; Parineeta",
+    rare: "Race 2; Go Goa Gone; Agent Vinod; Main Khiladi Tu Anari; Ta Ra Rum Pum; Kurbaan; Bunty Aur Babli 2; Vikram Vedha; Adipurush; Devara: Part 1/Devara; Jawaani Jaaneman; Laal Kaptaan; Bazaar; Kaalakaandi; Chef; Rangoon; Phantom; Happy Ending; Humshakals; Bullett Raja; Aarakshan; Tashan; Kya Kehna; Kachche Dhaage; LOC Kargil; Being Cyrus; Eklavya: The Royal Guard; Dil Bechara; Bhoot Police; Jewel Thief; Om Shanti Om/OSO; Yeh Dillagi; Aashik Awara; Ek Hasina Thi; Thoda Pyaar Thoda Magic; Roadside Romeo; Kartavya; Haiwaan",
+    epic: "",
+  },
+  {
+    q: "Name a type of cheese",
+    common:
+      "Mozzarella; Cheddar; Parmesan/Parmigiano-Reggiano; Paneer; Cottage Cheese; Cream Cheese; Feta; Processed Cheese/Amul Cheese; Gouda",
+    rare: "Swiss Cheese/Swiss; Ricotta; Brie; Blue Cheese; Camembert; Mascarpone; Goat Cheese; Emmental/Emmentaler; Halloumi; Provolone; Gorgonzola; Burrata; Monterey Jack; Pepper Jack; American Cheese; Gruyere; Edam; Pecorino/Pecorino Romano; Stilton; Roquefort; Manchego; Havarti; Colby; String Cheese; Cheese Slice; Chhena/Chenna; Colby Jack; Red Leicester; Boursin; Smoked Cheese; Bocconcini; Stracciatella",
+    epic: "Kalari; Bandel; Kalimpong Cheese; Chhurpi/Churpi; Topli Paneer; Wensleydale; Limburger; Casu Marzu; Raclette; Taleggio; Fontina; Asiago; Quark; Jarlsberg",
+  },
+  {
+    q: "Name a Pokemon",
+    common:
+      "Pikachu; Charizard; Bulbasaur; Squirtle; Charmander; Jigglypuff; Meowth; Mewtwo; Psyduck",
+    rare: "Eevee; Snorlax; Gengar; Mew; Lucario; Greninja; Gyarados; Magikarp; Dragonite; Togepi; Raichu; Onix; Venusaur; Blastoise; Ivysaur; Wartortle; Charmeleon; Pidgeot; Pidgey; Pidgeotto; Butterfree; Caterpie; Rayquaza; Arceus; Groudon; Kyogre; Lugia; Ho-Oh; Articuno; Zapdos; Moltres; Vaporeon; Jolteon; Flareon; Umbreon; Espeon; Sylveon; Leafeon; Glaceon; Ditto; Alakazam; Abra; Machamp; Geodude; Cubone; Lapras; Dialga; Palkia; Giratina; Totodile; Chikorita; Cyndaquil; Treecko; Torchic; Mudkip; Piplup; Chimchar; Turtwig; Wobbuffet; Koffing; Weezing; Arbok; Ekans; Scyther; Tyranitar; Garchomp; Metagross; Blaziken; Sceptile; Infernape; Darkrai; Deoxys; Jirachi; Celebi; Vulpix; Ninetales; Growlithe; Arcanine; Haunter; Gastly; Clefairy; Vileplume; Mimikyu; Froakie; Rowlet; Gardevoir; Magnemite; Slowpoke; Staryu; Starmie; Pichu; Hitmonlee; Tauros; Zubat; Golbat; Crobat; Rattata",
+    epic: "",
+  },
+  {
+    q: "Name a Justin Bieber song",
+    common:
+      "Baby; Sorry; Love Yourself; Peaches; What Do You Mean?/What Do You Mean; Stay; Let Me Love You; Despacito; Ghost; Yummy",
+    rare: "Never Say Never; Boyfriend; Beauty and a Beat; As Long as You Love Me; One Time; Company; Intentions; Cold Water; Where Are Ü Now/Where Are You Now; I Don't Care; Holy; Lonely; Anyone; Hold On; Daisies; Eenie Meenie; One Less Lonely Girl; Somebody to Love; U Smile; All Around the World; Confident; Mistletoe; Friends; I'm the One; No Brainer; Purpose; Children; Off My Face; As I Am; Heartbreaker; All That Matters; Die in Your Arms; Be Alright; That Should Be Me; Pray; Down to Earth; Common Denominator; Catching Feelings; Fall; Honest; Yukon; Go Baby; First Place; I'll Show You; Essence; 10,000 Hours; Habitual; Changes; Stuck with U; Monster; Home to Mama; Attention; Mark My Words; No Pressure; Nothing Like Us; Bad Day; Hailey; Deserve You",
+    epic: "",
+  },
+  {
+    q: "Name a US President",
+    common:
+      "Donald Trump/Trump; Barack Obama/Obama; Joe Biden/Biden; Abraham Lincoln/Lincoln; George Washington/Washington; Bill Clinton/Clinton; George W. Bush/Bush/George Bush; John F. Kennedy/JFK/Kennedy",
+    rare: "Thomas Jefferson/Jefferson; Franklin D. Roosevelt/FDR/Franklin Roosevelt/Roosevelt; Theodore Roosevelt/Teddy Roosevelt; Richard Nixon/Nixon; Ronald Reagan/Reagan; Jimmy Carter/Carter; George H. W. Bush/Bush Senior/HW Bush; Woodrow Wilson/Wilson; Dwight D. Eisenhower/Eisenhower; Harry S. Truman/Truman/Harry Truman; Lyndon B. Johnson/LBJ/Lyndon Johnson; Andrew Jackson/Jackson; John Adams/Adams; Ulysses S. Grant/Grant; Herbert Hoover/Hoover; Gerald Ford/Ford; James Madison/Madison; James Monroe/Monroe; Andrew Johnson",
+    epic: "John Quincy Adams/Quincy Adams; Martin Van Buren/Van Buren; William Henry Harrison; John Tyler/Tyler; James K. Polk/Polk; Zachary Taylor/Taylor; Millard Fillmore/Fillmore; Franklin Pierce/Pierce; James Buchanan/Buchanan; Rutherford B. Hayes/Hayes; James A. Garfield/Garfield; Chester A. Arthur/Chester Arthur; Grover Cleveland/Cleveland; Benjamin Harrison; William McKinley/McKinley; William Howard Taft/Taft; Warren G. Harding/Harding; Calvin Coolidge/Coolidge",
+  },
+
+  // ---------- Day 22 ----------
+  {
+    q: "Name an Anushka Sharma movie",
+    common:
+      "Rab Ne Bana Di Jodi/RNBDJ; PK; Sultan; Band Baaja Baaraat/BBB; Ae Dil Hai Mushkil/ADHM; NH10; Jab Tak Hai Jaan/JTHJ; Sanju; Dil Dhadakne Do",
+    rare: "Jab Harry Met Sejal; Zero; Sui Dhaaga/Sui Dhaaga: Made in India; Pari; Phillauri; Ladies vs Ricky Bahl; Badmaash Company; Patiala House; Bombay Velvet; Matru Ki Bijlee Ka Mandola; Qala; Chakda 'Xpress/Chakda Xpress; Bulbbul",
+    epic: "",
+  },
+  {
+    q: "Name a dinosaur",
+    common:
+      "Tyrannosaurus/T-Rex/T Rex/Tyrannosaurus Rex/Trex; Triceratops; Velociraptor/Raptor; Stegosaurus; Brachiosaurus; Spinosaurus",
+    rare: "Brontosaurus; Diplodocus; Ankylosaurus; Allosaurus; Pterodactyl/Pterodactylus/Pteranodon; Mosasaurus; Parasaurolophus; Dilophosaurus; Iguanodon; Gigantosaurus/Giganotosaurus; Carnotaurus; Megalosaurus; Gallimimus; Compsognathus/Compy; Indominus Rex; Argentinosaurus; Archaeopteryx; Utahraptor; Baryonyx; Oviraptor; Pachycephalosaurus; Apatosaurus; Therizinosaurus; Deinonychus",
+    epic: "Rajasaurus; Indosuchus; Titanosaurus; Barapasaurus; Microraptor; Troodon; Carcharodontosaurus; Kentrosaurus; Plesiosaurus; Quetzalcoatlus; Indoraptor",
+  },
+  {
+    q: "Name an NBA team",
+    common:
+      "Los Angeles Lakers/Lakers/LA Lakers; Golden State Warriors/Warriors/GSW; Chicago Bulls/Bulls; Miami Heat/Heat; Boston Celtics/Celtics; Cleveland Cavaliers/Cavaliers/Cavs",
+    rare: "Brooklyn Nets/Nets; New York Knicks/Knicks; LA Clippers/Clippers/Los Angeles Clippers; Milwaukee Bucks/Bucks; Dallas Mavericks/Mavericks/Mavs; Phoenix Suns/Suns; Toronto Raptors/Raptors; Philadelphia 76ers/76ers/Sixers; Denver Nuggets/Nuggets; Houston Rockets/Rockets; San Antonio Spurs/Spurs; Oklahoma City Thunder/Thunder/OKC; Atlanta Hawks/Hawks; Orlando Magic/Magic",
+    epic: "Detroit Pistons/Pistons; Indiana Pacers/Pacers; Charlotte Hornets/Hornets; Washington Wizards/Wizards; Memphis Grizzlies/Grizzlies; Minnesota Timberwolves/Timberwolves; New Orleans Pelicans/Pelicans; Sacramento Kings/Kings; Portland Trail Blazers/Trail Blazers/Blazers; Utah Jazz/Jazz; Seattle SuperSonics/SuperSonics/Sonics; New Jersey Nets; Vancouver Grizzlies; Charlotte Bobcats/Bobcats",
+  },
+  {
+    q: "Name a Yo Yo Honey Singh song",
+    common:
+      "Brown Rang; Blue Eyes; Lungi Dance; Angreji Beat; Dheere Dheere; Love Dose; Desi Kalakaar; High Heels; Chaar Bottle Vodka/Char Botal Vodka; Millionaire; Party All Night",
+    rare: "Lak 28 Kudi Da/Lakk 28 Kudi Da/28 Kudi Da; Dope Shope; Party on My Mind; Manali Trance; Aata Majhi Satakli; Aao Raja; Birthday Bash; Makhna; First Kiss; Loca; Saiyaan Ji; Dil Chori; Chote Chote Peg; Rangtaari; Sunny Sunny; One Bottle Down; Kalaastar; Gabru; Maniac; Jingle Bell; This Party Gettin Hot/This Party Getting Hot; Superman; Party With The Bhoothnath; Urvashi; Alcoholic; Shor Machega; Billo Tu Agg; Moscow Mashuka; Naagan; Kanne Vich Waaliyan; Bebo; Stardom; Get Up Jawani; Raat Jashan Di; Issey Kehte Hain Hip Hop; Bring Me Back; Yaar Bathere; Kudi Tu Butter; Jatt Mehkma; Lal Pari",
+    epic: "",
+  },
+  {
+    q: "Name a character from the Ramayana",
+    common:
+      "Ram/Rama/Lord Rama/Shri Ram; Sita/Seeta; Lakshman/Laxman/Lakshmana; Hanuman/Bajrangbali; Ravan/Ravana/Raavan",
+    rare: "Bharat/Bharata; Shatrughna/Shatrughan; Dasharatha/Dashrath/Dasaratha; Kaikeyi; Kaushalya/Kausalya; Sumitra; Kumbhakarna/Kumbhkaran; Vibhishana/Vibhishan; Indrajit/Meghnad/Meghanada/Indrajeet; Surpanakha/Shurpanakha; Mandodari; Sugriva/Sugriv; Vali/Bali; Angada/Angad; Jambavan/Jamvant/Jambavantha; Jatayu; Shabari; Manthara; Maricha/Marich; Luv/Lava; Kush/Kusha; Valmiki; Janaka/Janak; Vashistha/Vasishtha; Vishwamitra/Vishvamitra; Urmila; Nala/Nal; Nila/Neel; Ahalya/Ahilya; Kevat/Guha",
+    epic: "Sampati; Trijata; Tataka/Tadaka; Subahu; Khara; Dushana; Mandavi; Shrutakirti; Tara; Ruma; Akshayakumara; Atikaya; Prahasta; Malyavan; Sulochana; Shravan Kumar; Kabandha; Viradha; Surasa; Simhika; Lankini; Rishyasringa; Parashurama; Ahiravana; Makardhwaja; Agastya; Suparna",
+  },
+
+  // ---------- Day 23 ----------
+  {
+    q: "Name an Aishwarya Rai movie",
+    common:
+      "Devdas; Hum Dil De Chuke Sanam/HDDCS; Jodhaa Akbar; Dhoom 2; Taal; Guru; Mohabbatein; Ae Dil Hai Mushkil/ADHM; Josh; Robot/Enthiran",
+    rare: "Ponniyin Selvan: I/Ponniyin Selvan/PS1/PS-1; Ponniyin Selvan: II/PS2/PS-2; Raavan; Guzaarish; Umrao Jaan; Bride and Prejudice/Balle Balle Amritsar to LA; Jazbaa; Sarbjit; Fanney Khan; Khakee; Kyun! Ho Gaya Na; Bunty Aur Babli; Sarkar Raj; Action Replayy; The Pink Panther 2/Pink Panther 2; Aur Pyaar Ho Gaya; Dhai Akshar Prem Ke; Hamara Dil Aapke Paas Hai; Raincoat; Shabd; Dil Ka Rishta; Kuch Naa Kaho; The Mistress of Spices; Provoked; The Last Legion; Iruvar; Jeans; Kandukondain Kandukondain; Chokher Bali; Aa Ab Laut Chalen; Albela; Raavanan",
+    epic: "",
+  },
+  {
+    q: "Name a fast food or restaurant chain",
+    common:
+      "McDonald's/McD/Mcdonalds; KFC; Domino's/Dominos; Pizza Hut; Burger King; Subway; Starbucks; Taco Bell; Haldiram's/Haldirams",
+    rare: "Wendy's; Popeyes; Dunkin'/Dunkin Donuts; Krispy Kreme; Five Guys; Shake Shack; Chipotle; Papa John's; Chick-fil-A; Nando's; Barbeque Nation; Bikanervala; Wow! Momo/Wow Momo; Faasos; Behrouz Biryani; Cafe Coffee Day/CCD; Barista; Costa Coffee; Tim Hortons; Burger Singh; Jumboking/Jumbo King; Goli Vada Pav; Chaayos; Chai Point; Theobroma; Baskin-Robbins/Baskin Robbins; Naturals; Sagar Ratna; Saravana Bhavan; Social; Hard Rock Cafe; TGI Fridays/TGIF; Chili's; La Pino'z Pizza/La Pinoz; Carl's Jr.; In-N-Out Burger/In-N-Out/In N Out; Jollibee; Little Caesars; Panda Express; Third Wave Coffee; Blue Tokai; Mad Over Donuts; Keventers; Biryani By Kilo; Biryani Blues; Paradise Biryani/Paradise; Nirula's; Mainland China; Oven Story; Sweet Truth; Mojo Pizza; Pret A Manger/Pret; EatFit; Louis Burger; Leon's; Boba Bhai; Chai Sutta Bar; MBA Chai Wala; Giani's; Adyar Ananda Bhavan/A2B; Smokin' Joe's; Pizza Express; Yoshinoya; Greggs; Quiznos; Panera Bread; Applebee's; IHOP; Denny's; Olive Garden",
+    epic: "US Pizza; Kake Di Hatti; Rolls Mania; Kolkata Biryani House; Garcia's; Wat-a-Burger; McCafe",
+  },
+  {
+    q: "Name a board game",
+    common:
+      "Chess; Ludo; Snakes and Ladders/Saap Seedhi/Snake and Ladder; Monopoly; Carrom/Carrom Board; Scrabble; Business/Vyapar; Checkers/Draughts",
+    rare: "Cluedo/Clue; Risk; Chinese Checkers; Pictionary; The Game of Life/Game of Life; Catan/Settlers of Catan; Battleship; Jenga; Trivial Pursuit; Backgammon; Codenames; Ticket to Ride; Taboo; Guess Who?; Connect Four/Connect 4; Othello/Reversi; Go; Scotland Yard; Sequence; Operation; Hungry Hungry Hippos; Mouse Trap; Mastermind; Pandemic; Carcassonne; Stratego; Candy Land; Sorry!; Uno; Rummikub; Azul; Wingspan; Secret Hitler; Dixit; Pachisi/Pachisi/Chaupar/Chausar; Cranium; Dungeons & Dragons/D&D; Tambola/Housie/Bingo; Tic Tac Toe; Boggle; Shogi; Mancala/Pallanguzhi; Splendor; Twister; The Resistance; 7 Wonders; Exploding Kittens",
+    epic: "Ashta Chamma/Chowka Bara; Gyan Chaupar; Bagh Chal; Terraforming Mars; Gloomhaven; Agricola; Patchwork; Hive; Root; Nine Men's Morris; Aadu Puli Attam; Senet; Betrayal at House on the Hill; Diplomacy; Axis & Allies; Coup; Avalon",
+  },
+  {
+    q: "Name a BTS song",
+    common:
+      "Dynamite; Butter; Boy With Luv; Permission to Dance; Fake Love; DNA; Blood Sweat & Tears; Idol; Spring Day",
+    rare: "Mic Drop; Life Goes On; Black Swan; ON; Fire; Run; I Need U; My Universe; Save Me; Boy in Luv; No More Dream; Dope; Euphoria; Serendipity; Singularity; Epiphany; Mikrokosmos; Magic Shop; Go Go; Not Today; Yet to Come; Take Two; Film Out; Silver Spoon/Baepsae; Dionysus; Make It Right; Heartbeat; Pied Piper; Danger; War of Hormone; Just One Day; N.O; Butterfly; Young Forever; Anpanman; Airplane Pt. 2; Filter; My Time; Inner Child; Moon; Friends; Louder Than Bombs; Stay Gold; Lights; The Truth Untold; Swim; Best of Me; Sea; Savage Love; Waste It on Me; Telepathy; Dis-ease; Blue & Grey; Stigma; Lie; Reflection; Begin; Mama; Awake; Cypher Pt. 3; Tomorrow; We Are Bulletproof Pt. 2",
+    epic: "",
+  },
+  {
+    q: "Name a chemical element",
+    common: "Oxygen; Hydrogen; Carbon; Nitrogen; Helium; Gold; Silver; Iron; Copper; Sodium",
+    rare: "Zinc; Aluminium/Aluminum; Calcium; Potassium; Magnesium; Chlorine; Iodine; Fluorine; Phosphorus/Phosphorous; Sulfur/Sulphur; Silicon; Lithium; Neon; Argon; Mercury; Lead; Tin; Nickel; Platinum; Uranium; Titanium; Plutonium; Radium; Krypton; Xenon; Radon; Cobalt; Manganese; Chromium; Boron; Beryllium; Bromine; Tungsten; Barium; Arsenic; Cadmium",
+    epic: "Scandium; Vanadium; Gallium; Germanium; Selenium; Rubidium; Strontium; Yttrium; Zirconium; Niobium; Molybdenum; Technetium; Ruthenium; Rhodium; Palladium; Indium; Antimony; Tellurium; Caesium/Cesium; Lanthanum; Cerium; Praseodymium; Neodymium; Promethium; Samarium; Europium; Gadolinium; Terbium; Dysprosium; Holmium; Erbium; Thulium; Ytterbium; Lutetium; Hafnium; Tantalum; Rhenium; Osmium; Iridium; Thallium; Bismuth; Polonium; Astatine; Francium; Actinium; Thorium; Protactinium; Neptunium; Americium; Curium; Berkelium; Californium; Einsteinium; Fermium; Mendelevium; Nobelium; Lawrencium; Rutherfordium; Dubnium; Seaborgium; Bohrium; Hassium; Meitnerium; Darmstadtium; Roentgenium; Copernicium; Nihonium; Flerovium; Moscovium; Livermorium; Tennessine; Oganesson",
+  },
+
+  // ---------- Day 24 ----------
+  {
+    q: "Name an Ayushmann Khurrana movie",
+    common:
+      "Vicky Donor; Andhadhun; Dream Girl; Badhaai Ho; Bala; Article 15; Dum Laga Ke Haisha; Bareilly Ki Barfi; Shubh Mangal Saavdhan",
+    rare: "Shubh Mangal Zyada Saavdhan; Dream Girl 2; Gulabo Sitabo; Chandigarh Kare Aashiqui; Anek; Doctor G; An Action Hero; Meri Pyaari Bindu; Thamma; Bewakoofiyaan; Nautanki Saala!/Nautanki Saala; Hawaizaada; Pati Patni Aur Woh Do",
+    epic: "",
+  },
+  {
+    q: "Name a kind of dal or curry",
+    common:
+      "Dal Makhani; Butter Chicken/Murgh Makhani; Dal Tadka/Tadka Dal; Rajma; Chole/Chana Masala; Kadhi/Kadhi Pakora; Palak Paneer; Paneer Butter Masala; Dal Fry; Sambar; Moong Dal; Toor Dal/Arhar Dal",
+    rare: "Masoor Dal; Chana Dal; Urad Dal/Kali Dal; Panchmel Dal/Panchratna Dal; Rogan Josh; Korma/Chicken Korma; Vindaloo; Kadai Paneer; Shahi Paneer; Matar Paneer; Malai Kofta; Aloo Matar; Aloo Gobi; Dum Aloo; Baingan Bharta; Chettinad Chicken/Chicken Chettinad; Fish Curry; Egg Curry; Prawn Curry; Goan Fish Curry; Laal Maas; Mutton Curry; Chicken Curry; Chicken Tikka Masala; Kadai Chicken; Handi Chicken; Nihari; Haleem; Keema/Keema Matar; Dal Dhokli; Gatte Ki Sabzi; Ker Sangri; Undhiyu; Sarson Ka Saag; Sev Tameta; Thai Green Curry/Green Curry; Thai Red Curry/Red Curry; Massaman Curry; Japanese Curry/Katsu Curry; Rasam; Lobia; Dal Bukhara; Langar Dal; Amti; Mix Veg/Mixed Vegetable; Bhindi Masala; Mushroom Masala; Chicken Kolhapuri; Misal; Kosha Mangsho; Macher Jhol; Dal Palak; Dalma; Sukhi Dal; Navratan Korma; Chicken Changezi; Methi Malai Matar; Soya Chaap Masala; Lasooni Palak; Aloo Curry; Paneer Tikka Masala; Kolhapuri; Xacuti; Kundan Kaliya; Varan",
+    epic: "Cholar Dal; Bhatt Ki Churkani; Ghugni; Moilee; Cafreal; Sorpotel; Kuzhambu; Kootu; Salan/Mirchi Ka Salan; Pindi Chole; Chainsoo; Phaanu; Railway Mutton Curry; Dhansak; Safed Maas; Yakhni; Gushtaba; Rista; Chingri Malai Curry; Kala Chana; Panang Curry; Kadala Curry; Avial; Dal Baati; Bisi Bele Bath; Kulthi Dal; Gahat Dal; Matar Dal; Moth Dal; Mutton Rogan Josh; Maa Ki Dal; Osaman; Mooli Curry; Kaju Curry",
+  },
+  {
+    q: "Name a video game",
+    common:
+      "GTA V/GTA 5/GTA/Grand Theft Auto/Grand Theft Auto V; PUBG/BGMI/PUBG Mobile/PUBG: Battlegrounds; Minecraft; Call of Duty/COD; Fortnite; FIFA; Free Fire; Candy Crush/Candy Crush Saga; Super Mario/Mario; Subway Surfers; Temple Run",
+    rare: "Valorant; Counter-Strike/CS GO/CSGO/CS2; Among Us; Clash of Clans/COC; Clash Royale; Pokémon Go; Roblox; The Legend of Zelda/Zelda; Need for Speed/NFS; Assassin's Creed; God of War; Red Dead Redemption 2/RDR2/Red Dead Redemption; GTA San Andreas/San Andreas/Grand Theft Auto: San Andreas; GTA Vice City/Vice City/Grand Theft Auto: Vice City; Pac-Man; Tetris; Angry Birds; Asphalt 9/Asphalt; Elden Ring; Cyberpunk 2077/Cyberpunk; The Witcher 3/The Witcher/The Witcher 3: Wild Hunt; Uncharted; The Last of Us; Spider-Man/Marvel's Spider-Man; Tekken; Mortal Kombat; Street Fighter; WWE 2K/WWE Smackdown; Prince of Persia; Tomb Raider; Resident Evil; Halo; League of Legends/LOL; Dota 2/Dota; Overwatch; Apex Legends; Rocket League; The Sims; Hitman; Far Cry; Battlefield; Forza Horizon/Forza; Gran Turismo; Mario Kart; Contra; Sonic the Hedgehog/Sonic; Age of Empires; Fall Guys; Stumble Guys; Ludo King; Fruit Ninja; Hill Climb Racing; 8 Ball Pool; Brawl Stars; Genshin Impact; Stardew Valley; Animal Crossing; Terraria; Hollow Knight; Doom; Half-Life; Portal; Skyrim/The Elder Scrolls V: Skyrim; Fallout; Dark Souls; Sekiro; Ghost of Tsushima; Black Myth: Wukong; Hogwarts Legacy; It Takes Two; EA Sports FC/FC 25/FC 26; PES/Pro Evolution Soccer/eFootball; NBA 2K; Cricket 07/EA Cricket; Real Cricket; World Cricket Championship/WCC; Flappy Bird; Plants vs. Zombies; Duck Hunt; Road Rash; Hades; Baldur's Gate 3; Palworld; Rainbow Six Siege; Metal Gear Solid; Final Fantasy; Diablo; World of Warcraft/WOW; StarCraft; Warcraft; Watch Dogs; Max Payne; IGI/Project IGI",
+    epic: "Undertale; Celeste; Cuphead; Limbo; Raji: An Ancient Epic; Outer Wilds; Disco Elysium; Journey; Earthbound; Katamari Damacy; Shadow of the Colossus; Bully; L.A. Noire; Sleeping Dogs; Dangerous Dave/Dave; Bounce; Snake; Bomberman; Galaga; Pong; Space Invaders; FAU-G; Takeshi's Castle",
+  },
+  {
+    q: "Name a song by The Weeknd",
+    common:
+      "Blinding Lights; Starboy; Save Your Tears; Can't Feel My Face; The Hills; Die for You; One of the Girls; Earned It; I Feel It Coming",
+    rare: "Call Out My Name; After Hours; Often; Heartless; In Your Eyes; Reminder; Popular; Is There Someone Else?; Party Monster; Moth to a Flame; Creepin'; Sao Paulo; Timeless; Cry for Me; Dancing in the Flames; Open Hearts; Wicked Games; High for This; House of Balloons; The Morning; Acquainted; In the Night; Secrets; Out of Time; Sacrifice; Take My Breath; Less Than Zero; Gasoline; Too Late; Hardest to Love; Faith; Snowchild; Pray for Me; Love Me Harder; Hurricane; Double Fantasy; Stargirl Interlude; Sidewalks; False Alarm; Six Feet Under; Tell Your Friends; Losers; Shameless; Prisoner; As You Are; Wasted Times; Try Me; Kiss Land; Belong to the World; Glass Table Girls; What You Need; Coming Down; Lost in the Fire; Hawái; K-Pop; Crew Love; Twenty Eight; Baptized in Fear",
+    epic: "",
+  },
+  {
+    q: "Name a national park or tiger reserve in India",
+    common:
+      "Jim Corbett/Corbett/Jim Corbett National Park; Ranthambore/Ranthambhore; Gir/Gir National Park/Gir Forest/Sasan Gir; Kaziranga; Sundarbans/Sunderbans; Bandipur; Kanha; Bandhavgarh",
+    rare: "Tadoba/Tadoba Andhari; Periyar; Pench; Nagarhole/Nagarahole; Sariska; Sanjay Gandhi National Park/SGNP/Borivali National Park; Dudhwa; Panna; Rajaji; Silent Valley; Keoladeo/Bharatpur Bird Sanctuary/Keoladeo Ghana; Hemis; Manas; Satpura; Kuno; Bannerghatta; Mudumalai; Simlipal/Similipal; Eravikulam; Valley of Flowers; Great Himalayan National Park/Great Himalayan; Desert National Park; Blackbuck National Park/Velavadar; Betla; Marine National Park; Namdapha; Dachigam; Khangchendzonga; Nanda Devi; Bhadra; Kabini; Wayanad; Pilibhit; Nagarjunasagar; Kudremukh; Anamalai/Indira Gandhi National Park; Melghat; Guindy; Gorumara; Jaldapara; Buxa; Keibul Lamjao",
+    epic: "",
+  },
+
+  // ---------- Day 25 ----------
+  {
+    q: "Name a Govinda movie",
+    common:
+      "Coolie No. 1; Partner; Hero No. 1; Raja Babu; Bade Miyan Chote Miyan; Aankhen; Haseena Maan Jaayegi; Saajan Chale Sasural; Bhagam Bhag; Jodi No. 1; Dulhe Raja",
+    rare: "Deewana Mastana; Hadh Kar Di Aapne; Kunwara; Shola Aur Shabnam; Ilzaam; Hum; Naseeb; Anari No. 1; Banarasi Babu; Aunty No. 1; Raavan; Holiday/Holiday: A Soldier Is Never Off Duty; Kill Dil; Happy Ending; Rangeela Raja; Akhiyon Se Goli Maare; Kyo Kii... Main Jhuth Nahin Bolta; Joru Ka Ghulam; Pardesi Babu; Achanak; Life Partner; Salaam-e-Ishq; Swarg; Love 86; Khudgarz; Hatya; Jeete Hain Shaan Se; Maharaja; Gambler; Dulaara; Andolan; Taaqatwar; Billu Badshah; Ek Aur Ek Gyarah; Chal Chala Chal; Do Knot Disturb; Beti No. 1; Albela; Chhote Sarkar; Sandwich; Money Hai Toh Honey Hai; FryDay; Shikari; Khullam Khulla Pyaar Karen",
+    epic: "",
+  },
+  {
+    q: "Name a tree",
+    common:
+      "Mango/Aam; Neem; Banyan/Bargad/Vat; Peepal/Pipal/Sacred Fig; Coconut/Coconut Palm/Nariyal; Pine; Palm; Bamboo; Oak; Ashoka",
+    rare: "Apple; Banana/Banana Tree; Guava; Teak/Sagwan; Sandalwood/Chandan; Gulmohar; Eucalyptus/Nilgiri; Maple; Christmas Tree/Fir; Tamarind/Imli; Jackfruit/Kathal; Jamun; Deodar/Cedar; Sheesham/Rosewood; Babool/Acacia/Kikar; Willow; Cherry Blossom/Cherry; Mahogany; Rubber/Rubber Tree; Cashew; Date Palm; Papaya; Lemon; Orange; Amla; Bael; Mahua; Palash; Birch; Redwood/Sequoia; Cypress; Baobab; Olive; Walnut; Almond; Chestnut; Spruce; Poplar; Elm; Ash; Beech; Arjuna/Arjun; Sal; Drumstick/Moringa; Champa; Amaltas; Silk Cotton/Semal; Kadamba/Kadam; Pomegranate; Litchi/Lychee; Chinar; Betel Nut/Areca/Supari; Magnolia; Jacaranda; Peach; Plum; Avocado; Fig; Chikoo/Sapota; Mulberry/Shahtoot; Balsa; Ebony; Mangrove; Juniper; Bodhi Tree; Rain Tree; Curry Leaf/Kadi Patta; Bottlebrush; Cannonball Tree; Hibiscus; Saptaparni; Parijat; Silver Oak; Ber; Custard Apple/Sitaphal",
+    epic: "Dragon's Blood Tree; Bristlecone Pine; Ginkgo; Khejri; Karanj/Pongamia; Yew; Sycamore; Aspen; Monkey Puzzle; Kapok; Joshua Tree; Linden; Hawthorn; Larch; Rainbow Eucalyptus",
+  },
+  {
+    q: "Name someone who has captained an IPL team",
+    common:
+      "MS Dhoni/Dhoni; Rohit Sharma/Rohit; Virat Kohli/Kohli; Hardik Pandya/Hardik; Shreyas Iyer; KL Rahul; Rishabh Pant/Pant; Gautam Gambhir/Gambhir; Shubman Gill/Gill; Sanju Samson/Sanju",
+    rare: "Sachin Tendulkar/Sachin; Sourav Ganguly/Ganguly; Shane Warne/Warne; Adam Gilchrist/Gilchrist; Virender Sehwag/Sehwag; Yuvraj Singh/Yuvraj; Rahul Dravid/Dravid; Anil Kumble/Kumble; David Warner/Warner; Kane Williamson/Williamson; Steve Smith; Pat Cummins/Cummins; Faf du Plessis/Du Plessis; Ruturaj Gaikwad/Ruturaj; Rajat Patidar/Patidar; Ajinkya Rahane/Rahane; Suresh Raina/Raina; Shikhar Dhawan/Dhawan; Ravindra Jadeja/Jadeja; Axar Patel/Axar; Dinesh Karthik; Eoin Morgan/Morgan; Harbhajan Singh/Harbhajan; Ricky Ponting/Ponting; Brendon McCullum/McCullum; Kumar Sangakkara/Sangakkara; Mahela Jayawardene/Jayawardene; Kevin Pietersen/Pietersen; Zaheer Khan; VVS Laxman/Laxman; Daniel Vettori/Vettori; Glenn Maxwell/Maxwell; Ravichandran Ashwin/Ashwin; Mayank Agarwal; Shane Watson/Watson; Suryakumar Yadav/SKY; Krunal Pandya; Nitish Rana; Sam Curran; Bhuvneshwar Kumar; Aiden Markram/Markram; Riyan Parag; Kieron Pollard/Pollard; Jason Holder; JP Duminy",
+    epic: "Shaun Pollock; Cameron White; Aaron Finch; Angelo Mathews; Ross Taylor; James Hopes; David Hussey; George Bailey; Karun Nair; Murali Vijay; David Miller; Darren Sammy; Dwayne Bravo; Parthiv Patel; Jacques Kallis; Nicholas Pooran; Manish Pandey; Jitesh Sharma; Rashid Khan",
+  },
+  {
+    q: "Name an Atif Aslam song",
+    common:
+      "Tera Hone Laga Hoon; Pehli Nazar Mein; Tu Jaane Na; Jeene Laga Hoon; Aadat; Tajdar-e-Haram; Woh Lamhe/Woh Lamhe Woh Baatein; Dil Diyan Gallan; Doorie; Main Rang Sharbaton Ka",
+    rare: "Jeena Jeena; Tera Hua; Piya O Re Piya; Bakhuda Tumhi Ho; Tu Chahiye; Le Ja Tu Mujhe; Khair Mangda; Gulabi Aankhen; Musafir; Main Agar; Pehli Dafa; O Saathi; Paniyon Sa; Dekhte Dekhte; Be Intehaan; Jab Koi Baat; Hona Tha Pyar; Kuch Is Tarah; Bheegi Yaadein; Tere Bin; Hum Kis Gali Ja Rahe Hain; Jal Pari; Toota Jo Kabhi Tara; Baarishein; O Meri Laila; Darasal; Zindagi Aa Raha Hoon Main; Tere Liye; Allah Duhai Hai; Rangreza; Humein Kya Hua; O Mere Khuda; Kadi Te Hans Bol; Mori Araj Suno; Rafta Rafta; Moonrise; Tere Sang Yaara; Maula; Raat; Meri Kahani; Aa Bhi Ja Sanam; Zindagi; Chod Gaye/Chor Gaye; Asma-ul-Husna; Wohi Khuda Hai; Pachtaoge; Ishq; Ehsaas; Mahi Ve; Yaqeen",
+    epic: "",
+  },
+  {
+    q: "Name a character from the Mahabharata",
+    common:
+      "Krishna/Lord Krishna; Arjuna/Arjun; Bhima/Bheem/Bhim; Draupadi/Panchali; Yudhishthira/Yudhishthir; Karna/Karan; Duryodhana/Duryodhan; Bhishma/Bhishm Pitamah/Bhishma Pitamah",
+    rare: "Nakula/Nakul; Sahadeva/Sahadev; Kunti; Gandhari; Dhritarashtra; Dronacharya/Drona; Shakuni; Dushasana/Dushasan; Abhimanyu; Ashwatthama/Ashwathama; Eklavya/Ekalavya; Vidura/Vidur; Pandu; Madri; Balarama/Balram; Subhadra; Ghatotkacha/Ghatotkach; Sanjaya/Sanjay; Kripacharya/Kripa; Shikhandi; Drupada/Drupad; Jayadratha/Jayadrath; Uttara; Hidimba/Hidimbi; Satyavati; Vyasa/Ved Vyas; Parikshit; Shantanu; Ganga; Amba; Kichaka/Keechak; Jarasandha/Jarasandh; Kansa/Kans; Shishupala/Shishupal; Barbarika/Barbarik; Dhrishtadyumna; Rukmini; Radha; Vikarna; Indra; Surya; Ulupi; Chitrangada; Babruvahana; Ambika; Ambalika; Vasudeva; Devaki; Yashoda; Virata; Shalya; Satyaki; Hanuman; Adhiratha; Janamejaya; Shakuntala; Ganesha",
+    epic: "",
+  },
+
+  // ---------- Day 26 ----------
+  {
+    q: "Name a Rajkummar Rao movie",
+    common:
+      "Stree; Stree 2; Newton; Bareilly Ki Barfi; Queen; Shahid; Srikanth; Kai Po Che!/Kai Po Che; Ludo; Badhaai Do",
+    rare: "Trapped; Aligarh; CityLights/Citylights; Roohi; Hum Do Hamare Do; Monica, O My Darling/Monica O My Darling; Bheed; Mr. & Mrs. Mahi/Mr and Mrs Mahi; Vicky Vidya Ka Woh Wala Video; Bhool Chuk Maaf; Maalik; LSD: Love Sex Aur Dhokha/Love Sex Aur Dhokha/LSD; Ragini MMS; Gangs of Wasseypur/Gangs of Wasseypur - Part 2/Gangs of Wasseypur 2; Talaash; Judgementall Hai Kya; Made in China; Shaadi Mein Zaroor Aana; Behen Hogi Teri; Raabta; Dolly Ki Doli; Hamari Adhuri Kahani; Fanney Khan; Ek Ladki Ko Dekha Toh Aisa Laga; Omerta; The White Tiger; Chhalaang; Hit: The First Case/HIT; Bhediya; Guns & Gulaabs; Shaitan; Love Sonia; 5 Weddings; Rann; Bose: Dead/Alive; Toaster",
+    epic: "",
+  },
+  {
+    q: "Name a yoga pose (asana)",
+    common:
+      "Tadasana/Mountain Pose; Vrikshasana/Tree Pose; Padmasana/Lotus Pose; Shavasana/Corpse Pose/Savasana; Bhujangasana/Cobra Pose/Cobra; Surya Namaskar/Sun Salutation; Trikonasana/Triangle Pose; Downward Dog/Adho Mukha Svanasana/Downward Facing Dog; Vajrasana; Dhanurasana/Bow Pose",
+    rare: "Balasana/Child's Pose; Sirsasana/Shirshasana/Headstand; Sarvangasana/Shoulder Stand; Halasana/Plough Pose; Chakrasana/Wheel Pose/Urdhva Dhanurasana; Virabhadrasana/Warrior Pose/Warrior; Setu Bandhasana/Bridge Pose/Setu Bandha; Naukasana/Boat Pose/Navasana; Sukhasana/Easy Pose; Mayurasana/Peacock Pose; Ustrasana/Camel Pose; Marjariasana/Cat Pose/Cat Cow; Paschimottanasana/Seated Forward Bend; Uttanasana; Bakasana/Crow Pose/Kakasana; Garudasana/Eagle Pose; Utkatasana/Chair Pose; Shalabhasana/Locust Pose; Matsyasana/Fish Pose; Pawanmuktasana/Pavanamuktasana/Wind Relieving Pose; Gomukhasana/Cow Face Pose; Ardha Matsyendrasana/Matsyendrasana; Natarajasana/Dancer Pose; Baddha Konasana/Butterfly Pose/Titli Asana; Handstand/Adho Mukha Vrksasana; Siddhasana; Plank/Phalakasana; Upward Dog/Urdhva Mukha Svanasana; Hanumanasana/Splits; Malasana/Garland Pose; Kapotasana/Pigeon Pose; Simhasana/Lion Pose; Tittibhasana/Firefly Pose; Chaturanga/Chaturanga Dandasana; Dandasana/Staff Pose; Janu Sirsasana; Makarasana/Crocodile Pose; Padahastasana; Happy Baby/Ananda Balasana; Side Plank/Vasisthasana; Veerasana/Virasana; Kukkutasana; Parivrtta Trikonasana; Viparita Karani",
+    epic: "",
+  },
+  {
+    q: "Name a character from Game of Thrones",
+    common:
+      "Jon Snow; Daenerys Targaryen/Daenerys/Khaleesi/Dany; Tyrion Lannister/Tyrion; Arya Stark/Arya; Cersei Lannister/Cersei; Sansa Stark/Sansa; Ned Stark/Eddard Stark; Joffrey Baratheon/Joffrey; Jaime Lannister/Jaime; Bran Stark/Bran; Khal Drogo; Night King/The Night King",
+    rare: "Robb Stark/Robb; Catelyn Stark/Catelyn; Theon Greyjoy/Theon; Hodor; Brienne of Tarth/Brienne; The Hound/Sandor Clegane; The Mountain/Gregor Clegane; Petyr Baelish/Littlefinger; Varys/Lord Varys; Melisandre/The Red Woman; Stannis Baratheon/Stannis; Samwell Tarly/Sam/Samwell; Gilly; Ygritte; Tormund Giantsbane/Tormund; Margaery Tyrell/Margaery; Olenna Tyrell/Olenna; Tywin Lannister/Tywin; Ramsay Bolton/Ramsay/Ramsay Snow; Roose Bolton; Oberyn Martell/Oberyn; Ellaria Sand; Jorah Mormont/Jorah; Missandei; Grey Worm; Bronn; Davos Seaworth/Davos; Gendry; Robert Baratheon; Renly Baratheon/Renly; Viserys Targaryen/Viserys; Rickon Stark/Rickon; Tommen Baratheon/Tommen; Myrcella Baratheon/Myrcella; Lyanna Mormont; Podrick Payne/Podrick; High Sparrow; Jaqen H'ghar; Yara Greyjoy/Yara; Euron Greyjoy/Euron; Balon Greyjoy; Walder Frey; Shireen Baratheon/Shireen; Drogon; Rhaegal; Viserion; Ghost; Nymeria; Summer; Beric Dondarrion; Thoros of Myr/Thoros; Daario Naharis/Daario; Loras Tyrell/Loras; Qyburn; Maester Aemon; Lysa Arryn; Osha; Meera Reed; Jojen Reed; Hot Pie; Mance Rayder; Alliser Thorne; Olly; Jeor Mormont; Lancel Lannister; Shae; Talisa/Talisa Maegyr; Edmure Tully; Septa Unella; Benjen Stark; Lyanna Stark; Rhaegar Targaryen; Syrio Forel; Grand Maester Pycelle/Pycelle; The Waif",
+    epic: "",
+  },
+  {
+    q: "Name a Billie Eilish song",
+    common:
+      "Bad Guy; Lovely; Birds of a Feather; Ocean Eyes; Happier Than Ever; What Was I Made For?; Everything I Wanted; When the Party's Over",
+    rare: "Lunch; Wildflower; Bury a Friend; Therefore I Am; No Time to Die; Chihiro; Skinny; The Greatest; Idontwannabeyouanymore; Bellyache; You Should See Me in a Crown; All the Good Girls Go to Hell; I Love You; Xanny; My Strange Addiction; Ilomilo; Listen Before I Go; My Future; Your Power; Lost Cause; NDA; Male Fantasy; Getting Older; Halley's Comet; TV; The 30th; L'Amour de Ma Vie; The Diner; Bittersuite; Blue; Hostage; Watch; Copycat; Come Out and Play; Wish You Were Gay; 8; Goodbye; Oxytocin; I Didn't Change My Number; Billie Bossa Nova; Guess; Six Feet Under; My Boy; Party Favor; Bored; Not My Responsibility; Overheated; Everybody Dies; Goldwing; Lo Vas a Olvidar; Never Felt So Alone; Hotline Bling",
+    epic: "&Burn; Bitches Broken Hearts; When I Was Older; She's Broken; Fingers Crossed",
+  },
+  {
+    q: "Name a currency",
+    common:
+      "Rupee/Indian Rupee; Dollar/US Dollar; Euro; Pound/Pound Sterling/British Pound; Yen/Japanese Yen; Dirham/UAE Dirham; Yuan/Renminbi/Chinese Yuan",
+    rare: "Dinar/Kuwaiti Dinar; Riyal/Saudi Riyal; Ruble/Rouble/Russian Ruble; Taka; Baht/Thai Baht; Won/South Korean Won; Ringgit; Rupiah; Peso/Mexican Peso; Franc/Swiss Franc; Rand; Lira/Turkish Lira; Canadian Dollar; Australian Dollar; Singapore Dollar; Pakistani Rupee; Sri Lankan Rupee; Nepalese Rupee; Krona/Swedish Krona; Real/Brazilian Real; Dong; Shekel; Bitcoin; Krone/Norwegian Krone/Danish Krone; Zloty; Shilling; Naira; Kyat; Afghani; Hong Kong Dollar; New Zealand Dollar; Ngultrum; Rufiyaa; Omani Rial; Qatari Riyal; Bahraini Dinar; Egyptian Pound; Cedi; Birr; Forint; Koruna; Hryvnia; Mauritian Rupee; Philippine Peso",
+    epic: "Lempira; Quetzal; Guarani; Bolivar; Boliviano; Colon; Cordoba; Gourde; Kwacha; Kwanza; Leu; Lev; Lek; Lari; Dram; Manat; Tenge; Som; Somoni; Tugrik/Togrog; Kip; Riel; Pataca; Metical; Ariary; Dalasi; Leone; Pula; Loti; Lilangeni; Nakfa; Ouguiya; Paʻanga; Tala; Vatu; Kina; Sol; Balboa; CFA Franc; Dobra; Escudo; Denar",
+  },
+
+  // ---------- Day 27 ----------
+  {
+    q: "Name a Vicky Kaushal movie",
+    common:
+      "Uri: The Surgical Strike/Uri; Masaan; Sanju; Raazi; Sam Bahadur; Chhaava; Sardar Udham; Bad Newz; Zara Hatke Zara Bachke; Manmarziyaan",
+    rare: "Dunki; Bhoot – Part One: The Haunted Ship/Bhoot; Govinda Naam Mera; The Great Indian Family; Raman Raghav 2.0; Lust Stories; Love Per Square Foot; Love & War; Zubaan; Bombay Velvet; Gangs of Wasseypur; Almost Pyaar with DJ Mohabbat; Mahavatar; Luv Shuv Tey Chicken Khurana",
+    epic: "",
+  },
+  {
+    q: "Name a fish",
+    common:
+      "Shark; Goldfish; Salmon; Tuna; Rohu; Pomfret; Dolphin; Clownfish/Nemo; Surmai/Kingfish; Hilsa/Ilish",
+    rare: "Catla/Katla; Mackerel/Bangda; Sardine; Piranha; Catfish; Eel; Stingray/Ray; Jellyfish; Seahorse; Starfish; Betta/Fighting Fish/Fighter Fish; Guppy; Angelfish; Cod; Trout; Basa; Tilapia; Bombay Duck/Bombil; Carp; Swordfish; Pufferfish/Puffer Fish; Barracuda; Snapper/Red Snapper; Anchovy; Whale Shark; Great White Shark; Hammerhead Shark; Blue Tang/Dory; Koi; Flying Fish; Sea Bass; Halibut; Haddock; Herring; Barramundi/Bhetki; Prawn; Crab; Mrigal; Magur; Singhi; Mahseer; Tetra/Neon Tetra; Molly; Oscar; Arowana; Lionfish; Anglerfish; Sole; Rainbow Trout; Tiger Shark; Bull Shark; Manta Ray; Grouper/Hamour; Pearl Spot/Karimeen; Rawas/Indian Salmon; Silver Carp; Gourami; Parrotfish; Swordtail; Zebrafish; Monkfish; Marlin; Sailfish; Sturgeon; Perch; Pike; Sunfish/Mola Mola; Electric Eel; Flounder; Turbot; Whale; Pabda; Tengra; Koi Maach; Murrel; Black Moor; Discus; Plecostomus/Suckerfish; Milkfish; Bream; Mullet",
+    epic: "Coelacanth; Blobfish; Lungfish; Goblin Shark; Lamprey; Gulper Eel; Oarfish; Stonefish; Mudskipper; Remora; Archerfish; Snakehead",
+  },
+  {
+    q: "Name a mobile phone brand (past or present)",
+    common:
+      "Apple/iPhone; Samsung; OnePlus; Xiaomi/Mi; Vivo; Oppo; Realme; Nokia; Redmi; Motorola/Moto",
+    rare: "Google/Google Pixel/Pixel; Nothing; Micromax; Lava; BlackBerry; Sony/Sony Ericsson; HTC; LG; Poco; iQOO; Honor; Huawei; Karbonn; Asus; Infinix; Tecno; Itel; Lenovo; Jio/JioPhone; Intex; Spice; Gionee; Panasonic; Siemens; Alcatel; Meizu; ZTE; Coolpad; LeEco; Celkon; iBall; Videocon; Xolo; YU; Acer; HP; Philips; Microsoft/Lumia; Palm; Nubia; CMF; Reliance; Onida; Maxx; Zen; Lyf; Vertu; HMD/HMD Global; Black Shark; Fairphone; Ai+; Essential",
+    epic: "10.or; Smartron; Wickedleak; Lemon; Benq; Sagem; Creo; Freedom 251; Ringing Bells; O2; Nextbit; Dell; Swipe; Obi Worldphone; Wing; Kenxinda",
+  },
+  {
+    q: "Name an Ariana Grande song",
+    common:
+      "Thank U, Next; 7 Rings; Side to Side; Problem; Into You; Positions; No Tears Left to Cry; We Can't Be Friends; Bang Bang; Break Free; One Last Time",
+    rare: "Dangerous Woman; God Is a Woman; Yes, And?; Break Up with Your Girlfriend, I'm Bored/Break Up with Your Girlfriend; 34+35; Rain on Me; Stuck with U; Love Me Harder; The Way; Santa Tell Me; Boyfriend; Breathin; Everyday; Moonlight; Honeymoon Avenue; Baby I; Right There; Focus; Be Alright; Touch It; Greedy; Imagine; Needy; NASA; Ghostin; Bloodline; Fake Smile; In My Head; Goodnight n Go; R.E.M; The Light Is Coming; Sweetener; Get Well Soon; Pete Davidson; POV; Motive; Off the Table; Safety Net; Obvious; Shut Up; Just Like Magic; West Side; Nasty; My Hair; Love Language; Bye; Supernatural; Eternal Sunshine; The Boy Is Mine; True Story; Don't Wanna Break Up Again; Imperfect for You; Ordinary Things; Twilight Zone; Warm; Dandelion; Past Life; Defying Gravity; Popular; Tattooed Heart; Piano; Daydreamin'; Almost Is Never Enough; Put Your Hearts Up; Be My Baby; Why Try; Just a Little Bit of Your Heart; My Everything; Hands on Me; Best Mistake; Beauty and the Beast; Save Your Tears; Die for You; Met Him Last Night; Monopoly; Last Christmas; Winter Things; December",
+    epic: "",
+  },
+  {
+    q: "Name a Bharat Ratna recipient",
+    common:
+      "Sachin Tendulkar/Sachin; APJ Abdul Kalam/Abdul Kalam/Kalam; Lata Mangeshkar; Mother Teresa; Atal Bihari Vajpayee/Vajpayee; Jawaharlal Nehru/Nehru; Indira Gandhi; BR Ambedkar/Ambedkar/Dr Ambedkar",
+    rare: "Rajiv Gandhi; Sardar Vallabhbhai Patel/Sardar Patel/Vallabhbhai Patel; CV Raman; Nelson Mandela/Mandela; Amartya Sen; JRD Tata; Pranab Mukherjee; Lal Krishna Advani/LK Advani/Advani; Satyajit Ray; Bismillah Khan/Ustad Bismillah Khan; Ravi Shankar/Pandit Ravi Shankar; Bhimsen Joshi; MS Subbulakshmi; Bhupen Hazarika; CNR Rao; MS Swaminathan; PV Narasimha Rao/Narasimha Rao; Charan Singh/Chaudhary Charan Singh; Karpoori Thakur; Madan Mohan Malaviya; Lal Bahadur Shastri; Sarvepalli Radhakrishnan/S Radhakrishnan/Radhakrishnan; Rajendra Prasad; Zakir Husain; Morarji Desai; MG Ramachandran/MGR; Abul Kalam Azad/Maulana Azad; Nanaji Deshmukh; Vinoba Bhave; C Rajagopalachari/Rajagopalachari/Rajaji; M Visvesvaraya/Visvesvaraya; VV Giri; K Kamaraj/Kamaraj; Jayaprakash Narayan",
+    epic: "Bhagwan Das; Govind Ballabh Pant; Dhondo Keshav Karve/DK Karve; Bidhan Chandra Roy/BC Roy; Purushottam Das Tandon; Pandurang Vaman Kane/PV Kane; Khan Abdul Ghaffar Khan/Frontier Gandhi; Gulzarilal Nanda; Aruna Asaf Ali; C Subramaniam/Chidambaram Subramaniam; Gopinath Bordoloi",
+  },
+
+  // ---------- Day 28 ----------
+  {
+    q: "Name a Madhuri Dixit movie",
+    common:
+      "Hum Aapke Hain Koun..!/Hum Aapke Hain Koun/HAHK; Dil To Pagal Hai/DTPH; Devdas; Tezaab; Saajan; Beta; Khalnayak; Dil; Bhool Bhulaiyaa 3; Kalank",
+    rare: "Ram Lakhan; Raja; Koyla; Aaja Nachle; Dedh Ishqiya; Gulaab Gang; Total Dhamaal; Pukar; Parinda; Tridev; Anjaam; Mrityudand; Lajja; Yeh Raaste Hain Pyaar Ke; Hum Tumhare Hain Sanam; Aarzoo; Thanedaar; Kishen Kanhaiya; Prem Granth; Maja Ma; Abodh; Bucket List; Yaraana; Gaja Gamini; Bade Miyan Chote Miyan; Wajood; Prem Pratigyaa; Dayavan; Rajkumar; Sangeet; Yeh Jawaani Hai Deewani/YJHD; 100 Days; Mahaanta; Phool; Pratikar; Izzatdaar; Khel; Prahaar; Zindagi Ek Jua; Mohabbat; Sailaab; Jamai Raja; Deewana Mujh Sa Nahin; Jeevan Ek Sanghursh; Dil Tera Aashiq",
+    epic: "",
+  },
+  {
+    q: "Name a kind of soup",
+    common:
+      "Tomato Soup/Tomato; Manchow Soup/Manchow; Hot and Sour Soup/Hot and Sour/Hot n Sour; Sweet Corn Soup/Sweet Corn/Corn Soup; Chicken Soup/Chicken; Mushroom Soup/Cream of Mushroom/Mushroom; Vegetable Soup/Veg Soup/Mix Veg",
+    rare: "Minestrone; Lentil Soup/Dal Soup; Pumpkin Soup/Pumpkin; Spinach Soup/Palak Soup; Broccoli Soup/Broccoli/Broccoli Cheddar; French Onion Soup/Onion Soup; Wonton Soup/Wonton; Ramen; Pho; Tom Yum/Tom Yum Soup; Tom Kha; Miso Soup/Miso; Clear Soup/Veg Clear Soup; Thukpa; Lemon Coriander Soup/Lemon Coriander; Laksa; Potato Soup/Leek and Potato; Mutton Soup/Paya/Mutton Shorba/Mutton Paya; Tomato Basil Soup/Tomato Basil; Tomato Shorba/Shorba; Clam Chowder/Chowder; Noodle Soup/Chicken Noodle Soup; Carrot Soup/Carrot; Bone Broth/Broth; Gazpacho; Peanut Soup; Pea Soup/Green Pea Soup; Mulligatawny; Rasam; Beetroot Soup/Borscht; Egg Drop Soup; Seafood Soup; Bouillabaisse; Goulash; Chicken Clear Soup; Drumstick Soup; Udon; Dumpling Soup/Momo Soup/Jhol Momo; Khow Suey; Talumein Soup; Burnt Garlic Soup; Corn Chowder; Cauliflower Soup; Crab Soup; Fish Soup; Prawn Soup; Lobster Bisque/Bisque; Asparagus Soup; Black Bean Soup; Cabbage Soup; Celery Soup; Lauki Soup; Moong Dal Soup; Turkey Soup; Almond Soup; Barley Soup; Garlic Soup; Knorr; Maggi",
+    epic: "Vichyssoise; Gumbo; Ajiaco; Harira; Caldo Verde; Menudo; Pozole; Sinigang; Kimchi Jjigae/Kimchi Soup; Shark Fin Soup; Bird's Nest Soup; Alphabet Soup; Stone Soup; Cock-a-leekie; Yakhni; Ukadiche Kalvan; Aush",
+  },
+  {
+    q: "Name a country that has played in the men's football World Cup",
+    common:
+      "Brazil; Argentina; Germany/West Germany; France; Spain; Portugal; England; Italy; Netherlands/Holland; Croatia",
+    rare: "Belgium; Uruguay; Mexico; Japan; South Korea/Korea; USA/United States/America; Morocco; Qatar; Saudi Arabia; Australia; Switzerland; Colombia; Chile; Poland; Denmark; Sweden; Russia/Soviet Union/USSR; Nigeria; Ghana; Senegal; Cameroon; South Africa; Egypt; Iran; Canada; Serbia/Yugoslavia/Serbia and Montenegro; Ecuador; Peru; Paraguay; Costa Rica; Ivory Coast/Cote d'Ivoire; Tunisia; Algeria; Greece; Turkey/Turkiye; Wales; Scotland; Ireland/Republic of Ireland; Norway; Austria; Hungary; Czech Republic/Czechoslovakia/Czechia; Ukraine; Romania; New Zealand; Iceland; Uzbekistan; Jordan; Curacao; Cape Verde/Cabo Verde",
+    epic: "Bulgaria; Honduras; Jamaica; Panama; Trinidad and Tobago; Haiti; El Salvador; Cuba; Dutch East Indies/Indonesia; Zaire/DR Congo; Angola; Togo; Kuwait; Iraq; UAE/United Arab Emirates; China; North Korea; Israel; Bolivia; Slovenia; Slovakia; Bosnia and Herzegovina/Bosnia; Northern Ireland; East Germany",
+  },
+  {
+    q: "Name a KK song",
+    common:
+      "Pal/Hum Rahein Ya Na Rahein Kal; Yaaron/Yaaron Dosti; Tadap Tadap; Khuda Jaane; Zara Sa; Ankhon Mein Teri/Aankhon Mein Teri/Ajab Si; Tu Hi Meri Shab Hai; Dil Ibaadat; Kya Mujhe Pyaar Hai",
+    rare: "Alvida; Labon Ko; Awarapan Banjarapan; O Meri Jaan; Beete Lamhein; Haan Tu Hai; Tu Jo Mila; Zindagi Do Pal Ki; Dus Bahane; Koi Kahe Kehta Rahe; Chhod Aaye Hum; Sach Keh Raha Hai; Dola Re Dola; Tujhe Sochta Hoon; Mera Pehla Pehla Pyaar; Main Kya Hoon; I Am in Love; Soniye; Mujhe Kucch Kehna Hai; It's the Time to Disco; Bardaasht; Maine Dil Se Kaha; Kabhi Khushboo; Abhi Abhi; Piya Aaye Na; Tune Maari Entriyaan; Aashayein; Gori Gori; Desi Boyz/Make Some Noise for the Desi Boyz; Ding Dong; Guzarish; Tu Aashiqui Hai; Dil Kyun Yeh Mera; O Humdum Soniyo Re; Bas Ek Pal; Aap Ki Dua; Teri Yaadon Mein; Sajde/Sajde Kiye; Mat Aazma Re; Jeetne Ke Liye; Hai Junoon",
+    epic: "",
+  },
+  {
+    q: "Name a musical instrument",
+    common:
+      "Guitar; Piano; Violin; Drums/Drum/Drum Set; Flute/Bansuri; Tabla; Sitar; Keyboard; Harmonium; Saxophone/Sax; Trumpet",
+    rare: "Dholak; Dhol; Ukulele; Veena; Harmonica/Mouth Organ; Cello; Clarinet; Shehnai; Sarangi; Santoor; Sarod; Mridangam; Tambourine; Triangle; Xylophone; Harp; Bass/Bass Guitar; Electric Guitar; Accordion; Banjo; Trombone; Tuba; Bagpipes/Bagpipe; Oboe; Synthesizer; Double Bass; Viola; Recorder; French Horn/Horn; Ghatam; Tanpura; Ektara; Nagara/Nagada; Damru; Kanjira; Manjira; Cymbals/Cymbal; Bongo/Bongos; Cajon; Djembe; Maracas; Mandolin; Organ; Conch/Shankh; Nadaswaram; Chenda; Pakhawaj; Been/Pungi; Kazoo; Congas/Conga; Gong; Bell; Lute; Bassoon; Piccolo; Acoustic Guitar; Tutari; Khol; Swarmandal; Jal Tarang; Morsing; Rabab/Rubab; Dilruba; Esraj; Khartal; Dafli/Daf/Duff; Ghungroo; Glockenspiel; Marimba; Kalimba; Didgeridoo; Hang/Handpan; Theremin; Timpani; Whistle; Tasha; Surbahar; Cowbell; Lyre; Pan Flute; Vuvuzela; Idakka; Tumbi; Algoza; Steelpan; Octapad; Bugle",
+    epic: "",
+  },
+
+  // ---------- Day 29 ----------
+  {
+    q: "Name a Shraddha Kapoor movie",
+    common:
+      "Aashiqui 2; Stree; Stree 2; Ek Villain; Haider; Chhichhore; ABCD 2; Half Girlfriend; Saaho; Tu Jhoothi Main Makkaar/TJMM; Baaghi",
+    rare: "Baaghi 3; Street Dancer 3D; Teen Patti; Luv Ka The End; Rock On 2; OK Jaanu; Haseena Parkar; Batti Gul Meter Chalu; Bhediya; Gori Tere Pyaar Mein; Ungli; A Flying Jatt; Nawabzaade; Eetha",
+    epic: "",
+  },
+  {
+    q: "Name a clothing or shoe brand",
+    common:
+      "Nike; Adidas; Puma; Zara; H&M/H and M; Levi's/Levis; Gucci; Bata; Allen Solly; Louis Philippe; Raymond; Zudio",
+    rare: "Reebok; Skechers; New Balance; Converse; Vans; Crocs; Louis Vuitton/LV; Prada; Versace; Armani; Dior; Chanel; Burberry; Balenciaga; Hermes; Ralph Lauren/Polo; Tommy Hilfiger; Calvin Klein; Lacoste; US Polo Assn./US Polo; Uniqlo; Gap; Forever 21; Mango; Marks & Spencer/M&S; Superdry; Jack & Jones; Vero Moda; Only; Van Heusen; Peter England; Park Avenue; Pantaloons; Westside; Max; Lifestyle; FabIndia; Biba; W; Manyavar; Wrangler; Lee; Pepe Jeans; Flying Machine; Spykar; Killer; Mufti; Roadster; HRX; Decathlon; Under Armour; Fila; Asics; Campus; Sparx; Red Tape; Woodland; Liberty; Paragon; Relaxo; Hush Puppies; Metro; Mochi; Clarks; Birkenstock; Air Jordan/Jordan; Yeezy; Supreme; Off-White; Fendi; Givenchy; Valentino; Dolce & Gabbana/D&G; Hugo Boss/Boss; Michael Kors; Coach; Guess; Diesel; Jockey; Victoria's Secret; Shein; Urbanic; Bewakoof; The Souled Store/Souled Store; Snitch; Bonkers Corner; Zivame; Rupa; Amul Macho; Lux Cozi; Dollar; Aeropostale; Hollister; Abercrombie & Fitch; American Eagle; Bershka; Pull & Bear; Stradivarius; Massimo Dutti; COS; Timberland; Dr. Martens; The North Face/North Face; Patagonia; Columbia; Champion; Aldo; Steve Madden; Jimmy Choo; Christian Louboutin/Louboutin; Balmain; Moncler; Canada Goose; Yves Saint Laurent/YSL/Saint Laurent; Bottega Veneta; Miu Miu; Sabyasachi; Manish Malhotra; Anita Dongre; Ritu Kumar; Global Desi; AND; Aurelia; Libas; Monte Carlo; Blackberrys; Arrow; Wills Lifestyle; John Players; Being Human; Wrogn; Lululemon; Umbro; Kappa; Lotto; Onitsuka Tiger; On/On Running; Hoka; Primark; ASOS; Boohoo; Fossil; Trends; Reliance Trends; Yousta; Comet; Neeman's",
+    epic: "",
+  },
+  {
+    q: "Name an anime (show or film)",
+    common:
+      "Naruto/Naruto Shippuden; One Piece; Dragon Ball Z/DBZ/Dragon Ball; Death Note; Attack on Titan/AOT; Demon Slayer/Kimetsu no Yaiba; Pokemon; Doraemon; Shin Chan/Shinchan/Crayon Shin-chan; Jujutsu Kaisen/JJK; Your Name",
+    rare: "One Punch Man; My Hero Academia/MHA; Bleach; Hunter x Hunter/HxH; Fullmetal Alchemist/Fullmetal Alchemist: Brotherhood; Tokyo Ghoul; Spirited Away; Solo Leveling; Chainsaw Man; Black Clover; Spy x Family; Haikyuu!!/Haikyuu; Blue Lock; Code Geass; Steins Gate; Vinland Saga; Sword Art Online/SAO; Fairy Tail; Beyblade; Ninja Hattori/Ninja Hattori-kun; Perman; Kiteretsu; Yu-Gi-Oh!/Yu Gi Oh; Digimon; Sailor Moon; Cowboy Bebop; Neon Genesis Evangelion/Evangelion; JoJo's Bizarre Adventure/JoJo; Mob Psycho 100; Dr. Stone; Tokyo Revengers; My Neighbor Totoro/Totoro; Howl's Moving Castle; Princess Mononoke; Weathering with You; Suzume; A Silent Voice; Grave of the Fireflies; Your Lie in April; Violet Evergarden; Boruto/Boruto: Naruto Next Generations; Dragon Ball Super; Baki; Monster; Assassination Classroom; Oshi no Ko; Frieren/Frieren: Beyond Journey's End; Dandadan/Dan Da Dan; Kaiju No. 8; Seven Deadly Sins/The Seven Deadly Sins; Berserk; Akira; Ghost in the Shell; Parasyte; Erased; Horimiya; Toradora!/Toradora; Kaguya-sama: Love Is War/Kaguya-sama; Re:Zero; Overlord; That Time I Got Reincarnated as a Slime; Death Parade; Cyberpunk: Edgerunners/Edgerunners; Gintama; Slam Dunk; Detective Conan/Case Closed; Inuyasha; Ranma ½/Ranma 1/2; Kiki's Delivery Service; Ponyo; Castle in the Sky; The Boy and the Heron; 5 Centimeters per Second; Food Wars!/Food Wars; Fire Force; Soul Eater; Noragami; Black Butler; Angel Beats!/Angel Beats; Clannad; Samurai Champloo; Hellsing; Trigun; Bakugan; Cardcaptor Sakura; Captain Tsubasa; Record of Ragnarok; Hell's Paradise; Mushoku Tensei; No Game No Life; Ouran High School Host Club; Fruits Basket; Sakamoto Days; The Apothecary Diaries; Darling in the Franxx; Durarara!!; Psycho-Pass; Made in Abyss; The Promised Neverland; Bungo Stray Dogs; Perfect Blue; Paprika; Hajime no Ippo; Yu Yu Hakusho; Astro Boy; Speed Racer; Obocchama-kun; Ultimate Muscle; Idaten Jump; Hagemaru; Kochikame; Gakuen Babysitters; Devilman Crybaby; Nana; Banana Fish",
+    epic: "",
+  },
+  {
+    q: "Name a Drake song",
+    common:
+      "God's Plan; Hotline Bling; One Dance; In My Feelings; Started from the Bottom; Passionfruit; Nonstop; Toosie Slide; Rich Flex; Nokia; Laugh Now Cry Later",
+    rare: "Nice for What; Hold On, We're Going Home/Hold On We're Going Home; Headlines; Take Care; Marvin's Room/Marvins Room; Best I Ever Had; Controlla; Too Good; Money in the Grave; Life Is Good; Way 2 Sexy; Jimmy Cooks; Massive; First Person Shooter; IDGAF; Slime You Out; Search & Rescue; Family Matters; Energy; Know Yourself; 0 to 100/The Catch Up/0 to 100; Back to Back; Jumpman; Sicko Mode; Work; Fake Love; Portland; Teenage Fever; Emotionless; Mob Ties; I'm Upset; Don't Matter to Me; Chicago Freestyle; Pain 1993; War; Pop Style; Hype; Views; Feel No Ways; Child's Play; Pound Cake; Worst Behavior; From Time; Too Much; Furthest Thing; Crew Love; The Motto; HYFR; Over; Find Your Love; Fancy; Forever; Miss Me; Legend; 10 Bands; Jungle; Girls Want Girls; Knife Talk; Champagne Poetry; Fair Trade; Falling Back; Sticky; Calling My Name; Spin Bout U; Virginia Beach; Gimme a Hug; What Did I Miss?; Die Trying; You Broke My Heart; Gyalchester; Signs; Do Not Disturb; Diplomatic Immunity; Blessings; No Guidance; Wants and Needs; What's Next; Lemon Pepper Freestyle; Which One; Dog House",
+    epic: "",
+  },
+  {
+    q: "Name an Indian dance form",
+    common:
+      "Bharatanatyam; Kathak; Bhangra; Garba; Kathakali; Odissi; Kuchipudi; Dandiya/Dandiya Raas; Ghoomar; Lavani",
+    rare: "Mohiniyattam; Manipuri/Manipuri Dance; Sattriya; Bihu; Giddha; Chhau/Chau; Kalbelia; Yakshagana; Bollywood; Koli/Koli Dance; Raas/Raas Leela/Raslila; Kummi; Karakattam; Tamasha; Nautanki; Theyyam; Rouf; Cheraw/Bamboo Dance; Mayurbhanj Chhau; Purulia Chhau; Jhumar; Kolattam; Thiruvathira/Thiruvathirakali; Gotipua; Dollu Kunitha; Tera Tali/Terah Taali; Bhavai; Padayani; Santhali/Santali Dance; Baul; Kud; Nati; Hojagiri; Wangala; Puliyattam/Tiger Dance/Huli Vesha; Parai Attam; Dekhni; Fugdi; Ghumura; Lambadi; Mujra; Dhangari Gaja; Luddi; Kachhi Ghodi; Chari; Tippani; Oppana; Margamkali; Kalaripayattu; Gaudiya Nritya; Raut Nacha; Panthi; Matki; Lezim; Cham/Mask Dance; Koodiyattam",
+    epic: "",
+  },
+
+  // ---------- Day 30 ----------
+  {
+    q: "Name an Irrfan Khan movie",
+    common:
+      "The Lunchbox/Lunchbox; Hindi Medium; Piku; Paan Singh Tomar; Life of Pi; Angrezi Medium; Maqbool; Haider; Jurassic World; Slumdog Millionaire; Talvar; Haasil",
+    rare: "The Namesake; Qarib Qarib Singlle; Karwaan; Madaari; Inferno; The Amazing Spider-Man; Life in a... Metro/Life in a Metro; New York; Billu/Billu Barber; Blackmail; Jazbaa; D-Day; Saheb, Biwi Aur Gangster Returns; Gunday; Puzzle; Yeh Saali Zindagi; 7 Khoon Maaf; Mumbai Meri Jaan; Rog; Salaam Bombay!; Qissa; The Warrior; Aaja Nachle; Krazzy 4; Hisss; Sunday; Gunaah; Footpath; Aan: Men at Work; Partition; A Mighty Heart; The Darjeeling Limited; New York, I Love You; Thank You; Dil Kabaddi; Knock Out; Right Yaaa Wrong; No Bed of Roses/Doob; The Song of Scorpions; Chocolate; Charas; Ghaath; Ek Doctor Ki Maut; Dhund; Acid Factory; Sainikudu; Apna Asmaan; Deadline: Sirf 24 Ghante; Chamku; Tulsi",
+    epic: "",
+  },
+  {
+    q: "Name a part of the human body",
+    common:
+      "Hand; Leg; Eye/Eyes; Nose; Ear; Head; Heart; Mouth; Finger; Foot/Feet; Brain; Hair; Stomach/Belly/Tummy",
+    rare: "Arm; Knee; Elbow; Shoulder; Neck; Chest; Back; Toe; Thumb; Tongue; Teeth/Tooth; Lip/Lips; Cheek; Chin; Forehead; Eyebrow; Eyelash/Eyelashes; Wrist; Ankle; Hip; Waist; Thigh; Calf; Heel; Palm; Nail/Fingernail/Nails; Skin; Lungs/Lung; Liver; Kidney/Kidneys; Throat; Spine/Backbone; Rib/Ribs; Skull; Jaw; Navel/Belly Button; Bone/Bones; Muscle; Blood; Intestine/Small Intestine/Large Intestine; Pancreas; Bladder; Gallbladder; Spleen; Appendix; Vein; Artery; Nerve; Armpit/Underarm; Eyelid; Pupil; Iris; Retina; Cornea; Buttocks/Bum/Butt; Breast; Nipple; Uterus; Ovary; Penis; Vagina; Anus; Knuckle; Shin; Femur; Collarbone/Clavicle; Moustache; Beard; Gums; Nostril; Temple; Scalp; Forearm; Biceps/Bicep; Triceps; Abs/Abdomen; Hamstring; Quads/Quadriceps; Glutes; Tendon; Ligament; Cartilage; Thyroid; Tonsils; Voice Box/Larynx; Windpipe/Trachea; Food Pipe/Oesophagus/Esophagus; Diaphragm; Eardrum; Earlobe; Little Finger/Pinky; Ring Finger; Index Finger; Middle Finger; Big Toe; Sole; Pelvis; Groin; Rectum; Colon; Prostate; Testicles; Placenta; Cervix; Womb; Spinal Cord; Wisdom Tooth; Molar; Canine; Incisor; Lap; Face; Fist; Kneecap/Patella; Aorta; Bone Marrow; Double Chin; Dimple; Mole; Cuticle",
+    epic: "Uvula; Philtrum; Coccyx/Tailbone; Cochlea; Stapes; Malleus; Incus; Tibia; Fibula; Humerus; Radius; Ulna; Scapula/Shoulder Blade; Sternum; Mandible; Maxilla; Achilles Tendon; Adam's Apple; Pituitary; Pineal Gland; Adrenal Gland; Hypothalamus; Cerebellum; Cerebrum; Amygdala; Hippocampus; Medulla Oblongata; Vertebra; Duodenum; Jejunum; Ileum; Cecum; Sacrum; Phalanges; Carpals; Metacarpals; Tarsals; Metatarsals; Deltoid; Trapezius; Latissimus Dorsi; Pectorals; Sartorius; Gastrocnemius; Soleus; Masseter; Capillary; Lymph Node; Thymus; Bronchi; Alveoli; Epiglottis; Pharynx; Vocal Cords; Urethra; Ureter; Fallopian Tube; Sclera; Lens; Conjunctiva; Lunula; Pinna; Sinus; Hyoid; Septum; Atrium; Ventricle; Jugular Vein; Carotid; Follicle; Anvil; Perineum; Zygomatic Bone; Rotator Cuff; Meniscus; ACL; Vas Deferens; Epididymis; Frenulum; Optic Nerve; Sciatic Nerve; Vagus Nerve; Talus; Calcaneus; Premolar; Enamel; Glabella; Popliteal Fossa/Knee Pit; Salivary Gland; Sweat Gland; Mesentery; Peritoneum; Meninges; Thalamus; Eustachian Tube",
+  },
+  {
+    q: "Name a movie based on DC comics",
+    common:
+      "The Dark Knight/Dark Knight; Batman/The Batman; Superman; Joker; Wonder Woman; Aquaman; Batman Begins; The Dark Knight Rises/Dark Knight Rises; Justice League; Batman v Superman: Dawn of Justice/Batman v Superman/Batman vs Superman; Suicide Squad/The Suicide Squad; Man of Steel; Shazam!/Shazam",
+    rare: "The Flash; Black Adam; Birds of Prey; Wonder Woman 1984/WW84; Aquaman and the Lost Kingdom/Aquaman 2; Blue Beetle; Joker: Folie à Deux/Joker 2/Joker Folie a Deux; Shazam! Fury of the Gods/Shazam 2; Zack Snyder's Justice League/Snyder Cut; Green Lantern; Catwoman; Watchmen; Constantine; V for Vendetta; Superman Returns; Superman II/Superman 2; Batman Returns; Batman Forever; Batman & Robin; Supergirl; The Lego Batman Movie/Lego Batman; Clayface; DC League of Super-Pets/Super Pets; Superman III; Superman IV: The Quest for Peace/Superman IV/Superman 4; Swamp Thing; Batman: Mask of the Phantasm/Mask of the Phantasm; Teen Titans Go! To the Movies/Teen Titans Go; Batman: Under the Red Hood/Under the Red Hood; Batman: The Killing Joke/The Killing Joke; Justice League: The Flashpoint Paradox/Flashpoint Paradox; Batman: The Long Halloween, Part One/The Long Halloween; Batman: The Dark Knight Returns/The Dark Knight Returns",
+    epic: "Jonah Hex; Steel; The Losers; Road to Perdition; A History of Violence; The Kitchen; Red; Batman Ninja; Superman and the Mole Men",
+  },
+  {
+    q: "Name a Sonu Nigam song",
+    common:
+      "Kal Ho Naa Ho/Har Ghadi Badal Rahi Hai; Abhi Mujh Mein Kahin; Main Agar Kahoon; Suraj Hua Maddham; Sandese Aate Hain; Papa Meri Jaan; Mere Haath Mein; Bole Chudiyan; Satrangi Re; Tumhi Dekho Na",
+    rare: "Deewana Tera; Saathiya; Yeh Dil Deewana; Do Pal; Kabhi Alvida Naa Kehna; Main Hoon Na; In Lamhon Ke Daaman Mein; Soniyo; Zoobi Doobi; Shukran Allah; Piyu Bole; Kabhi Khushi Kabhie Gham; You Are My Soniya; Tum Se Milke Dilka; Panchhi Nadiyan Pawan Ke; Ab Mujhe Raat Din; Mujhe Raat Din Bas/Mujhe Raat Din; Bijuria; Dheere Jalna; Meri Mehbooba; Aal Izz Well/All Is Well; Tere Bin; Jaane Nahin Denge Tujhe; Jaane Dil Mein; Kya Hua Tujhe; Acha Sila Diya; Chori Kiya Re Jiya; Hans Mat Pagli; Ishq Bina; Dil Dooba; Chup Chup Ke; Jeene Ke Hain Chaar Din; Ghar Kab Aaoge; Dil Ka Rishta; Wada Raha; Pardesia",
+    epic: "",
+  },
+  {
+    q: "Name a Hindu god or goddess",
+    common:
+      "Shiva/Shiv/Mahadev/Bholenath/Shankar; Vishnu/Narayan; Krishna; Ganesha/Ganesh/Ganpati/Ganapati; Hanuman/Bajrangbali; Ram/Rama; Lakshmi/Laxmi; Durga; Saraswati; Brahma; Parvati; Kali/Kaali/Mahakali",
+    rare: "Radha; Sita; Indra; Surya; Kartikeya/Murugan/Karthikeya/Skanda; Yama/Yamraj; Agni; Vayu; Varuna; Kubera/Kuber; Chandra/Soma; Shani/Shani Dev/Shanidev; Ayyappa/Ayyappan; Venkateswara/Balaji/Tirupati Balaji; Jagannath; Narasimha/Narsimha; Vishwakarma; Kamadeva/Kaamdev; Santoshi Maa/Santoshi Mata; Vaishno Devi; Balarama; Parashurama; Vamana; Kurma; Varaha; Matsya; Kalki; Sai Baba; Khatu Shyam; Vitthal/Vithoba; Annapurna; Amba/Ambe Maa; Bhairava/Bhairav; Nataraja; Ganga; Yamuna; Dattatreya; Rahu; Ketu; Mangal; Budh; Brihaspati/Guru; Shukra; Sheetala; Chamunda; Gayatri; Tulsi; Mohini; Lakshmana; Bhumi/Prithvi; Swaminarayan; Khodiyar; Umiya; Ashapura; Tripura Sundari; Sati; Meenakshi; Kamakhya; Manasa; Chhathi Maiya; Shailaputri; Brahmacharini; Chandraghanta; Kushmanda; Skandamata; Katyayani; Kalaratri; Mahagauri; Siddhidatri; Khandoba; Nandi; Garuda; Shesha/Sheshnag; Narada; Dhanvantari; Chitragupta; Bagalamukhi; Dhumavati; Chhinnamasta; Bhuvaneshwari; Matangi; Tara; Kamala; Ardhanarishvara; Harihara; Lingaraja; Mariamman; Yellamma; Ranganatha; Padmavati; Rukmini; Hayagriva; Guruvayurappan; Aruna; Ashvins; Ushas; Rati; Aditi; Rudra; Dyaus; Pushan; Mitra; Virabhadra; Rama Pir/Ramdev Pir",
+    epic: "",
+  },
 ];
