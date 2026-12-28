@@ -24,6 +24,7 @@ import {
   closeAnswers,
   type CutAnswer,
 } from "@/lib/deepcut";
+import { loadMore } from "@/lib/deepcutMore";
 
 const LIME = "#B8F25C";
 const BG =
@@ -57,6 +58,20 @@ export function DeepCutDaily({ onClose }: { onClose: () => void }) {
   const [prog, setProg] = useState<Progress | null>(() => readProgress(day));
   const [err, setErr] = useState<string | null>(null);
   const saving = useRef(false);
+
+  // The day's full answer lists. On a very slow connection the game goes ahead
+  // after a few seconds and they join in when they arrive.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let on = true;
+    const go = () => on && setReady(true);
+    const t = setTimeout(go, 5000);
+    void loadMore(prompts).then(go);
+    return () => {
+      on = false;
+      clearTimeout(t);
+    };
+  }, [prompts]);
 
   const finish = (p: Progress) => {
     if (saving.current) return;
@@ -112,7 +127,11 @@ export function DeepCutDaily({ onClose }: { onClose: () => void }) {
             <X size={22} />
           </button>
         </header>
-        {playing ? (
+        {!ready && (playing || mine || prog) ? (
+          <p className="meta flex-1 flex items-center justify-center" role="status">
+            Loading…
+          </p>
+        ) : playing ? (
           <Round
             key={prog.got.length}
             n={prog.got.length}
@@ -446,7 +465,7 @@ function Results({
       <ul className="mt-6 space-y-2">
         {prompts.map((p, i) => {
           const key = picks[i] ?? "";
-          const a = key ? answersFor(p).find((x) => x.key === key) : null;
+          const a = key ? (answersFor(p).find((x) => x.key === key) ?? got?.[i]) : null;
           const same = key ? others.filter(([, r]) => r.picks[i] === key).length : 0;
           const look = a ? TIER_LOOK[a.tier] : TIER_LOOK.miss;
           return (

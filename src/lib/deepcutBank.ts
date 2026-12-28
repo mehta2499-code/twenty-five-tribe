@@ -244,7 +244,7 @@ export const BANK: Prompt[] = [
     epic: "Colocasia/Arbi/Taro; Yam/Suran/Jimikand; Lotus Stem/Kamal Kakdi/Nadru/Bhein; Tinda/Round Gourd/Apple Gourd; Parwal/Pointed Gourd/Parval; Kundru/Tindora/Ivy Gourd/Tondli; Kantola/Spiny Gourd/Kakrol; Cluster Beans/Gawar/Guar; Snake Gourd/Chichinda; Ash Gourd; Artichoke; Brussels Sprouts; Leek; Fennel; Bok Choy/Pak Choi; Kohlrabi/Ganth Gobi/Knol Khol; Mustard Greens/Sarson/Sarson Ka Saag; Bathua; Amaranth/Chaulai; Water Chestnut/Singhara; Raw Papaya; Banana Flower",
   },
   {
-    q: "Name a famous monument in India",
+    q: "Name a monument in India",
     common:
       "Taj Mahal; Qutub Minar/Qutb Minar; Red Fort/Lal Qila; India Gate; Gateway of India; Hawa Mahal; Charminar; Golden Temple/Harmandir Sahib; Lotus Temple",
     rare: "Victoria Memorial; Humayun's Tomb; Statue of Unity; Konark Sun Temple/Konark; Ajanta Caves/Ajanta; Ellora Caves/Ellora; Fatehpur Sikri; Amber Fort/Amer Fort/Amer; Mysore Palace; Sanchi Stupa/Sanchi; Khajuraho; Meenakshi Temple/Meenakshi Amman Temple; Jantar Mantar; Agra Fort; Mehrangarh Fort/Mehrangarh; Jaisalmer Fort/Sonar Qila; City Palace; Gol Gumbaz; Hampi; Akshardham; Rashtrapati Bhavan; Howrah Bridge; Chittorgarh Fort/Chittorgarh; Brihadeeswarar Temple/Brihadeshwara Temple; Elephanta Caves/Elephanta; Ram Mandir; Kashi Vishwanath Temple/Kashi Vishwanath; Somnath Temple/Somnath; Tirupati/Tirumala/Tirupati Balaji; Vaishno Devi; Jagannath Temple/Puri Jagannath; Padmanabhaswamy Temple; Ajmer Sharif/Ajmer Sharif Dargah; Haji Ali/Haji Ali Dargah; Siddhivinayak Temple/Siddhivinayak; Bandra-Worli Sea Link/Sea Link; Chhatrapati Shivaji Terminus/CST/VT/Victoria Terminus; Taj Hotel/Taj Mahal Palace Hotel; Vivekananda Rock Memorial; Thiruvalluvar Statue; Shaniwar Wada; Raigad Fort; Daulatabad Fort; Vidhana Soudha; Parliament/Sansad Bhavan; Raj Ghat; Sabarmati Ashram; Jallianwala Bagh; Wagah Border; Nalanda; Sarnath/Dhamekh Stupa; Kailasa Temple; Badami Caves; Pattadakal; Belur; Halebidu; Virupaksha Temple; Ramappa Temple; Thousand Pillar Temple; Statue of Equality; Kedarnath Temple/Kedarnath; Badrinath Temple/Badrinath; Amarnath; Rameswaram Temple/Ramanathaswamy Temple; Sri Harmandir Sahib; Dakshineswar Kali Temple/Dakshineswar; Kalighat; Belur Math; Prem Mandir; Banke Bihari Temple; Iskcon Temple; Bahai Temple; Dal Lake; Marine Drive; Juhu Beach; Chowmahalla Palace; Falaknuma Palace; Lalbagh; Tipu Sultan's Palace; Srirangapatna; Kanyakumari; Mattancherry Palace; Fort Kochi; Basilica of Bom Jesus/Bom Jesus; Se Cathedral; Aguada Fort; Chapora Fort; Hill Palace; Nahargarh Fort; Jaigarh Fort; Albert Hall; Lake Palace; Junagarh Fort; Bhangarh Fort; Rani Mahal; Jhansi Fort; Lucknow Residency; Allahabad Fort; Kumbh; Bhimbetka; Mandu",
@@ -366,7 +366,7 @@ export const BANK: Prompt[] = [
   },
   // ---------- Day 11 ----------
   {
-    q: "Name a Rajkumar Hirani movie",
+    q: "Name a Rajkumar Hirani movie (directed, written, edited or produced)",
     common: "3 Idiots/Three Idiots; PK; Munna Bhai M.B.B.S./Munna Bhai MBBS/Munnabhai MBBS",
     rare: "Lage Raho Munna Bhai; Sanju; Dunki",
     epic: "",
@@ -437,7 +437,7 @@ export const BANK: Prompt[] = [
   },
   // ---------- Day 13 ----------
   {
-    q: "Name a Sanjay Leela Bhansali film",
+    q: "Name a Sanjay Leela Bhansali film or show (directed or produced)",
     common:
       "Devdas; Bajirao Mastani; Padmaavat/Padmavat; Gangubai Kathiawadi/Gangubai; Hum Dil De Chuke Sanam/HDDCS; Goliyon Ki Raasleela Ram-Leela/Ram-Leela/Ram Leela; Black",
     rare: "Khamoshi: The Musical/Khamoshi; Saawariya; Guzaarish; Heeramandi",
@@ -473,9 +473,9 @@ export const BANK: Prompt[] = [
   },
   // ---------- Day 14 ----------
   {
-    q: "Name a Karan Johar film (as director)",
+    q: "Name a Karan Johar film or show (directed, produced or acted in)",
     common:
-      "Kuch Kuch Hota Hai/KKHH; Kabhi Khushi Kabhie Gham/K3G; Student of the Year/SOTY; Rocky Aur Rani Kii Prem Kahaani/Rocky Aur Rani; Ae Dil Hai Mushkil/ADHM; My Name Is Khan/MNIK",
+      "Kuch Kuch Hota Hai/KKHH; Kabhi Khushi Kabhie Gham/K3G; Student of the Year/SOTY; Rocky Aur Rani Kii Prem Kahaani/Rocky Aur Rani; Ae Dil Hai Mushkil/ADHM; My Name Is Khan/MNIK; Kal Ho Naa Ho/KHNH; Yeh Jawaani Hai Deewani/YJHD; Dilwale Dulhania Le Jayenge/DDLJ; Brahmastra/Brahmastra Part One Shiva",
     rare: "Kabhi Alvida Naa Kehna/KANK",
     epic: "Bombay Talkies; Lust Stories; Ghost Stories",
   },

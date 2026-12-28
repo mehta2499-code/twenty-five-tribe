@@ -51,6 +51,9 @@ const NUMBERS: Record<string, string> = {
   eight: "8",
   nine: "9",
   ten: "10",
+  // Sequels: "Bambi II" is not "Bambi".
+  ii: "2",
+  iii: "3",
 };
 
 /**
@@ -110,25 +113,56 @@ export function distance(a: string, b: string, max = 9): number {
 const allowed = (len: number) => (len <= 4 ? 0 : len <= 7 ? 1 : len <= 12 ? 2 : 3);
 
 // ---------- Prompts ----------
-type Entry = CutAnswer & { keys: string[]; plain: string[]; names: string[] };
+type Entry = CutAnswer & { keys: string[]; plain: string[]; names: string[]; more: boolean };
 const bare = (s: string) => clean(s).replace(/ /g, "");
 const cache = new Map<string, Entry[]>();
+
+/**
+ * The long lists (every film, every river…) that go on top of the bank. They
+ * are big, so the game screen loads the day's five when it opens
+ * (see deepcutMore.ts) and hands them over here.
+ */
+export type MoreAnswers = Partial<Record<Tier, string>>;
+const more = new Map<string, MoreAnswers>();
+export function addAnswers(p: Prompt, m: MoreAnswers) {
+  more.set(p.q, m);
+  cache.delete(p.q);
+}
+
+/** The numbers in an answer: a typo never turns one sequel into another. */
+const digits = (key: string) => key.replace(/[^0-9]/g, "");
 function entries(p: Prompt): Entry[] {
   const hit = cache.get(p.q);
   if (hit) return hit;
   const out: Entry[] = [];
-  for (const tier of ["common", "rare", "epic"] as const) {
-    for (const item of p[tier].split(";")) {
-      const names = item
-        .split("/")
-        .map((x) => x.trim())
-        .filter(Boolean);
-      if (!names.length) continue;
-      const keys = [...new Set(names.map(loose).filter(Boolean))];
-      // Plain spellings too, so short forms like "KKHH" that fold to almost
-      // nothing still match exactly.
-      const plain = names.map(bare);
-      out.push({ name: names[0], key: keys[0], tier, keys, plain, names });
+  const byKey = new Map<string, Entry>();
+  for (const [list, isMore] of [
+    [p, false],
+    [more.get(p.q) ?? {}, true],
+  ] as const) {
+    for (const tier of ["common", "rare", "epic"] as const) {
+      for (const item of (list[tier] ?? "").split(";")) {
+        const names = item
+          .split("/")
+          .map((x) => x.trim())
+          .filter(Boolean);
+        if (!names.length) continue;
+        const keys = [...new Set(names.map(loose).filter(Boolean))];
+        // Plain spellings too, so short forms like "KKHH" that fold to almost
+        // nothing still match exactly.
+        const plain = names.map(bare);
+        // Another spelling of an answer that's already there joins it.
+        const same = isMore ? byKey.get(keys[0]) : undefined;
+        if (same) {
+          same.keys = [...new Set([...same.keys, ...keys])];
+          same.plain.push(...plain);
+          same.names.push(...names);
+          continue;
+        }
+        const e = { name: names[0], key: keys[0], tier, keys, plain, names, more: isMore };
+        out.push(e);
+        if (!byKey.has(e.key)) byKey.set(e.key, e);
+      }
     }
   }
   cache.set(p.q, out);
@@ -147,10 +181,12 @@ export function match(p: Prompt, input: string): CutAnswer | null {
   for (const e of entries(p)) {
     for (const key of e.keys) {
       if (key === k) return { name: e.name, key: e.key, tier: e.tier };
-      const tol = Math.min(allowed(key.length), allowed(k.length));
+      if (digits(key) !== digits(k)) continue;
+      // The long lists hold many look-alikes, so they forgive one typo less.
+      const tol = Math.min(allowed(key.length), allowed(k.length)) - (e.more ? 1 : 0);
       // Typos are forgiven in the middle: the first letter has to be right, and
       // on short answers the last one too, so "Gambia" never passes for "Gambit".
-      if (!tol || key[0] !== k[0] || (key.length <= 7 && key.at(-1) !== k.at(-1))) continue;
+      if (tol <= 0 || key[0] !== k[0] || (key.length <= 7 && key.at(-1) !== k.at(-1))) continue;
       const d = distance(k, key, tol);
       if (d <= tol && (!best || d < best.d)) best = { e, d };
     }
@@ -195,7 +231,8 @@ export function closeAnswers(p: Prompt, input: string, max = 2): CutAnswer[] {
       // The whole thing, a little misspelt.
       const key = loose(name);
       if (key.length >= 5 && key[0] === k[0] && Math.abs(key.length - k.length) <= 2) {
-        const tol = allowed(key.length) + 1;
+        // The long lists would offer a free answer for almost any wrong guess.
+        const tol = allowed(key.length) + (e.more ? 0 : 1);
         const d = distance(k, key, tol);
         if (d <= tol) best = Math.max(best, 2 - d / (tol + 1));
       }
