@@ -680,6 +680,74 @@ async function fetchClip(s: EarSong): Promise<Preview | null> {
 }
 
 /**
+ * Cut a song down to its first few seconds. While you're guessing, the player
+ * only ever holds the piece you've earned: a phone's own controls (notch, lock
+ * screen, headphones) can press play on whatever is loaded, so the rest of the
+ * song must not be there. Null if this phone can't cut it.
+ */
+export type Cut = (seconds: number) => Blob;
+/** Silence after the piece, so even a 0.1 s one starts properly. */
+const TAIL = 0.4;
+const cuts = new Map<string, Promise<Cut | null>>();
+export function loadCut(p: Preview): Promise<Cut | null> {
+  let run = cuts.get(p.url);
+  if (!run) {
+    run = makeCut(p.url).catch(() => null);
+    // Opened-up songs are big; keep the last few only.
+    if (cuts.size >= 3) cuts.delete(cuts.keys().next().value!);
+    cuts.set(p.url, run);
+    void run.then((c) => !c && cuts.delete(p.url));
+  }
+  return run;
+}
+async function makeCut(url: string): Promise<Cut | null> {
+  const Ctx =
+    window.OfflineAudioContext ??
+    (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext })
+      .webkitOfflineAudioContext;
+  if (!Ctx) return null;
+  const file = await (await fetch(url, { signal: within(12000) })).arrayBuffer();
+  const rate = 44100;
+  const ctx = new Ctx(1, 1, rate);
+  // The callback form works on older iPhones too.
+  const song = await new Promise<AudioBuffer>((ok, no) => {
+    void ctx.decodeAudioData(file, ok, no)?.catch(no);
+  });
+  // One channel, only as much as the longest try can play.
+  const longest = Math.max(...Object.values(STAGES).flat());
+  const n = Math.min(song.length, Math.ceil(longest * song.sampleRate));
+  const pcm = new Int16Array(n);
+  const channels = Array.from({ length: song.numberOfChannels }, (_, c) => song.getChannelData(c));
+  for (let i = 0; i < n; i++) {
+    let v = 0;
+    for (const c of channels) v += c[i];
+    pcm[i] = Math.max(-1, Math.min(1, v / channels.length)) * 32767;
+  }
+  return (seconds) => wav(pcm.subarray(0, Math.round(seconds * song.sampleRate)), song.sampleRate);
+}
+/** A plain WAV sound file. */
+function wav(pcm: Int16Array, rate: number): Blob {
+  const bytes = (pcm.length + Math.round(TAIL * rate)) * 2;
+  const out = new DataView(new ArrayBuffer(44 + bytes));
+  const text = (at: number, t: string) =>
+    [...t].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  out.setUint32(4, 36 + bytes, true);
+  text(8, "WAVEfmt ");
+  out.setUint32(16, 16, true);
+  out.setUint16(20, 1, true); // plain samples
+  out.setUint16(22, 1, true); // one channel
+  out.setUint32(24, rate, true);
+  out.setUint32(28, rate * 2, true);
+  out.setUint16(32, 2, true);
+  out.setUint16(34, 16, true);
+  text(36, "data");
+  out.setUint32(40, bytes, true);
+  for (let i = 0; i < pcm.length; i++) out.setInt16(44 + i * 2, pcm[i], true);
+  return new Blob([out.buffer], { type: "audio/wav" });
+}
+
+/**
  * Make sure every song in a game actually plays before it starts: any that
  * won't are swapped for others from the same category (never one in `skip`).
  */

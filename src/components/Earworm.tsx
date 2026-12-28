@@ -24,6 +24,8 @@ import {
   cleanTitle,
   isRight,
   loadClip,
+  loadCut,
+  type Cut,
   pickGameSongs,
   prefetchGameSongs,
   searchSongs,
@@ -269,6 +271,8 @@ export function EarwormPlay({
   const [reveal, setReveal] = useState<Done | null>(null);
   const [done, setDone] = useState<Done[]>([]);
   const [preview, setPreview] = useState<Preview | null | undefined>(undefined);
+  /** Cuts this song to length. Null: this phone can't, so the whole file plays (guarded below). */
+  const [cut, setCut] = useState<Cut | null>(null);
   const [text, setText] = useState("");
   const [playing, setPlaying] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
@@ -373,10 +377,15 @@ export function EarwormPlay({
     let alive = true;
     setPreview(undefined);
     setPlayErr(null);
-    void loadClip(song).then((p) => alive && setPreview(p));
+    void loadClip(song).then(async (p) => {
+      const c = p && (await loadCut(p));
+      if (!alive) return;
+      setCut(() => c);
+      setPreview(p);
+    });
     // Get the next one ready too.
     const nextSong = songs[k + 1];
-    if (nextSong) void loadClip(nextSong);
+    if (nextSong) void loadClip(nextSong).then((p) => p && loadCut(p));
     return () => {
       alive = false;
     };
@@ -390,6 +399,26 @@ export function EarwormPlay({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preview]);
+
+  // What the player holds: while guessing, only the seconds you've earned; the
+  // full preview once the answer is out. So playing it from the notch or lock
+  // screen can't give more away.
+  const guessing = !reveal;
+  const [piece, setPiece] = useState<{ url: string; cut: Cut; stage: number } | null>(null);
+  useEffect(() => {
+    if (!cut || !guessing) return setPiece(null);
+    const url = URL.createObjectURL(cut(stages[stage]));
+    setPiece({ url, cut, stage });
+    // A little later: the player may still be letting go of it.
+    return () => void setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }, [cut, guessing, stage, stages]);
+  const src = !preview
+    ? undefined
+    : guessing && cut
+      ? piece?.cut === cut && piece.stage === stage
+        ? piece.url
+        : undefined
+      : preview.url;
 
   const stop = () => {
     audio.current?.pause();
@@ -444,8 +473,22 @@ export function EarwormPlay({
     if (p && typeof p.then === "function") void p.then(ok, fail);
     else ok();
   };
-  // The downloaded copy won't play on this phone: switch to streaming it.
+  // Something other than our button pressed play (notch, lock screen,
+  // headphones) and the whole song is loaded: not while you're guessing.
+  const onOutsidePlay = () => {
+    if (guessing && !cut && !starting.current && !playing) audio.current?.pause();
+  };
+  const onTime = () => {
+    const a = audio.current;
+    if (a && guessing && !cut && a.currentTime > stopAt.current + 0.3) stop();
+  };
+  // Paused from the notch, or reached the end: the record stops too.
+  const onHalt = () => {
+    if (audio.current?.paused && !starting.current) setPlaying(false);
+  };
+  // The cut or downloaded copy won't play on this phone: try the next best.
   const onAudioError = () => {
+    if (guessing && cut) return setCut(null);
     if (preview?.url.startsWith("blob:") && preview.stream) {
       setPreview({ ...preview, url: preview.stream });
       return;
@@ -505,6 +548,7 @@ export function EarwormPlay({
     setReveal(null);
   };
   const wrong = (label: string) => {
+    stop();
     buzz(40);
     setShake((n) => n + 1);
     setGuesses((g) => [...g, label]);
@@ -529,8 +573,18 @@ export function EarwormPlay({
         background: `radial-gradient(120% 70% at 50% -10%, ${meta.tone}40 0%, transparent 60%), linear-gradient(180deg, #121019 0%, #09080D 100%)`,
       }}
     >
-      {preview && (
-        <audio ref={audio} src={preview.url} preload="auto" playsInline onError={onAudioError} />
+      {src && (
+        <audio
+          ref={audio}
+          src={src}
+          preload="auto"
+          playsInline
+          onError={onAudioError}
+          onPlay={onOutsidePlay}
+          onTimeUpdate={onTime}
+          onPause={onHalt}
+          onEnded={onHalt}
+        />
       )}
       <div className="mx-auto w-full max-w-md px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col min-h-full">
         {/* Top: close · title · score */}
