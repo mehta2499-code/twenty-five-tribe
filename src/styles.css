@@ -2827,3 +2827,58 @@ h1,
     display: none;
   }
 }
+
+/* ---------- "Our 2027": handwritten notes on paper ---------- */
+.ny-paper {
+  background: #fff8e7;
+  color: #2b2436;
+  font-family: var(--font-hand);
+  font-size: 25px;
+  line-height: 1.25;
+  padding: 22px 20px 16px;
+  border-radius: 4px 4px 22px 4px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+}
+.ny-paper textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  resize: none;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.ny-paper textarea::placeholder {
+  color: #8b8094;
+}
+.ny-paper:focus-within {
+  outline: 3px solid var(--lime);
+}
+.ny-from {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #6d6478;
+  margin-top: 12px;
+}
+.ny-unfold {
+  perspective: 900px;
+}
+.ny-unfold .ny-paper {
+  transform-origin: top;
+  animation: ny-unfold 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ny-unfold {
+  from {
+    transform: rotateX(-75deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-unfold .ny-paper {
+    animation: none;
+  }
+}

@@ -150,7 +150,7 @@ export const DATA_WE_USE: { what: string; why: string }[] = [
   { what: "Vibe-check answers", why: "For the quiz friends take to get a seat at your table." },
   { what: "Your friends and seats", why: "To make your 25." },
   {
-    what: "Messages, voice notes, photos, videos, snaps, posts and comments",
+    what: "Messages, voice notes, photos, videos, snaps, posts, comments and New Year notes",
     why: "To deliver them to the people you choose.",
   },
   {

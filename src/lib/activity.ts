@@ -205,6 +205,14 @@ export function linkFor(a: Activity): string {
       return ref.startsWith("game:") ? `/app/play/${ref.slice(5)}` : "/app/games";
     case "poll":
       return "/app/polls";
+    case "ny_thanks":
+    case "ny_promise":
+    case "ny_back":
+    case "ny_heart":
+    case "ny_share":
+      return `/app/new-year?note=${ref.slice(3)}`;
+    case "ny_keep":
+      return "/app/new-year";
     case "card_ready":
     case "card":
       return "/app/card/me";
@@ -273,6 +281,26 @@ export function describe(a: Activity): { Icon: LucideIcon; tone: string; text: s
         Icon: Vote,
         tone: "var(--pink)",
         text: `Someone in your 25 picked you for “${a.body}”`,
+      };
+    case "ny_thanks":
+      return { Icon: Heart, tone: "var(--sun)", text: `${who} wanted to thank you. Open it.` };
+    case "ny_promise":
+      return { Icon: Handshake, tone: "var(--sun)", text: `${who} made you a promise. Open it.` };
+    case "ny_back":
+      return { Icon: Handshake, tone: "var(--lime)", text: `${who} promised you something back` };
+    case "ny_heart":
+      return { Icon: Heart, tone: "var(--hot)", text: `${who} loved what you wrote` };
+    case "ny_share":
+      return {
+        Icon: Handshake,
+        tone: "var(--sky)",
+        text: `${who} wants to share your promise in Scenes. Only if you say yes too.`,
+      };
+    case "ny_keep":
+      return {
+        Icon: Handshake,
+        tone: "var(--lime)",
+        text: `${who} will keep you to it: ${a.body}`,
       };
     case "card_ready":
       return { Icon: Cake, tone: "var(--pink)", text: `Happy birthday! ${a.body}` };

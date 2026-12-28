@@ -78,6 +78,7 @@ import { unreadCount, useActivity } from "@/lib/activity";
 import { daysUntil, upcoming, useBirthdays } from "@/lib/birthdays";
 import { BirthdayPop } from "@/components/BirthdayPop";
 import { PollsPop } from "@/components/PollsPop";
+import { NewYearCard } from "@/components/NewYearCard";
 import { dropTime, loadDrops, phaseOf } from "@/lib/drop";
 import { newPollsWhen } from "@/lib/polls";
 import { pollsLeft as countPollsLeft, pollsTitle } from "@/lib/friendRound";
@@ -2060,6 +2061,9 @@ function Home() {
         }
         bottomRight={pollsLeft === 0 ? <PollsButton /> : undefined}
       />
+
+      {/* 31 December to 7 January: Our 2027 comes before the games. */}
+      <NewYearCard />
 
       {/* Today's games, right under the table, so they're the first thing to play. */}
       <div className="-mt-3">

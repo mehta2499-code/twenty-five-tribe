@@ -24,6 +24,7 @@ import { Route as AppProfileRouteImport } from './routes/app.profile'
 import { Route as AppPrivacyRouteImport } from './routes/app.privacy'
 import { Route as AppPollsRouteImport } from './routes/app.polls'
 import { Route as AppPeopleRouteImport } from './routes/app.people'
+import { Route as AppNewYearRouteImport } from './routes/app.new-year'
 import { Route as AppHomeRouteImport } from './routes/app.home'
 import { Route as AppGamesRouteImport } from './routes/app.games'
 import { Route as AppFeedRouteImport } from './routes/app.feed'
@@ -119,6 +120,11 @@ const AppPollsRoute = AppPollsRouteImport.update({
 const AppPeopleRoute = AppPeopleRouteImport.update({
   id: '/people',
   path: '/people',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNewYearRoute = AppNewYearRouteImport.update({
+  id: '/new-year',
+  path: '/new-year',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHomeRoute = AppHomeRouteImport.update({
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/app/feed': typeof AppFeedRoute
   '/app/games': typeof AppGamesRoute
   '/app/home': typeof AppHomeRoute
+  '/app/new-year': typeof AppNewYearRoute
   '/app/people': typeof AppPeopleRoute
   '/app/polls': typeof AppPollsRoute
   '/app/privacy': typeof AppPrivacyRoute
@@ -287,6 +294,7 @@ export interface FileRoutesByTo {
   '/app/feed': typeof AppFeedRoute
   '/app/games': typeof AppGamesRoute
   '/app/home': typeof AppHomeRoute
+  '/app/new-year': typeof AppNewYearRoute
   '/app/people': typeof AppPeopleRoute
   '/app/polls': typeof AppPollsRoute
   '/app/privacy': typeof AppPrivacyRoute
@@ -326,6 +334,7 @@ export interface FileRoutesById {
   '/app/feed': typeof AppFeedRoute
   '/app/games': typeof AppGamesRoute
   '/app/home': typeof AppHomeRoute
+  '/app/new-year': typeof AppNewYearRoute
   '/app/people': typeof AppPeopleRoute
   '/app/polls': typeof AppPollsRoute
   '/app/privacy': typeof AppPrivacyRoute
@@ -366,6 +375,7 @@ export interface FileRouteTypes {
     | '/app/feed'
     | '/app/games'
     | '/app/home'
+    | '/app/new-year'
     | '/app/people'
     | '/app/polls'
     | '/app/privacy'
@@ -403,6 +413,7 @@ export interface FileRouteTypes {
     | '/app/feed'
     | '/app/games'
     | '/app/home'
+    | '/app/new-year'
     | '/app/people'
     | '/app/polls'
     | '/app/privacy'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/app/feed'
     | '/app/games'
     | '/app/home'
+    | '/app/new-year'
     | '/app/people'
     | '/app/polls'
     | '/app/privacy'
@@ -581,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/people'
       fullPath: '/app/people'
       preLoaderRoute: typeof AppPeopleRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/new-year': {
+      id: '/app/new-year'
+      path: '/new-year'
+      fullPath: '/app/new-year'
+      preLoaderRoute: typeof AppNewYearRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/home': {
@@ -741,6 +760,7 @@ interface AppRouteChildren {
   AppFeedRoute: typeof AppFeedRoute
   AppGamesRoute: typeof AppGamesRoute
   AppHomeRoute: typeof AppHomeRoute
+  AppNewYearRoute: typeof AppNewYearRoute
   AppPeopleRoute: typeof AppPeopleRoute
   AppPollsRoute: typeof AppPollsRoute
   AppPrivacyRoute: typeof AppPrivacyRoute
@@ -764,6 +784,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFeedRoute: AppFeedRoute,
   AppGamesRoute: AppGamesRoute,
   AppHomeRoute: AppHomeRoute,
+  AppNewYearRoute: AppNewYearRoute,
   AppPeopleRoute: AppPeopleRoute,
   AppPollsRoute: AppPollsRoute,
   AppPrivacyRoute: AppPrivacyRoute,
