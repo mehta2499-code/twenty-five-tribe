@@ -404,6 +404,49 @@ export async function finishTry(day: string, score: number) {
   }
 }
 
+/** A daily arcade game's all-time bests: yours, and the top one at your table. */
+export type ArcadeRecords = {
+  mine: number | null;
+  /** Who got it first ("me" for you). */
+  record: { id: string; name: string; score: number; day: string } | null;
+};
+/** Null when it couldn't be loaded. Practice rounds never count. */
+export async function loadRecords(game: DailyId): Promise<ArcadeRecords | null> {
+  const s = _get();
+  if (s.mode === "live") {
+    const { data, error } = await supabase.rpc(
+      "arcade_records" as never,
+      { p_game: game } as never,
+    );
+    if (error || !data) return null;
+    const r = data as unknown as {
+      mine: number | null;
+      record: { user_id: string; name: string; score: number; day: string } | null;
+    };
+    return {
+      mine: r.mine,
+      record: r.record && {
+        id: r.record.user_id === s.me?.id ? "me" : r.record.user_id,
+        name: r.record.name,
+        score: r.record.score,
+        day: r.record.day,
+      },
+    };
+  }
+  // Signed out: from the sample board.
+  const out: ArcadeRecords = { mine: null, record: null };
+  for (const day of Object.keys(store.board).sort()) {
+    if (gameFor(day) !== game) continue;
+    for (const [id, tries] of Object.entries(store.board[day])) {
+      const score = best(tries);
+      if (!score) continue;
+      if (id === "me") out.mine = Math.max(out.mine ?? 0, score);
+      if (score > (out.record?.score ?? 0)) out.record = { id, name: "", score, day };
+    }
+  }
+  return out;
+}
+
 export async function saveWord(day: string, result: WordResult) {
   setStore((s) => ({ ...s, words: { ...s.words, [day]: { ...s.words[day], me: result } } }));
   if (_get().mode === "live") {

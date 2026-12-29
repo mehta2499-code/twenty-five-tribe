@@ -2062,7 +2062,7 @@ function Home() {
         bottomRight={pollsLeft === 0 ? <PollsButton /> : undefined}
       />
 
-      {/* 31 December to 7 January: Our 2027 comes before the games. */}
+      {/* 29 December to 7 January: Our 2027 comes before the games. */}
       <NewYearCard />
 
       {/* Today's games, right under the table, so they're the first thing to play. */}

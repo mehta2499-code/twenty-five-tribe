@@ -59,9 +59,11 @@ import {
   best,
   dayRanking,
   finishTry,
+  loadRecords,
   startTry,
   today,
   useDaily,
+  type ArcadeRecords,
   type DailyId,
 } from "@/lib/daily";
 
@@ -924,6 +926,48 @@ function Reflex({ onFinish, onClose }: RoundProps) {
 
 // ---------- Daily runner: tries, best score, results ----------
 
+/** The record at your table and your own best ever, on the way into a game. */
+function Records({ game, rec }: { game: DailyId; rec: ArcadeRecords }) {
+  const top = rec.record;
+  if (!top)
+    return (
+      <p className="mt-6 font-semibold" style={{ fontSize: 15 }}>
+        No record yet. Set the first one.
+      </p>
+    );
+  const f = top.id === "me" ? null : friendById(top.id);
+  const name = top.id === "me" ? "You" : (f?.name ?? top.name).split(" ")[0] || "Someone";
+  const when = new Date(`${top.day}T00:00:00Z`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  const box = (label: string, value: string, under: string) => (
+    <div className="card px-3 py-3.5 min-w-0">
+      <p className="meta">{label}</p>
+      <p
+        className="display tabular-nums mt-1"
+        style={{ fontSize: value.length > 7 ? 20 : 28, lineHeight: "34px" }}
+      >
+        {value}
+      </p>
+      <p className="font-semibold mt-1 truncate" style={{ fontSize: 14 }}>
+        {under}
+      </p>
+    </div>
+  );
+  return (
+    <div className="w-full mt-6 grid grid-cols-2 gap-3">
+      {box("All-time record", showScore(game, top.score), `${name}, ${when}`)}
+      {box(
+        "Your best ever",
+        rec.mine ? showScore(game, rec.mine) : "–",
+        top.id === "me" ? "That's the record" : rec.mine ? "Go beat it" : "Not played yet",
+      )}
+    </div>
+  );
+}
+
 export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => void }) {
   const d = useDaily();
   const g = GAMES[game];
@@ -941,6 +985,18 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
   const [toast, setToast] = useState<string | null>(null);
   const [challenging, setChallenging] = useState(false);
   const [party, setParty] = useState(0);
+
+  // All-time bests: fresh each time the intro shows. `beat`: what this try beat.
+  const [records, setRecords] = useState<ArcadeRecords | null>(null);
+  const [beat, setBeat] = useState<"record" | "mine" | null>(null);
+  useEffect(() => {
+    if (view !== "intro") return;
+    let alive = true;
+    void loadRecords(game).then((r) => alive && r && setRecords(r));
+    return () => {
+      alive = false;
+    };
+  }, [game, view, d.loaded]);
 
   const ranking = dayRanking(d, day);
   const mine = ranking.find((r) => r.id === "me");
@@ -1000,9 +1056,12 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
 
   const finish = async (score: number) => {
     setLast(score);
+    setBeat(null);
     setView("result");
     const s = await tryRef.current;
     if (!s) return;
+    if (records && score > (records.record?.score ?? 0)) setBeat("record");
+    else if (records && score > (records.mine ?? 0)) setBeat("mine");
     try {
       await finishTry(s.day, score);
     } catch (e) {
@@ -1083,10 +1142,11 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
                   : "All tries used today"}
               </p>
             </div>
+            {records && <Records game={game} rec={records} />}
             {tries.length > 0 && (
-              <div className="mt-5 card px-5 py-3">
+              <div className="mt-3 w-full card px-5 py-3">
                 <p className="font-bold text-cream">
-                  Your best: {showScore(game, best(tries))}{" "}
+                  Today's best: {showScore(game, best(tries))}{" "}
                   {mine ? `· #${mine.rank} of ${ranking.length}` : ""}
                 </p>
                 <p className="meta mt-0.5">
@@ -1139,6 +1199,11 @@ export function DailyRunner({ game, onClose }: { game: DailyId; onClose: () => v
               {g.show && last != null ? g.show(last) : last}
             </p>
             <p className="meta">{g.unit}</p>
+            {session && beat && (
+              <p className="mt-4 display" style={{ fontSize: 22, color: "var(--lime)" }}>
+                {beat === "record" ? "New all-time record!" : "Your best ever!"}
+              </p>
+            )}
             {session && (
               <>
                 <div className="mt-6">

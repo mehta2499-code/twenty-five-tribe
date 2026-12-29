@@ -130,7 +130,8 @@ function subFor(s: Search, open: Note | undefined, season: Season) {
       ? "Who made your year better? They'll get this at midnight on New Year's Eve."
       : "Who made your year better? They'll get this right away.";
   if (s.do === "promise") return "To one person. Only the two of you will see it.";
-  if (s.do === "self") return "Your 25 can see this, and someone can offer to keep you to it.";
+  if (s.do === "self")
+    return "Your 25 can see this, and someone can offer to keep you to it. You can post it in Scenes too.";
   return "Three small things for the people who matter. Do one or do them all.";
 }
 
@@ -203,6 +204,7 @@ function Hub({ notes, season, say }: { notes: Notes; season: Season; say: Say })
               title="One thing for yourself"
               text={self?.body ?? "Let a friend keep you to it"}
               done={!!self}
+              note={self?.id}
             />
           </div>
         ) : (
@@ -298,7 +300,7 @@ function Hub({ notes, season, say }: { notes: Notes; season: Season; say: Say })
         </section>
       )}
       {!season.open && !s.notes.length && !s.circle.length && (
-        <p className="meta text-center mt-6">Nothing here yet. This opens again on 31 December.</p>
+        <p className="meta text-center mt-6">Nothing here yet. This opens again on 29 December.</p>
       )}
     </div>
   );
@@ -311,11 +313,13 @@ function Step(p: {
   title: string;
   text: string;
   done: boolean;
+  /** Already written: open it instead. */
+  note?: string;
 }) {
   return (
     <Link
       to="/app/new-year"
-      search={{ do: p.kind }}
+      search={p.note ? { note: p.note } : { do: p.kind }}
       className="flex items-center gap-3.5 rounded-[24px] p-4 active:scale-[0.99] transition-transform"
       style={{ background: p.tone, color: ON_PASTEL, minHeight: 92 }}
     >
@@ -439,8 +443,8 @@ function Write({
       buzz(30);
       if (kind === "self") {
         say(editing ? "Changed." : "Your 25 can see it now.");
-        navigate({ to: "/app/new-year", replace: true });
-      } else navigate({ to: "/app/new-year", search: { note: id }, replace: true });
+      }
+      navigate({ to: "/app/new-year", search: { note: id }, replace: true });
     } catch (e) {
       say((e as Error).message);
       setBusy(false);
@@ -648,6 +652,40 @@ function OpenNote({ n, notes, season, say }: { n: Note; notes: Notes; season: Se
         </div>
       )}
 
+      {/* Your own thing: yours to post. */}
+      {n.kind === "self" && n.mine && (
+        <div className="mt-6">
+          <p style={{ fontSize: 16 }}>
+            {n.shared
+              ? "It's in Scenes, and your 25 can see it here."
+              : "Your 25 can see it here, and someone can offer to keep you to it."}
+          </p>
+          {!n.shared && (
+            <button
+              className="btn-primary w-full mt-4"
+              disabled={busy}
+              onClick={() =>
+                void run(
+                  () => notes.share(n.id),
+                  season.practice ? "In a real go, it's now in Scenes." : "It's in Scenes.",
+                )
+              }
+            >
+              Post it in Scenes
+            </button>
+          )}
+          {season.open && (
+            <Link
+              to="/app/new-year"
+              search={{ do: "self" }}
+              className="btn-secondary w-full mt-3 inline-flex"
+            >
+              Change it
+            </Link>
+          )}
+        </div>
+      )}
+
       {/* Written to you, not answered yet. */}
       {!n.mine && !both && (
         <div className="mt-7">
@@ -725,7 +763,14 @@ function OpenNote({ n, notes, season, say }: { n: Note; notes: Notes; season: Se
       <Link to="/app/new-year" className="btn-secondary w-full mt-3 inline-flex">
         Open Our {season.year}
       </Link>
-      {n.mine && <TakeBack n={n} notes={notes} say={say} label="Take it back" />}
+      {n.mine && (
+        <TakeBack
+          n={n}
+          notes={notes}
+          say={say}
+          label={n.kind === "self" ? "Remove it" : "Take it back"}
+        />
+      )}
     </div>
   );
 }

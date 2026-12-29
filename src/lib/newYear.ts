@@ -1,7 +1,7 @@
 /**
  * "Our 2027": New Year, for the people in your 25. No points, no gems.
  *
- * From 31 December to 7 January (India time, every year) you can thank
+ * From 29 December to 7 January (India time, every year) you can thank
  * someone, promise one person something, and write one thing for yourself.
  * After that the page still opens, to read and answer. The rules live in the
  * database (ny_* functions); keep the dates in sync with public.ny_year.
@@ -54,7 +54,7 @@ const ist = (now: number) => new Date(now + 5.5 * 3600_000);
 /** The new year being written about right now, or null when writing is closed. */
 export function openYear(now = Date.now()): number | null {
   const d = ist(now);
-  if (d.getUTCMonth() === 11 && d.getUTCDate() === 31) return d.getUTCFullYear() + 1;
+  if (d.getUTCMonth() === 11 && d.getUTCDate() >= 29) return d.getUTCFullYear() + 1;
   if (d.getUTCMonth() === 0 && d.getUTCDate() <= 7) return d.getUTCFullYear();
   return null;
 }
@@ -202,8 +202,12 @@ export function useNewYearNotes(season: Season) {
     reply: (id: string, body: string) =>
       act("ny_reply", { p_id: id, p_body: body }, edit(id, { reply: body })),
     heart: (id: string) => act("ny_heart", { p_id: id }, edit(id, { hearted: true })),
-    /** True once it's in Scenes (both said yes). */
-    share: (id: string) => act<boolean>("ny_share", { p_id: id }, edit(id, { my_yes: true })),
+    /** True once it's in Scenes: a promise needs a yes from both, your own thing only yours. */
+    share: (id: string) =>
+      act<boolean>("ny_share", { p_id: id }, (s) => {
+        const own = s.notes.find((n) => n.id === id)?.kind === "self";
+        edit(id, own ? { shared: true } : { my_yes: true })(s);
+      }),
     takeBack: (id: string) =>
       act("ny_delete", { p_id: id }, (s) => {
         s.notes = s.notes.filter((n) => n.id !== id);
