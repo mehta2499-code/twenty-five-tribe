@@ -265,6 +265,7 @@ export function ChristmasTune() {
       document.removeEventListener("click", start, true);
     };
     const start = () => {
+      if (document.querySelector(".ny-sky")) return; // not over the New Year fireworks
       off();
       if (!soundOn()) return;
       void playClip(file, 0.55)

@@ -2,7 +2,7 @@
  * Christmas: every year the app dresses up from 12:00 AM on 25 December until
  * New Year (the last minute of 31 December), India time, then goes back to
  * normal by itself. The greeting and the push are for the 25th only.
- * Add ?xmas=1 to any app link to preview it on another day (?xmas=0 stops).
+ * Add ?xmas=1 to any app link to preview it for the rest of the day (?xmas=0 stops).
  *
  * One shared clock for the whole app (avatars use it too), and while it's on
  * the page gets an `xmas` class so CSS can add the touches.
@@ -13,18 +13,20 @@ import { startSnowCaps, stopSnowCaps } from "@/lib/xmasSnow";
 const KEY = "tf.xmas.preview";
 
 let replayed = false;
+/** Today in India. A preview lasts for the day it was opened, then ends itself. */
+const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 
 function preview(): boolean | null {
   try {
     const q = new URLSearchParams(location.search).get("xmas");
     if (q === "1") {
-      localStorage.setItem(KEY, "1");
+      localStorage.setItem(KEY, today());
       // Opening the preview link again shows the first-time things again.
       if (!replayed) for (const w of ["hello", "tune"]) localStorage.removeItem(`tf.xmas.${w}.try`);
       replayed = true;
     }
     if (q === "0") localStorage.removeItem(KEY);
-    return localStorage.getItem(KEY) === "1" ? true : null;
+    return localStorage.getItem(KEY) === today() ? true : null;
   } catch {
     return null;
   }
