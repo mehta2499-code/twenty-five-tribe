@@ -2594,6 +2594,19 @@ h1,
   white-space: normal;
 }
 
+/* New Year fireworks: a dark, clear night with a little glow at the horizon. */
+.ny-sky {
+  background: linear-gradient(180deg, #05060d 0%, #0a0c1a 45%, #171428 78%, #2a1c2c 100%);
+  color: #fff;
+  touch-action: none;
+  animation: ny-sky-in 0.7s ease-out both;
+}
+@keyframes ny-sky-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Christmas (25 to 31 Dec, India time): snow, the tree, baubles. */
 .xmas-snow {
   position: fixed;

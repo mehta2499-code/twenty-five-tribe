@@ -19,6 +19,7 @@ import { syncPush } from "@/lib/push";
 import { clearError, clearNotice, useSocial } from "@/lib/social";
 import { embedded, handledByApp, toApp } from "@/lib/embed";
 import { useChristmas } from "@/lib/christmas";
+import { NewYearGreeting } from "@/components/NewYearGreeting";
 import {
   ChristmasGreeting,
   ChristmasTune,
@@ -309,6 +310,7 @@ function AppLayout() {
       {xmas && !embedded && <FairyLights />}
       {xmas && !embedded && <Sleigh />}
       {xmas && <ChristmasGreeting />}
+      {!embedded && <NewYearGreeting />}
       {xmas && !embedded && <ChristmasTune />}
       {xmas && <GemConfetti />}
       {/* Pages scroll inside this box, not the whole page: on iPhone a scrolling

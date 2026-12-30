@@ -231,6 +231,21 @@ export const sfx = {
       noise(0.3, { gain: 0.15, freq: 700, q: 0.8 });
     });
   },
+  /** A firework: the whistle up, the thump, the crackle. */
+  firework() {
+    play(() => {
+      tone(500, 0.9, { type: "sine", gain: 0.025, slide: 1500 });
+      noise(0.5, { at: 1.05, gain: 0.5, freq: 150, q: 0.7 });
+      tone(95, 0.45, { type: "sine", gain: 0.3, at: 1.05, slide: 38 });
+      for (let i = 0; i < 16; i++)
+        noise(0.03, {
+          at: 1.5 + Math.random() * 1.1,
+          gain: 0.03 + Math.random() * 0.05,
+          freq: 3000 + Math.random() * 3000,
+          q: 3,
+        });
+    });
+  },
   /** Right answer / good move. */
   good() {
     play(() => {
