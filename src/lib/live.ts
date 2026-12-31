@@ -53,6 +53,7 @@ type ProfileRow = {
   np_artist?: string | null;
   np_image?: string | null;
   np_at?: string | null;
+  hand?: string | null;
 };
 
 /** "Listening now" from a profile row, if it was shared in the last 24 hours. */
@@ -114,6 +115,7 @@ type PostRow = {
   voice_ref?: string | null;
   created_at: string;
   edited_at?: string | null;
+  paper?: string | null;
   poll_options?: string[] | null;
   poll_multi?: boolean;
   ask_card?: {
@@ -377,6 +379,7 @@ async function loadAll() {
       joinedDaysAgo: Math.floor((Date.now() - ts(since ?? p.created_at)) / 86_400_000),
       daysQuiet: 0,
       np: npOf(p),
+      hand: p.hand ?? undefined,
     });
 
     const [{ data: myVibeRow }, { data: attempts }] = await Promise.all([
@@ -582,6 +585,7 @@ async function loadAll() {
         initials: initialsOf(p.display_name),
         avatar: p.avatar_path ? strangerUrls[p.avatar_path] : undefined,
         color: colourFor(p.id),
+        hand: p.hand ?? undefined,
       };
     const likesFor = (id: string) =>
       likes.filter((l) => l.post_id === id).map((l) => who(l.user_id));
@@ -607,6 +611,7 @@ async function loadAll() {
         caption: p.caption,
         at: ts(p.created_at),
         edited: !!p.edited_at,
+        paper: p.paper ?? undefined,
         likes: likesFor(p.id),
         comments: commentsFor(p.id),
       };
@@ -658,6 +663,7 @@ async function loadAll() {
       avatar: profile.avatar_path ? avatarUrls[profile.avatar_path] : undefined,
       vibeDone: !!myVibeRow,
       np: npOf(profile),
+      hand: profile.hand ?? undefined,
     };
 
     _set((s) => ({
@@ -1129,6 +1135,21 @@ export const account = {
     if (error) throw new Error(friendly(error));
     await loadAll();
   },
+  /** The handwriting your notes in Scenes are shown in. */
+  async setHand(hand: string) {
+    const before = _get().me?.hand;
+    const put = (h?: string) => _set((s) => (s.me ? { ...s, me: { ...s.me, hand: h } } : s));
+    put(hand);
+    if (!myId) return;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ hand } as never)
+      .eq("id", myId);
+    if (error) {
+      put(before);
+      throw new Error(friendly(error));
+    }
+  },
   async updateAvatar(image: string) {
     if (!myId) throw new Error("Sign in first.");
     const path = await upload("avatars", image, "jpg");
@@ -1577,6 +1598,8 @@ registerLive({
     roast?: { game?: string },
     /** A voice note: a recorded Blob, or (on the phone) the file path. */
     voice?: { source: Blob | string; secs: number },
+    /** The paper a note is written on. */
+    paper?: string,
   ) {
     if (!myId) return;
     const textOnly = !image && !video;
@@ -1598,6 +1621,7 @@ registerLive({
           id,
           by: "me",
           text: textOnly,
+          paper,
           poll:
             textOnly && poll
               ? { ...poll, counts: poll.options.map(() => 0), mine: [], voters: 0 }
@@ -1644,6 +1668,7 @@ registerLive({
               media_type: textOnly ? "text" : video ? "video" : "image",
               caption: caption.trim(),
               ...(voice_ref ? { voice_ref } : {}),
+              ...(paper && textOnly ? { paper } : {}),
               ...(textOnly && poll
                 ? { poll_options: poll.options.map((o) => o.trim()), poll_multi: poll.multi }
                 : {}),

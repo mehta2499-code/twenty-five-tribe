@@ -23,12 +23,17 @@ export function ZoomablePhoto({
   alt,
   className,
   style,
+  onTap,
 }: {
   src: string;
   alt: string;
   className?: string;
   style?: React.CSSProperties;
+  /** What a tap does instead of opening it full screen (pinching still zooms). */
+  onTap?: () => void;
 }) {
+  const tapped = useRef(onTap);
+  tapped.current = onTap;
   const img = useRef<HTMLImageElement>(null);
   const [open, setOpen] = useState(false);
   // While pinching: where the photo sat, and how far it's zoomed/moved.
@@ -87,7 +92,8 @@ export function ZoomablePhoto({
       tapAt.current = null;
       if (t0 && e.touches.length === 0 && Date.now() - t0.t < 350) {
         e.preventDefault();
-        setOpen(true);
+        if (tapped.current) tapped.current();
+        else setOpen(true);
       }
     };
     el.addEventListener("touchstart", onStart, { passive: false });
@@ -111,7 +117,11 @@ export function ZoomablePhoto({
         loading="lazy"
         draggable={false}
         // Mouse / keyboard: click to open. (Touch is handled above.)
-        onClick={() => setOpen(true)}
+        onClick={(e) => {
+          if (!onTap) return setOpen(true);
+          e.stopPropagation();
+          onTap();
+        }}
         className={`cursor-zoom-in ${className ?? ""}`}
         style={{ ...style, visibility: pinch ? "hidden" : undefined, touchAction: "pan-y" }}
       />

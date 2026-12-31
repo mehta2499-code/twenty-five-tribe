@@ -4,6 +4,7 @@
  */
 import { ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { Avatar } from "@/components/Avatar";
 import { GameArt, type ArtKind } from "@/components/GameArt";
@@ -179,7 +180,7 @@ export function GameCallCard({
       >
         {busy ? "…" : action.label}
       </button>
-      {toast && <Toast text={toast} onDone={() => setToast(null)} />}
+      {toast && createPortal(<Toast text={toast} onDone={() => setToast(null)} />, document.body)}
     </div>
   );
 }

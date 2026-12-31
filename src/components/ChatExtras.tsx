@@ -177,7 +177,8 @@ export const canRecord = () =>
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export function VoicePlayer({ value, mine }: { value: string; mine: boolean }) {
+/** Plays a voice note: used by the chat player and the tapes in Scenes. */
+export function useVoice(value: string) {
   const v = parseVoice(value);
   const [url, setUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -203,6 +204,13 @@ export function VoicePlayer({ value, mine }: { value: string; mine: boolean }) {
     else void audio.current.play();
     setPlaying(!playing);
   };
+  return { secs: v.secs, t, playing, toggle, audio };
+}
+
+export function VoicePlayer({ value, mine }: { value: string; mine: boolean }) {
+  const v = useVoice(value);
+  if (!v) return null;
+  const { t, playing, toggle } = v;
   const pct = v.secs ? Math.min(100, (t / v.secs) * 100) : 0;
   return (
     <button

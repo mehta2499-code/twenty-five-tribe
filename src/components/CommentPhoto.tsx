@@ -4,6 +4,7 @@
  * can see the comment can see the photo (a storage rule checks that).
  */
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ImagePlus, Loader2 } from "lucide-react";
 import { signedMedia, uploadMediaAt } from "@/lib/live";
 import { _get, fileToImage } from "@/lib/social";
@@ -58,17 +59,20 @@ export function CommentPhoto({ value, size = 220 }: { value: string; size?: numb
           />
         )}
       </button>
-      {open && url && (
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          aria-label="Close photo"
-          className="fixed inset-0 z-[90] flex items-center justify-center p-4"
-          style={{ background: "rgba(0,0,0,0.9)" }}
-        >
-          <img src={url} alt="Photo" className="max-w-full max-h-full rounded-xl" />
-        </button>
-      )}
+      {open &&
+        url &&
+        createPortal(
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close photo"
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4"
+            style={{ background: "rgba(0,0,0,0.9)" }}
+          >
+            <img src={url} alt="Photo" className="max-w-full max-h-full rounded-xl" />
+          </button>,
+          document.body,
+        )}
     </>
   );
 }

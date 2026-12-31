@@ -1,6 +1,7 @@
 /** Shared pieces of Scenes: @tags in text, the tag picker, and the edit sheet. */
 import { ON_PASTEL, PASTEL } from "@/components/Pastel";
 import { Fragment, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Megaphone } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { PersonLink } from "@/components/PersonLink";
@@ -78,8 +79,14 @@ export function useHandles() {
   return { map, myHandle: s.me?.username?.toLowerCase() };
 }
 
-/** Post text with @tags in lime (tap a tag to open their profile). */
-export function Tagged({ text }: { text: string }) {
+/**
+ * Post text with @tags in lime (tap a tag to open their profile). On paper
+ * (`pen`), tags are underlined in the same ink instead.
+ */
+export function Tagged({ text, pen = false }: { text: string; pen?: boolean }) {
+  const mark = pen
+    ? { textDecoration: "underline", textDecorationThickness: 1.5, textUnderlineOffset: 3 }
+    : { color: "var(--lime)" };
   const { map, myHandle } = useHandles();
   const parts: React.ReactNode[] = [];
   let last = 0;
@@ -95,12 +102,12 @@ export function Tagged({ text }: { text: string }) {
     parts.push(
       who ? (
         <PersonLink key={start} id={who.id} username={who.username} label={who.name}>
-          <span className="font-semibold" style={{ color: "var(--lime)" }}>
+          <span className={pen ? "" : "font-semibold"} style={mark}>
             {tag}
           </span>
         </PersonLink>
       ) : (
-        <span key={start} className="font-semibold" style={{ color: "var(--lime)" }}>
+        <span key={start} className={pen ? "" : "font-semibold"} style={mark}>
           {tag}
         </span>
       ),
@@ -357,7 +364,9 @@ export function PollView({
           </button>
         )}
       </div>
-      {votesOpen && <PollVotes poll={poll} onClose={() => setVotesOpen(false)} />}
+      {/* On <body>: inside a tilted card in Scenes it couldn't cover the screen. */}
+      {votesOpen &&
+        createPortal(<PollVotes poll={poll} onClose={() => setVotesOpen(false)} />, document.body)}
     </div>
   );
 }

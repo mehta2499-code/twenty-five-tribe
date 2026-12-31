@@ -257,6 +257,18 @@ export const sfx = {
   bad() {
     play(() => tone(220, 0.25, { type: "square", gain: 0.06, slide: 140 }));
   },
+  /** A piece of paper lands on the table. */
+  paper() {
+    play(() => {
+      noise(0.1, { gain: 0.1, freq: 3200, q: 0.8 });
+      noise(0.07, { at: 0.07, gain: 0.34, freq: 420, q: 1 });
+      tone(120, 0.1, { type: "sine", gain: 0.16, at: 0.07, slide: 70 });
+    });
+  },
+  /** Paper turned over. */
+  turnPaper() {
+    play(() => noise(0.13, { gain: 0.08, freq: 2600, q: 0.7 }));
+  },
   /** A chess piece set down on wood. */
   knock() {
     play(() => {

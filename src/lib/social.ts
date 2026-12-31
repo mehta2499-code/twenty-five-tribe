@@ -99,6 +99,8 @@ export type Post = {
   voice?: string;
   /** The words were changed after posting. */
   edited?: boolean;
+  /** The paper a note is written on (cream, yellow…). */
+  paper?: string;
   /** A poll on a text scene. */
   poll?: Poll;
   /** "Who's up for Ludo?": a game people join from Scenes. */
@@ -156,6 +158,8 @@ export type Person = Friend & {
   username?: string;
   /** What they're listening to (set within the last 24h). */
   np?: NowPlaying;
+  /** The handwriting they chose for Scenes. */
+  hand?: string;
   /** They put you in their 25 too. Chats and games need this. */
   mutual?: boolean;
 };
@@ -178,6 +182,8 @@ export type Me = {
   /** Has answered the vibe check (needed before quizzing or being quizzed). */
   vibeDone: boolean;
   np?: NowPlaying;
+  /** The handwriting you chose for Scenes. */
+  hand?: string;
 };
 
 export type SocialState = {
@@ -202,7 +208,10 @@ export type SocialState = {
   /** How many people have you in their 25 (only you see this). */
   seatedByCount: number;
   /** Names/photos of people who aren't in your 25 but show up (likes, comments). */
-  others: Record<string, { name: string; initials: string; avatar?: string; color?: string }>;
+  others: Record<
+    string,
+    { name: string; initials: string; avatar?: string; color?: string; hand?: string }
+  >;
   /** A friendly heads-up, e.g. "Devansh put you in their 25". */
   notice: string | null;
   /** In-app banner for a new message/snap: tap opens `to`. */
@@ -835,8 +844,10 @@ const demo = {
     call?: { kind: CallKind; spots: number; pack?: string },
     _roast?: { game?: string },
     voice?: { source: Blob | string; secs: number },
+    paper?: string,
   ) {
     const post: Post = {
+      paper,
       voice: voice
         ? voiceRef(
             typeof voice.source === "string" ? voice.source : URL.createObjectURL(voice.source),
