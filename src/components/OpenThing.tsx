@@ -14,6 +14,7 @@ import { PersonLink } from "@/components/PersonLink";
 import { ZoomablePhoto } from "@/components/PhotoZoom";
 import { EditSheet, PollView, TagPicker, withTag } from "@/components/SceneParts";
 import { Sheet, buzz, useVisibleViewport } from "@/components/SocialUI";
+import { HeartSticker, likedBy, useTaps } from "@/components/TapLike";
 import { AskCard, PaperSheet, Written, notesLabel } from "@/components/Things";
 import { hashOf, noteSize, paperOf, penOf } from "@/lib/scenesTable";
 import { sfx } from "@/lib/sfx";
@@ -125,6 +126,7 @@ export function OpenThing({
     setText("");
   };
   const flip = () => void turnTo(side === "front" ? "back" : "front");
+  const { tap, onClick } = useTaps(post.id, flip);
   const menuC = post.comments.find((c) => c.id === menuFor);
   const editC = post.comments.find((c) => c.id === editing);
   const me = penOf("me");
@@ -178,35 +180,42 @@ export function OpenThing({
             <div
               ref={card}
               className="w-full min-h-0 flex flex-col"
-              onClick={(e) => e.stopPropagation()}
+              style={{ touchAction: "manipulation" }}
+              onClick={(e) => {
+                e.stopPropagation();
+                onClick(e);
+              }}
             >
               {side === "front" ? (
-                <Front post={post} onTurn={flip} />
+                <Front post={post} onTap={tap} />
               ) : (
                 <PaperSheet
                   paper={post.text && !post.voice && !post.poll ? paperOf(post) : "cream"}
                   className="lift min-h-0 flex flex-col"
                   style={{ height: "min(62dvh, 540px)", flexShrink: 1 }}
                 >
-                  <div className="flex items-baseline gap-2 px-5 pt-4 pb-1 shrink-0">
-                    <PersonLink id={post.by} username={by.username} className="min-w-0 truncate">
-                      <span
-                        style={{
-                          fontFamily: penOf(post.by).font,
-                          fontSize: 21 * penOf(post.by).size,
-                          color: "#4c4756",
-                        }}
-                      >
-                        {mine ? "You" : firstName(by.name)}, {DAY.format(post.at)}
-                      </span>
-                    </PersonLink>
-                    {post.edited && <span style={{ fontSize: 12, color: "#6b6575" }}>edited</span>}
-                  </div>
                   <div
-                    ref={list}
-                    className="flex-1 min-h-0 overflow-y-auto px-5 pb-5"
-                    onClick={(e) => e.target === e.currentTarget && flip()}
+                    className="flex items-baseline px-5 pt-4 pb-1 shrink-0"
+                    style={{
+                      fontFamily: penOf(post.by).font,
+                      fontSize: 21 * penOf(post.by).size,
+                      color: "#4c4756",
+                    }}
                   >
+                    <PersonLink id={post.by} username={by.username} className="min-w-0 truncate">
+                      {mine ? "You" : firstName(by.name)}
+                    </PersonLink>
+                    <span className="shrink-0 whitespace-pre">, {DAY.format(post.at)}</span>
+                    {post.edited && (
+                      <span
+                        className="ml-2"
+                        style={{ fontFamily: "var(--font-sans)", fontSize: 12, color: "#6b6575" }}
+                      >
+                        edited
+                      </span>
+                    )}
+                  </div>
+                  <div ref={list} className="flex-1 min-h-0 overflow-y-auto px-5 pb-5">
                     {n === 0 ? (
                       <button
                         onClick={() => box.current?.focus()}
@@ -288,16 +297,24 @@ export function OpenThing({
                 </PaperSheet>
               )}
             </div>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                flip();
-              }}
-              className="shrink-0 mt-3 px-5 py-2 rounded-full font-semibold text-cream"
-              style={{ fontSize: 14, background: "rgba(255,255,255,0.1)" }}
+            <div
+              className="shrink-0 mt-3 flex items-center gap-2"
+              onClick={(e) => e.stopPropagation()}
             >
-              {side === "front" ? `Turn over${n ? ` · ${notesLabel(n)}` : ""}` : "Turn over"}
-            </button>
+              <button
+                onClick={flip}
+                className="px-5 rounded-full font-semibold text-cream"
+                style={{ minHeight: 40, fontSize: 14, background: "rgba(255,255,255,0.1)" }}
+              >
+                {side === "front" && n ? `Turn over · ${notesLabel(n)}` : "Turn over"}
+              </button>
+              <HeartSticker post={post} always />
+            </div>
+            {!vv && post.likes.length > 0 && (
+              <p className="shrink-0 mt-2 text-cool" style={{ fontSize: 12.5 }}>
+                {likedBy(post)}
+              </p>
+            )}
           </div>
 
           <div
@@ -469,8 +486,8 @@ export function OpenThing({
   );
 }
 
-/** The front, close up. Tap to turn it over; pinch a photo to zoom. */
-function Front({ post, onTurn }: { post: Post; onTurn: () => void }) {
+/** The front, close up. Pinch a photo to zoom. */
+function Front({ post, onTap }: { post: Post; onTap: (at: { x: number; y: number }) => void }) {
   const by = personOf(post.by);
   if (post.text)
     return (
@@ -479,7 +496,7 @@ function Front({ post, onTurn }: { post: Post; onTurn: () => void }) {
         className="lift min-h-0 overflow-y-auto px-6 py-7 cursor-pointer"
         style={{ minHeight: 210 }}
       >
-        <div onClick={onTurn} style={{ minHeight: 150 }}>
+        <div style={{ minHeight: 150 }}>
           {post.ask ? (
             <AskCard post={post} />
           ) : (
@@ -505,23 +522,25 @@ function Front({ post, onTurn }: { post: Post; onTurn: () => void }) {
   return (
     <PaperSheet className="lift min-h-0 p-3 pb-4 flex flex-col cursor-pointer">
       {post.video ? (
-        <LazyVideo
-          src={post.video}
-          label={`Video from ${by.name}`}
-          className="w-full min-h-0"
-          style={{ maxHeight: "56dvh" }}
-          fitShape
-        />
+        <div data-own-tap className="min-h-0">
+          <LazyVideo
+            src={post.video}
+            label={`Video from ${by.name}`}
+            className="w-full min-h-0"
+            style={{ maxHeight: "56dvh" }}
+            fitShape
+          />
+        </div>
       ) : (
         <ZoomablePhoto
           src={post.image}
           alt={post.caption || `Photo from ${by.name}`}
-          onTap={onTurn}
+          onTap={onTap}
           className="block w-full min-h-0 object-contain"
           style={{ maxHeight: "56dvh", background: "#17131a" }}
         />
       )}
-      <div onClick={onTurn} style={{ minHeight: 34 }}>
+      <div style={{ minHeight: 34 }}>
         {post.caption && (
           <Written by={post.by} text={post.caption} size={28} style={{ padding: "14px 6px 2px" }} />
         )}

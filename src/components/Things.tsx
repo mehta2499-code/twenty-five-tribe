@@ -94,7 +94,6 @@ function Byline({ post, onNotes, light }: { post: Post; onNotes: () => void; lig
       </span>
       <button
         type="button"
-        data-tap
         onClick={(e) => {
           e.stopPropagation();
           onNotes();
@@ -148,7 +147,6 @@ export function TapeShell({
         {windowAction ? (
           <button
             type="button"
-            data-tap
             className="tape-deck"
             aria-label={windowAction.label}
             onClick={(e) => {
@@ -249,7 +247,7 @@ export function Thing({
         )}
         {post.ask && <AskCard post={post} />}
         {(post.poll || post.call) && (
-          <div data-tap className="mb-3" onClick={(e) => e.stopPropagation()}>
+          <div className="mb-3" onClick={(e) => e.stopPropagation()}>
             {post.poll && <PollView postId={post.id} poll={post.poll} />}
             {post.call && (
               <GameCallCard
@@ -284,7 +282,7 @@ export function Thing({
   return (
     <PaperSheet className={tight ? "p-2 pb-2.5" : "p-2.5 pb-3"}>
       {post.video ? (
-        <div data-tap onClick={(e) => e.stopPropagation()}>
+        <div data-own-tap>
           <LazyVideo
             src={post.video}
             label={`Video from ${by.name}`}

@@ -9,10 +9,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PenLine, Plus } from "lucide-react";
 import { OpenThing, type Side } from "@/components/OpenThing";
-import { PickUp } from "@/components/PickUp";
 import { EmptyState, PageBand, Toast, buzz, clientOnly } from "@/components/SocialUI";
+import { HeartSticker, useTaps } from "@/components/TapLike";
 import { Thing } from "@/components/Things";
-import { layTable } from "@/lib/scenesTable";
+import { layTable, type Spot } from "@/lib/scenesTable";
 import { sfx } from "@/lib/sfx";
 import { useSocial } from "@/lib/social";
 
@@ -83,12 +83,12 @@ function Scenes() {
     <div className="wood">
       <div className="relative">
         <Tour
-          id="feed.table"
+          id="feed.tap"
           steps={[
             {
               at: "[data-scene]",
               title: "Scenes is a table now",
-              body: "Tap something to pick it up. Your 25's notes are on the back. Hold it to move it around.",
+              body: "Tap something to turn it over and write on the back. Double tap to like it.",
             },
             {
               at: 'button[aria-label="New scene"]',
@@ -149,27 +149,18 @@ function Scenes() {
           />
         ) : (
           <>
-            {/* Its own layer, so something picked up never covers the tab bar. */}
+            {/* Its own layer, so nothing here ever covers the tab bar. */}
             <div ref={table} className="relative isolate px-3 pt-2 grid gap-5">
               {rows.map((row, i) => (
                 <div key={row[0].post.id} className="flex items-start">
-                  {row.map(({ post: p, width, left, top, turn }) => (
-                    <PickUp
-                      key={p.id}
-                      id={p.id}
-                      turn={turn}
+                  {row.map((spot) => (
+                    <OnTable
+                      key={spot.post.id}
+                      spot={spot}
                       z={rows.length - i}
-                      style={{ width: `${width}%`, marginLeft: `${left}%`, marginTop: top }}
-                      onOpen={() =>
-                        setOpen({ id: p.id, side: p.text && !p.ask ? "back" : "front" })
-                      }
-                    >
-                      <Thing
-                        post={p}
-                        tight={row.length > 1}
-                        onNotes={() => setOpen({ id: p.id, side: "back" })}
-                      />
-                    </PickUp>
+                      tight={row.length > 1}
+                      onOpen={() => setOpen({ id: spot.post.id, side: "back" })}
+                    />
                   ))}
                 </div>
               ))}
@@ -189,6 +180,54 @@ function Scenes() {
         />
       )}
       {toast && <Toast text={toast} onDone={() => setToast(null)} />}
+    </div>
+  );
+}
+
+/** One thing on the table: tap to turn it over, double tap to like. */
+function OnTable({
+  spot: { post, width, left, top, turn },
+  z,
+  tight,
+  onOpen,
+}: {
+  spot: Spot;
+  z: number;
+  tight: boolean;
+  onOpen: () => void;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const turnOver = () => {
+    const card = el.current?.firstElementChild;
+    if (!card || matchMedia("(prefers-reduced-motion: reduce)").matches) return onOpen();
+    // It starts turning where it lies; the close-up finishes the turn.
+    card
+      .animate(
+        [
+          { transform: "perspective(900px)" },
+          { transform: "perspective(900px) scale(1.04) rotateY(88deg)" },
+        ],
+        { duration: 130, easing: "ease-in" },
+      )
+      .finished.then(onOpen, onOpen);
+  };
+  const { onClick } = useTaps(post.id, turnOver);
+  return (
+    <div
+      ref={el}
+      className="thing"
+      data-scene={post.id}
+      onClick={onClick}
+      style={{
+        width: `${width}%`,
+        marginLeft: `${left}%`,
+        marginTop: top,
+        zIndex: z,
+        transform: `rotate(${turn}deg)`,
+      }}
+    >
+      <Thing post={post} tight={tight} onNotes={onOpen} />
+      <HeartSticker post={post} />
     </div>
   );
 }

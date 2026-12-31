@@ -2599,7 +2599,7 @@ h1,
 .wood {
   position: relative;
   display: flow-root;
-  overflow-x: clip; /* something slid half over the edge must not widen the page */
+  overflow-x: clip; /* tilted corners must not widen the page */
   min-height: 100dvh;
   margin-bottom: -8rem;
   padding-bottom: 8.5rem;
@@ -2644,7 +2644,7 @@ h1,
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  touch-action: pan-y;
+  touch-action: manipulation;
 }
 .thing > .paper,
 .thing > .tape,
@@ -2653,13 +2653,57 @@ h1,
     0 1px 1px rgba(0, 0, 0, 0.55),
     0 5px 8px rgba(0, 0, 0, 0.4),
     0 14px 24px rgba(0, 0, 0, 0.42);
-  transition: box-shadow 0.18s ease-out;
 }
-.thing-up > .paper,
-.thing-up > .tape {
+.thing > .paper,
+.thing > .tape {
+  transition: scale 0.12s ease-out;
+}
+.thing:active > .paper,
+.thing:active > .tape {
+  scale: 0.985;
+}
+/* Hearts: a sticker on the bottom edge, and the big one where you double tap. */
+.like-sticker,
+.like-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  font-weight: 750;
+}
+.like-sticker {
+  position: absolute;
+  z-index: 1;
+  right: 10px;
+  bottom: -13px;
+  height: 25px;
+  padding: 0 8px;
+  rotate: -4deg;
+  font-size: 12.5px;
+  color: #25232e;
+  background: #fffdf8;
   box-shadow:
-    0 2px 3px rgba(0, 0, 0, 0.35),
-    0 26px 46px rgba(0, 0, 0, 0.62);
+    0 1px 1px rgba(0, 0, 0, 0.4),
+    0 3px 6px rgba(0, 0, 0, 0.35);
+}
+/* A bigger place to tap than it looks. */
+.like-sticker::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.like-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.like-pop {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
 }
 .print {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
